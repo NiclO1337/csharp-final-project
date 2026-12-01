@@ -490,8 +490,9 @@ csharp-final-project/                (repo root)
 
 ## 8. Design
 
-- **Wireframes:** `readme-assets/wireframes/`, *TODO (step 2)*. They show layout
-  and states only. Colours and fonts come from the tokens below. Screens:
+- **Wireframes:** designed on the Orbit wireframes canvas (claude.ai design
+  canvas, 14 artboards, style v2 approved 2026-12-01); exported images go in
+  `readme-assets/wireframes/`. Colours and fonts come from the tokens below. Screens:
   landing, register/login, dashboard, study (question, feedback, round done,
   mission done), cards list, card form, Constellation, info page, admin — on
   phone and desktop.
@@ -499,10 +500,13 @@ csharp-final-project/                (repo root)
   back one orbit."* Daily goal: *"Today's mission"*. Mastered: *a new star in
   your Constellation*. The tone suits both children and adults: a little playful,
   never childish.
-- **Mascot:** a friendly satellite, our own SVG, built from simple shapes (body,
-  two solar panels, antenna, face). Colours from CSS variables. Expressions:
-  happy / encouraging / celebrating. Also used as the logo and favicon. Name:
-  **Ping** (*"Ping says: today's a good day to add cards!"*).
+- **Mascot:** **Ping**, a friendly satellite, our own SVG. Grown-up rather
+  than childish: the whole satellite is **tilted about −14°** and asymmetric
+  (a bigger left solar panel, a smaller angled right panel, an off-centre
+  antenna with a gold tip, a small sensor dish). The face is a **dark visor
+  screen with light-blue LED eyes** (no mouth): happy `^ ^`, encouraging (calm
+  dots), celebrating (two stars, plus gold sparkles outside). Colours from CSS
+  variables. Also used as the logo and favicon. Name: **Ping** (*"Ping says: today's a good day to add cards!"*).
 - **Info page navigation:** the page is long, so desktop gets a **sticky sidebar
   "On this page"** menu that highlights the current section while scrolling
   (Bootstrap's built-in Scrollspy, no extra library). On phones: a collapsible
@@ -554,7 +558,33 @@ Bootstrap is themed by mapping its variables (`--bs-body-bg`,
     inputs. Made by the Braille Institute to keep similar characters apart
     (l / I / 1, O / 0), which matters when people read and type short answers.
   - Fallback: `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`.
-- Spacing and radii: Bootstrap's scale. Cards and buttons: 12 px / 8 px radius.
+- Spacing: Bootstrap's scale. **Shape language (style v2, approved
+  2026-12-01), so it doesn't look like default Bootstrap:**
+  - **Cards/panels:** radius `26px 26px 26px 6px` (one tucked corner, echoing
+    Ping's tilt), 1.5 px border `--orbit-border`, solid bottom shadow
+    `0 5px 0` (light `#AEBBD6`, dark `#0B1024`), no blurred shadows.
+  - **Buttons:** pill-shaped (`999px`). Primary: `--orbit-primary` with a
+    pressed-down edge `0 4px 0 --orbit-text`; secondary: transparent with a
+    1.5 px `--orbit-text` outline.
+  - **Navigation:** a floating rounded bar (radius 22 px, same bottom shadow)
+    inset from the page edges; the current page is a dark pill
+    (`--orbit-text` background, `--orbit-surface` text).
+  - **Labels above headings ("eyebrows"):** 14 px bold, slight letter spacing,
+    `--orbit-accent`, with a small hollow orbit-dot before them.
+  - **Headings:** Lexend with `letter-spacing: -0.02em`; key numbers large
+    (the mission count at ~88 px).
+  - **Inputs:** 1.5 px `--orbit-border-strong` border, radius 12 px; the study
+    answer field is a large underlined line (24 px text, 2.5 px bottom border).
+  - **Signature elements:** the mission **progress ring** around Ping
+    (14 px stroke, dots marking rounds); the **orbit path** on the study screen
+    (6 nodes on a dashed arc, the current orbit enlarged and labelled, a star at
+    the end); **orbit-dot indicators** (6 dots) for a card's orbit in lists;
+    a **segmented progress bar** (one segment per card) in the study header;
+    faint **orbit ellipses** (1.5 px, `--orbit-border`) as decoration on the
+    dashboard and landing page (`aria-hidden`).
+  - **Notices** (catch-up nudge, info boxes): `--orbit-surface-2` with radius
+    `16px 16px 16px 4px`; feedback after an answer: a pill with a round icon
+    badge.
 - Minimum tap target: **44 × 44 px** (answer options, flag buttons, theme toggle).
 
 ### States and effects
