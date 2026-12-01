@@ -193,6 +193,10 @@ Project-specific:
   authenticated user, never from the request body or URL. A user can never
   read, answer or edit someone else's card (no IDOR).
 - Admin pages and endpoints require the `Admin` role (`[Authorize(Roles = ...)]`).
+- `Trial` (demo) users can never create, edit or delete cards or change their
+  account. Enforce this with authorization policies on the server, not only by
+  hiding buttons. Demo accounts are cleaned up lazily when a new demo starts,
+  never with a timer (see R25–R27 in the context doc).
 - API endpoints that change data use antiforgery protection, the same as the
   MVC forms (send the token from `fetch()`).
 - Future AI answer checking: the API key lives in user secrets / environment
