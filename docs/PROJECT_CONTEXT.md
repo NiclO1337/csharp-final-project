@@ -657,13 +657,13 @@ frameworks, tools and versions (CLAUDE.md, "Security"). The result goes here.
 ### Dependencies
 
 Checked on 2026-12-01 by reading the advisories (`dotnet list package
---vulnerable` to be run in step 5):
+--vulnerable --include-transitive` run in step 5 on 2026-12-01: no vulnerable packages in either project):
 
 | Package | Version | Known advisories | Action |
 |---------|---------|------------------|--------|
 | Microsoft.AspNetCore.* / EF Core 11 packages | 11.0.0 | Nov 2026 advisories affect previews/RCs only; fixed in 11.0.0 | None. Verify the installed runtime is GA |
 | Microsoft.Data.SqlClient.Extensions.Azure | 1.0.0 | none found | **Removed in step 4** (2026-12-01): only needed for Entra ID auth; we use SQL auth |
-| xunit / test packages | template versions | none found | Re-check in step 5 |
+| xunit 2.9.3, xunit.runner.visualstudio 3.1.5, Microsoft.NET.Test.Sdk 17.14.1, coverlet.collector 6.0.4 | template versions | none found (2026-12-01) | Kept on purpose (decided step 5): newer majors exist (runner 4, Test.Sdk 18, coverlet 10) but upgrading risks xunit 2 compatibility for no security gain. Re-check in step 38 |
 
 ### Accepted risks
 
@@ -728,7 +728,7 @@ Exactly these. Ask before adding anything else.
 | Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore | 11.0.0 | Dev database error page | In template |
 | ~~Microsoft.Data.SqlClient.Extensions.Azure~~ | 1.0.0 | Entra ID auth for SqlClient 7 | **Removed** in step 4 (2026-12-01): unused, we use SQL auth. Add back only if we switch to Entra ID / managed identity |
 | xunit, xunit.runner.visualstudio, Microsoft.NET.Test.Sdk, coverlet.collector | template | Tests | In template |
-| Microsoft.Extensions.TimeProvider.Testing | latest for .NET 11 | `FakeTimeProvider` in tests | **Proposed**, ask in step 5 |
+| Microsoft.Extensions.TimeProvider.Testing | 11.0.1 | `FakeTimeProvider` in tests | **Approved** 2026-12-01 (step 5); added in step 8 with its first test, so no commit has an unused package |
 | Microsoft.AspNetCore.Mvc.Testing | 11.0.x | `WebApplicationFactory` integration tests | **Proposed**, ask in step 36 |
 | Microsoft.EntityFrameworkCore.Sqlite | 11.0.x | In-memory test database for service/integration tests | **Proposed**, ask in step 25 |
 | *(App Service logging provider, if the docs say it's needed)* | — | App logs in Log stream on Windows | **Proposed**, ask in step 7 |
@@ -820,7 +820,7 @@ CSRF docs.
 | 2b | ✅ (2026-12-01) Wireframes (phone + desktop) using those tokens, in `readme-assets/wireframes/` | M13 | Niclas approves | `add wireframes` |
 | 3 | ✅ (2026-12-01) ERD + architecture diagram in `docs/diagrams/` (Mermaid), plus a sequence diagram (answer flow) and a state diagram (card lifecycle) | §1 UML | Matches §6/§7 | `add erd and architecture diagrams` |
 | 4 | ✅ (2026-12-01) Clean up scaffold: rename DB to `Orbit`, `TreatWarningsAsErrors`, `.editorconfig`, `dotnet format`, decide on the Azure SqlClient package, remove demo text | §11 | Builds with no warnings, runs | `clean up scaffold` |
-| 5 | Replace `UnitTest1` with a smoke test; approve/add `TimeProvider.Testing`; `dotnet list package --vulnerable` | §10, X12 | `dotnet test` green, no vulnerable packages | `set up tests` |
+| 5 | ✅ (2026-12-01) Replace `UnitTest1` with a smoke test; approve `TimeProvider.Testing` (added in step 8); `dotnet list package --vulnerable` | §10, X12 | `dotnet test` green, no vulnerable packages | `set up tests` |
 | 6 | Identity security: `RequireConfirmedAccount = false`, scaffold Login/Register/Logout, Login with `lockoutOnFailure: true`, password/lockout/cookie options | M1, X6, X7 | Register, log in, 5 wrong passwords → locked | `configure identity security` |
 | 7 | Production readiness + **first deploy** following `docs/DEPLOYMENT.md`: `EnableRetryOnFailure`, logging to Log stream, HTTPS; create Azure resources; migrate; publish | M14, X9, X10, X14 | Live URL shows the app; register works on Azure; Log stream shows logs; cost 0 | `prepare azure deployment` |
 
@@ -828,7 +828,7 @@ CSRF docs.
 
 | # | Step | Covers | Check before committing | Suggested commit |
 |---|------|--------|-------------------------|------------------|
-| 8 | `TimeOptions`, `AppDay`, `IClock`/`AppClock` + tests (04:00, DST) | Vocabulary "App day" | Tests green | `add app clock` |
+| 8 | `TimeOptions`, `AppDay`, `IClock`/`AppClock` + tests (04:00, DST); add `Microsoft.Extensions.TimeProvider.Testing` | Vocabulary "App day" | Tests green | `add app clock` |
 | 9 | `LeitnerScheduler` (R1–R7) + tests | M4 | Tests green; matches the trace in `science-research.md` | `add leitner scheduler` |
 | 10 | `IntervalFuzzer` + `IRandomSource` (R8) + tests | M4 | Tests green | `add interval fuzz` |
 | 11 | `DailyGoalCalculator` (R9, bonus limit) + tests | M5 | Tests green | `add daily goal calculator` |
@@ -917,7 +917,7 @@ CSRF docs.
 |-------------|------|
 | 2a, 2b | Approval of the colours/fonts, then of the wireframes |
 | 4 | ✅ Removed `Microsoft.Data.SqlClient.Extensions.Azure` (2026-12-01) |
-| 5 | Approve `Microsoft.Extensions.TimeProvider.Testing` |
+| 5 | ✅ Approved `Microsoft.Extensions.TimeProvider.Testing` (2026-12-01) |
 | 7 | Azure account signed in; follow `docs/DEPLOYMENT.md` to create resources (Claude guides) |
 | 17 | Admin email + password in user secrets (dev) and App Service settings (prod) |
 | 25 | Approve `Microsoft.EntityFrameworkCore.Sqlite` for tests |
