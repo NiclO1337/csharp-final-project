@@ -10,8 +10,26 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
+builder.Services.AddDefaultIdentity<IdentityUser>(options =>
+    {
+        // No email confirmation: accepted risk, see PROJECT_CONTEXT §9 (X6, X7)
+        options.SignIn.RequireConfirmedAccount = false;
+
+        // Identity's complexity rules (digit, upper, lower, symbol) stay on; only the length is stricter
+        options.Password.RequiredLength = 8;
+
+        // Identity's defaults, written out so the brute-force protection is visible
+        options.Lockout.AllowedForNewUsers = true;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    })
     .AddEntityFrameworkStores<ApplicationDbContext>();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    // The login cookie is only ever sent over HTTPS (HttpOnly and SameSite=Lax are already the defaults)
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+});
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

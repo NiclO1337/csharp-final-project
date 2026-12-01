@@ -613,6 +613,15 @@ frameworks, tools and versions (CLAUDE.md, "Security"). The result goes here.
 - Microsoft Learn: "Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks in
   ASP.NET Core"; "Configure ASP.NET Core Identity" (lockout, password, cookie
   options).
+- **Step 6 (2026-12-01):** ASP.NET Core 11 release notes and breaking changes
+  (no change to password login; the Identity items are passkeys and external
+  logins, which we don't use). OWASP Authentication Cheat Sheet + NIST SP
+  800-63B-4: length over composition rules, max length ≥ 64, rate limiting or
+  lockout. **CVE-2026-70175** (Identity UI, High 8.1): password-reset and
+  confirmation emails could go to an unvalidated request address; fixed in
+  8.0.32 / 9.0.21 / 10.0.13, 11.x not listed (11.0.0 shipped after the fix).
+  Not reachable today (no email sender, confirmation code removed from our
+  Register page); **re-check before S5**.
 
 ### Known risks and how we prevent them
 
@@ -623,8 +632,8 @@ frameworks, tools and versions (CLAUDE.md, "Security"). The result goes here.
 | X3 | **CSRF** on state-changing requests | All POST forms, `POST /api/study/answer`, `/Culture/Set` | MVC forms: antiforgery is automatic; `[ValidateAntiForgeryToken]` / `AutoValidateAntiforgeryToken`. `fetch()` sends the token in the `RequestVerificationToken` header. No state changes on GET | Microsoft Learn (anti-request-forgery) | 19, 27 |
 | X4 | **Client-side tampering:** the client claims "correct", picks its orbit, or sends someone else's `UserId` | Study API | The server checks the answer and computes orbit/date (R21). DTOs contain no `UserId`, `Box` or dates | OWASP A01/A06 | 26–27 |
 | X5 | **XSS** via card text (question, answer, options) | Cards list, study page, Constellation | Razor encodes output by default; **never `Html.Raw`** on user data; study.js uses `textContent`, **never `innerHTML`**, for card text | Microsoft Learn; OWASP A05 | 22, 28 |
-| X6 | **Brute-force login** | `/Identity/Account/Login` | Enable lockout. The default Identity UI login calls `PasswordSignInAsync(..., lockoutOnFailure: false)`, so scaffold the Login page and set `true`; keep the default lockout options (5 attempts, 5 min) | Microsoft Learn (Identity config) | 6 |
-| X7 | **Weak passwords** | Register | Keep Identity's default password rules (or stricter); don't weaken them for convenience | Microsoft Learn | 6 |
+| X6 | **Brute-force login** | `/Identity/Account/Login` | ✅ (step 6) Lockout enabled. The default Identity UI login calls `PasswordSignInAsync(..., lockoutOnFailure: false)`, so the Login page is scaffolded with `true`; the default lockout options (5 attempts, 5 min, also for new users) are written out in `Program.cs` | Microsoft Learn (Identity config) | 6 |
+| X7 | **Weak passwords** | Register | ✅ (step 6) Identity's default complexity rules + minimum **8** characters (§16 #41); max 100 (`StringLength` on the Register form). The minimum lives only in `PasswordOptions`, not in the form attribute | Microsoft Learn | 6 |
 | X8 | **Open redirect** via `returnUrl` | `/Culture/Set`, login | Only redirect with `LocalRedirect` / `Url.IsLocalUrl` | OWASP | 19 |
 | X9 | **Secrets in the repo** (connection string, admin password, later AI key) | Config | LocalDB string only in `appsettings.json` (no secret). Dev secrets → user secrets. Prod → App Service settings. Nothing secret in git | OWASP A02/A04 | 7, 17 |
 | X10 | **Security misconfiguration / leaking internals** | Error handling | Production uses the error page (no stack traces), HTTPS only, HSTS (template default), the developer exception page only in Development | OWASP A02, A10 | 7, 38 |
@@ -756,6 +765,17 @@ dotnet add Orbit.Tests reference Orbit
   (step 4). The template sets `RequireConfirmedAccount = true` with no email
   sender: set it to `false` (§16 #20). `AddDefaultIdentity` has no roles: add
   `.AddRoles<IdentityRole>()` (step 17).
+- **Scaffolding Identity pages (step 6):** `dotnet-aspnet-codegenerator` /
+  `Microsoft.VisualStudio.Web.CodeGeneration.Design` have no .NET 11 version
+  (10.0.3 conflicts with EF Core 11 and pulls `NuGet.Packaging` 6.12.1 with
+  GHSA-g4vj-cjjj-v7hg). Instead: run `dotnet scaffold aspnet identity` in a
+  **throwaway** `dotnet new mvc --auth Individual` project outside the repo,
+  copy only the pages we need into `Areas/Identity/Pages/Account/`, and replace
+  `ApplicationUser` with `IdentityUser`. Pages we don't copy are still served by
+  the Identity UI package. Scaffolded pages are **our copies**: future security
+  fixes to those pages in the package don't reach them, so keep them close to
+  the original and re-check advisories in step 38. Used again for Reset
+  password (34d) and Forgot password (S5b).
 
 ### New in .NET 11 that we use
 
@@ -821,7 +841,7 @@ CSRF docs.
 | 3 | ✅ (2026-12-01) ERD + architecture diagram in `docs/diagrams/` (Mermaid), plus a sequence diagram (answer flow) and a state diagram (card lifecycle) | §1 UML | Matches §6/§7 | `add erd and architecture diagrams` |
 | 4 | ✅ (2026-12-01) Clean up scaffold: rename DB to `Orbit`, `TreatWarningsAsErrors`, `.editorconfig`, `dotnet format`, decide on the Azure SqlClient package, remove demo text | §11 | Builds with no warnings, runs | `clean up scaffold` |
 | 5 | ✅ (2026-12-01) Replace `UnitTest1` with a smoke test; approve `TimeProvider.Testing` (added in step 8); `dotnet list package --vulnerable` | §10, X12 | `dotnet test` green, no vulnerable packages | `set up tests` |
-| 6 | Identity security: `RequireConfirmedAccount = false`, scaffold Login/Register/Logout, Login with `lockoutOnFailure: true`, password/lockout/cookie options | M1, X6, X7 | Register, log in, 5 wrong passwords → locked | `configure identity security` |
+| 6 | ✅ (2026-12-01) Identity security: `RequireConfirmedAccount = false`, scaffold Login/Register/Logout, Login with `lockoutOnFailure: true`, password/lockout/cookie options | M1, X6, X7 | Register, log in, 5 wrong passwords → locked | `configure identity security` |
 | 7 | Production readiness + **first deploy** following `docs/DEPLOYMENT.md`: `EnableRetryOnFailure`, logging to Log stream, HTTPS; create Azure resources; migrate; publish | M14, X9, X10, X14 | Live URL shows the app; register works on Azure; Log stream shows logs; cost 0 | `prepare azure deployment` |
 
 ### Phase 1 – Scheduling logic (test-first, pure)
@@ -1040,6 +1060,9 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 38 | 2026-12-01 | Admin password help = one-time reset **link** (R29), not a default password |
 | 39 | 2026-12-01 | Emails (S5) will be sent from Niclas's own domain `niclashugdahl.dev` (DNS at Cloudflare) through a free SMTP provider with SPF/DKIM/DMARC set up; Cloudflare Email Routing (free) can receive replies |
 | 40 | 2026-12-01 | Colour tokens (light v2 + dark), fonts Lexend + Atkinson Hyperlegible (self-hosted), gold rule (§8) |
+| 41 | 2026-12-01 | Passwords: Identity's complexity rules + minimum 8 characters (stricter than the default 6; NIST's 15 judged too hard for children) (X7) |
+| 42 | 2026-12-01 | Identity pages are scaffolded with `dotnet scaffold` in a throwaway project and only the needed pages are copied (§11), because the old scaffolder has no .NET 11 version |
+| 43 | 2026-12-01 | Our Register page has no email-confirmation code (no sender, no confirmation); the user is signed in directly after registering |
 
 ### Still open – do not invent answers
 
