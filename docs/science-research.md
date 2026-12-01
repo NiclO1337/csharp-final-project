@@ -55,7 +55,7 @@ Implemented behind an `ISpacedRepetitionScheduler` interface. The interval table
 7. **Re-activate:** from the archive, the user can re-activate a card. It goes into **box 2 in relearning mode**, due tomorrow, then 7 days. It doesn't start at box 0, because relearning is faster than first-time learning (the method of savings).
 8. **Fuzz (MVP):** for intervals of 7 days or more, multiply by a random factor of 0.9–1.1 (30 → 27–33 days). Intervals of 1 and 3 days are not fuzzed.
 9. **New-card waiting room + dynamic daily goal (MVP, see section 4).**
-10. **Extra practice never moves cards between boxes.** It is logged in `ReviewLog` with source = Practice, but it does not change `Box` or `NextReviewDate`. Otherwise a card could jump to the 90-day box in one afternoon.
+10. **Free practice is only for archived (mastered) cards**, and never moves anything. It is logged in `ReviewLog` with source = Practice. Cards still in orbit can't be practised outside their schedule: an early review makes the next scheduled review too easy (finding 4) and could push a card to a wider orbit before it has proven itself at that gap.
 11. **Cards are never reviewed early in scheduled mode.** Only cards due today or earlier can move between boxes. "Doing more" means learning *new* cards (see section 4), not pulling tomorrow's reviews forward.
 
 ### Example trace (fuzz ignored)
@@ -115,7 +115,7 @@ dailyGoal = clamp( 5 × round(2 × addRate), MinGoal = 10, MaxGoal = 50 )   // �
 - The goal is always a whole number of rounds (a multiple of 5). A **shorter last round** happens only when there aren't enough cards, for example 7 cards = a round of 5 + a round of 2.
 - A progress bar fills toward the daily goal, and after each round: **Next 5** / **Stop for now**. Stopping halfway is fine, because unfinished cards roll over invisibly.
 - **Celebrations at three levels:** a small one for each correct answer, a medium one for each finished round, and the biggest one for reaching the daily goal. They should be satisfying but not over the top.
-- When the goal is reached: **bonus round** (5 more), **free practice** (no box movement) or **done for today**. Extra *new* cards per day are limited to half the daily goal, in whole rounds, minimum 5 (goal 10: 5 · 20: 10 · 30: 15 · 50: 25).
+- When the goal is reached: **bonus round** (5 more), **practise your stars** (archived cards only, no box movement) or **done for today**. Extra *new* cards per day are limited to half the daily goal, in whole rounds, minimum 5 (goal 10: 5 · 20: 10 · 30: 15 · 50: 25).
 - Why not let users pull *tomorrow's reviews* forward? Reviewing before a card is due makes retrieval easier and less effective (finding 4). It would also empty the coming days.
 
 ### Simulation results (85% accuracy, one simulated year)

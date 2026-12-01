@@ -83,7 +83,7 @@ Core requirements ("your project should include most of the following"):
 | UI language | English (default) and Swedish, flag toggle, culture cookie. First visit follows the browser's language. Dates shown in the user's culture | Agreed |
 | Time | Timestamps stored in UTC. App time zone `Europe/Stockholm`, a new day starts at **04:00** | Agreed |
 | Docs | README (full template), `TESTING.md`, `readme-assets/` | Agreed |
-| Timeline | Start 2026-12-01, code freeze 2026-12-16, presentation/deadline **2026-12-17** | Agreed |
+| Timeline | Start 2026-12-01, **feature freeze Wed 16 Dec**, Thu 17 Dec finishing touches only (README, screenshots, small fixes, presentation), presentation **17 or 18 Dec** (exact date TODO) | Agreed |
 
 **Why a modified Leitner system instead of SM-2 or FSRS.** Research shows that
 *spacing* and *testing yourself* matter much more than the exact intervals
@@ -174,7 +174,7 @@ Build order: every Must first, then Should. *Could* is optional.
 | M3 | **Card CRUD**: a user creates, lists (with **search** and paging), edits and deletes their own cards. Two types: **typed answer** and **multiple choice** (one correct answer + 1–5 wrong options). New cards go into the waiting room (R10) |
 | M4 | **Scheduler**: the modified Leitner rules R1–R8 (orbits, wrong → down one orbit and back tomorrow, relearning, auto-archive, fuzz) |
 | M5 | **Today's mission**: dynamic daily goal (R9), waiting room and daily plan (R10–R12), priority order (R13), invisible rollover (R14) |
-| M6 | **Study session**: cards served in **rounds of 5** through the JSON API (§7). The user answers, sees correct/wrong and the right answer, then "Next 5" or "Stop for now". After the goal: **bonus round** (R15) or **free practice** (R16) or done |
+| M6 | **Study session**: cards served in **rounds of 5** through the JSON API (§7). The user answers, sees correct/wrong and the right answer, then "Next 5" or "Stop for now". After the goal: **bonus round** (R15), **practise your stars** (R16, only if there are mastered cards) or done |
 | M7 | **Dashboard**: Today's mission + progress, "Start", 7-day forecast (R17), weekly summary (R18), "good day to add cards" hint (R19), links to cards, Constellation and info page |
 | M8 | **Constellation** (archive): list of mastered cards (with search), practice them freely (no schedule change), **re-activate** a card (R7) |
 | M9 | **Info page** ("How it works"): the science, how cards travel, the daily goal and waiting room, tips with numbers, pros/cons, sources. Public. Text from `docs/info-page-content.md` |
@@ -243,7 +243,7 @@ big one-time import from ~37 to ~26 days
 | **Add rate** | Cards added in the last 14 app days ÷ 14 |
 | **Round** | Up to 5 cards served together |
 | **Bonus round** | A round after the goal is reached (R15) |
-| **Free practice** | Answering cards without changing their schedule (R16) |
+| **Free practice** | Answering mastered (archived) cards for fun; changes nothing (R16) |
 | **Fuzz** | Random ±10% on intervals of 7 days or more, to spread out clumps |
 | **Demo account** | A temporary account with the `Trial` role, created by "Try the demo", filled with demo cards. Deleted after 24 h or at logout |
 
@@ -266,7 +266,7 @@ big one-time import from ~37 to ~26 days
 | R13 | **Priority order** for Today's rounds: relearning first → lowest orbit → oldest `NextReviewDate` → lowest `Id` |
 | R14 | **Invisible rollover:** due cards that don't fit under the goal simply stay due and are first in line tomorrow. No count of them is ever shown |
 | R15 | **Bonus round** (only after the mission is complete): the next 5 from (1) due cards left over (R14), then (2) new cards from the waiting room. Bonus cards follow the normal rules R2–R6 (logged as source `Extra`). **Limit on new cards in bonus rounds** = 5 × floor(goal ÷ 10), at least 5 → goal 10: 5 · 20: 10 · 30: 15 · 50: 25 per day. When nothing is left, the button becomes "Add new cards". Leftover reviews come first so the backlog shrinks before it grows |
-| R16 | **Free practice** (10 random active cards, or archived cards in the Constellation): answers are checked and logged (source `Practice`) but **never change** orbit, dates or archive status |
+| R16 | **Free practice is for mastered cards only:** 10 random cards from the Constellation (archived). Answers are checked and logged (source `Practice`) but **never change** anything. Cards still in orbit can **not** be practised outside their schedule: an early review makes the next scheduled review too easy (less learning) and could push the card to a wider orbit before it has really proven itself at that gap. "Doing more" = bonus rounds (R15) |
 | R17 | **Forecast:** for each of the next 7 app days, the number of active cards with `NextReviewDate` on that day (overdue ones counted on day 1), **shown capped at the goal**, so a backlog is never visible |
 | R18 | **Weekly summary:** cards answered (any source) and cards mastered during the current week (Mon–Sun, app days). Positive only: no "missed" days |
 | R19 | **"Good day to add cards"** is shown when the waiting room is empty and each of the next 3 forecast days is below the goal |
@@ -275,9 +275,10 @@ big one-time import from ~37 to ~26 days
 | R22 | **Editing a card** (question, answer, options) keeps its orbit and dates. The card type can't be changed after creation. **Deleting** a card removes it and its review history permanently (after confirmation) |
 | R23 | **Gentle catch-up nudge:** when the mission is complete and due cards are still left over (R14), the completion screen says, without any number: *"A few cards are still waiting for you. A bonus round would help you catch up."* (Bonus rounds serve leftovers first, R15.) |
 | R24 | **Smart answer check (S0, no AI):** after R20 normalization, squash runs of **3+ identical letters** to one ("SUUUUN" → "sun") in both strings, then compare with the Damerau-Levenshtein distance (one edit = a wrong, missing, extra or swapped letter). Allowed edits by the length of the expected answer: **≤ 4 letters → 0**, **5–9 → 1**, **≥ 10 → 2**. Answers containing digits, and cards with **exact spelling** on, are always exact. Result: *Correct*, *Almost* (counts as correct; feedback shows the right spelling) or *Wrong*. *Examples* ("the sun"): "teh sun" → Almost; "the SUUUUN" → Correct; "the moon" → Wrong; "cat" vs "car" → Wrong. Extra words ("That would be: the sun!") stay Wrong without AI (S1) |
-| R25 | **Demo account lifecycle:** "Try the demo" (POST, antiforgery) creates a user `demo-<random>@demo.orbit.invalid` with a random password nobody sees, role `Trial`, a `DemoAccount` row (created time), demo cards and history (R26), then signs the visitor in with a session cookie. **Logout deletes the demo account immediately.** Every time a new demo starts, demo accounts **older than 24 hours** are deleted first (lazy cleanup: no timers, so the database can still auto-pause) |
+| R25 | **Demo account lifecycle:** "Try the demo" (POST, antiforgery) creates a user `demo-<random>@demo.orbit.invalid` with a random password nobody sees, role `Trial`, a `DemoAccount` row (created time), demo cards and history (R26), then signs the visitor in with a **persistent** cookie that expires when the demo does (created time + 24 h, no sliding renewal), so closing the tab or browser doesn't lose the demo (R28). **Logout deletes the demo account immediately** (after a confirm: "Logging out ends your demo"). Every time a new demo starts, demo accounts **older than 24 hours** are deleted first (lazy cleanup: no timers, so the database can still auto-pause) |
 | R26 | **Demo content:** cards come from a data file per language (`Data/Seed/demo-cards.en.json`, `.sv.json`; the current UI language is used). About 30 cards (space facts + "how Orbit works" tips), mixed typed/multiple choice. Created relative to **today**: some due today (a full first round), some in every orbit with future dates, 3–4 already mastered stars, `CreatedAt` spread over the last 3 weeks (so the goal is 15) and answer history earlier this week, so the dashboard looks alive straight away |
 | R27 | **Demo abuse limits** (configurable, `Demo` section): max **3 demo starts per visitor (IP) per hour** (ASP.NET Core's built-in rate limiter; the client IP comes from App Service's forwarded headers) and max **50 active demo accounts**. If the cap is reached after cleanup, the **oldest** demo account is deleted to make room. A blocked visitor sees a friendly "Please try again in a while" page |
+| R28 | **Resuming a demo:** while the demo cookie is valid, visiting the site (or clicking "Try the demo" again) goes straight to the visitor's existing demo dashboard; no new account is created. If the demo account no longer exists (cleaned up after 24 h, or the cap removed it), the visitor is signed out and sees a friendly *"Your demo has ended"* page with a "Start a new demo" button. The cookie is strictly necessary for login, so no consent banner is needed; the privacy page lists it |
 
 **Edge cases**
 
@@ -292,6 +293,14 @@ big one-time import from ~37 to ~26 days
   it was actually answered (today), not from the original due date.
 - Daylight saving time: the app-day calculation must work across the
   Stockholm DST changes (tested in §10).
+- **Many cards earlier, none added in the last 14 days:** addRate = 0 → goal =
+  **10** (the minimum), and no new cards are introduced while reviews fill the
+  goal. The older cards still come back on schedule; on days with more than 10
+  due, the rest rolls over (R14), the catch-up nudge appears (R23) and bonus
+  rounds serve leftovers first (R15). Simulations: after a stop the leftovers
+  stay small and clear by themselves; only a big one-time import (150 cards in a
+  day) takes ~5 weeks to settle. C10 (goal also counts scheduled load) would
+  shorten that.
 
 ---
 
@@ -374,7 +383,7 @@ Relations: User 1–* Card · Card 1–* CardOption · Card 1–* ReviewLog · U
 | Options (MC) | 1–5 wrong options, each 1–150 chars; no duplicates (case-insensitive); none equal to the answer | "Add 1–5 wrong options, all different from the answer." |
 | Type | must be a defined `CardType`; can't change on edit | — |
 | Answer (study) | max 300 chars; empty answer counts as wrong | — |
-| Mode (API) | `today`, `extra` or `practice` (+ `constellation` for archived practice) | 400 Bad Request |
+| Mode (API) | `today`, `extra` or `practice` (practice = archived cards only) | 400 Bad Request |
 
 **Who can do what**
 
@@ -491,7 +500,7 @@ csharp-final-project/                (repo root)
 - **Mascot:** a friendly satellite, our own SVG, built from simple shapes (body,
   two solar panels, antenna, face). Colours from CSS variables. Expressions:
   happy / encouraging / celebrating. Also used as the logo and favicon. Name:
-  *TODO (optional)*.
+  **Ping** (*"Ping says: today's a good day to add cards!"*).
 - **Breakpoints:** phone first, then 768 px and 1200 px (Bootstrap `md`, `xl`).
 
 ### Colours
@@ -624,6 +633,7 @@ test database (in-memory SQLite, to be approved; see §11).
 | `ReviewQueue` | ordering R13; remaining R12 (goal 15, answered 10, due 3 → 3) |
 | `AnswerChecker` | the R20 examples, whitespace, punctuation, case, å/ä/ö, empty answer |
 | `AnswerChecker` (S0) | the R24 examples: length thresholds (4/5/9/10 letters), swapped letters, repeated letters, digits exact, exact-spelling flag |
+| `StudyService` practice | practice mode only ever serves archived cards |
 | `DemoAccountService` | content relative to today (due today, every orbit, stars, history this week), goal = 15, cleanup > 24 h, cap → oldest deleted |
 | `StudyService` (with test DB) | plan created once per day; answer updates card + log in one save; practice changes nothing; bonus limit respected |
 
@@ -720,7 +730,8 @@ CSRF docs.
   comes after the logic it shows.
 - The *Covers* column points to the features (§4), rules (§5) and risks (§9) a
   step delivers. "—" in *Commit* means a checkpoint, not a commit.
-- Dates are targets. **Code freeze Wed 16 Dec evening**, presentation Thu 17 Dec.
+- Dates are targets. **Feature freeze Wed 16 Dec evening**; Thu 17 Dec is for
+  finishing touches only; presentation 17 or 18 Dec.
   If we fall behind, Should features are dropped first, then polish, never
   tests or security.
 
@@ -736,7 +747,7 @@ CSRF docs.
 | 5 | Fri 11 – Sat 12 Dec | Dashboard, Constellation | 30–32 |
 | 6 | Sun 13 – Mon 14 Dec | Admin + Try the demo | 33–34c |
 | 7 | Mon 14 – Wed 16 Dec | Swedish, integration tests, accessibility, security check, final deploy, README | 35–41 |
-| — | Thu 17 Dec | Presentation | — |
+| — | Thu 17 Dec (+ 18) | Finishing touches, presentation (17 or 18) | 40–41 |
 | S | Any time ahead of plan | Should features S0 → S2 → S1 → S3 → S4 | S-steps |
 
 ### Phase 0 – Setup
@@ -905,7 +916,7 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 
 | Risk | Mitigation |
 |------|------------|
-| **Scope** is too large for 2.5 weeks, solo | Must / Should / Could tiers (§4). Should features only when ahead. Dated build plan (§12), code freeze 16 Dec |
+| **Scope** is too large for 2.5 weeks, solo | Must / Should / Could tiers (§4). Should features only when ahead. Dated build plan (§12), feature freeze 16 Dec |
 | **New versions** of .NET 11 / ASP.NET Core 11 differ from older tutorials | Follow the current docs, flag .NET 11 differences (CLAUDE.md), pin versions (§11) |
 | **Azure free-tier limits**: F1 CPU quota, SQL vCore seconds | `docs/DEPLOYMENT.md` checklist, LocalDB for development, no DB timers, budget alert |
 | **Cold start during the demo** (app asleep + DB paused) | Open the site 5 minutes early; `EnableRetryOnFailure`; a backup screen recording of the main flow |
@@ -952,11 +963,14 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 27 | 2026-12-01 | Colours and fonts are decided before the wireframes (step 2a → 2b) |
 | 28 | 2026-12-01 | **Try the demo** (M16): one-click temporary personal demo accounts with the `Trial` role (not a shared account with public credentials), with lazy cleanup and abuse limits to protect the free tier (R25–R27) |
 | 29 | 2026-12-01 | **Smart answer check without AI** (S0, R24) accepted, first in the Should order |
+| 30 | 2026-12-01 | Mascot name: **Ping** the satellite |
+| 31 | 2026-12-01 | Free practice only for mastered (Constellation) cards (R16): practising cards still in orbit would undermine spacing |
+| 32 | 2026-12-01 | Demo resumes from a persistent cookie for up to 24 h (R28) instead of creating a new demo |
+| 33 | 2026-12-01 | Feature freeze 16 Dec; 17 Dec finishing touches; presentation 17 or 18 Dec |
 
 ### Still open – do not invent answers
 
-1. **Mascot name:** suggestions given 2026-12-01 (Ping, Sandy the Satellite,
-   Orbie, Sol, Nova, Telly).
+1. **Presentation date:** 17 or 18 Dec.
 2. **Swedish name for "Learn-atunities":** revisit before the deadline (C8).
 3. **Colours and fonts:** step 2a, before the wireframes.
 4. **Demo limits** (R27: 3 starts per IP per hour, 50 active accounts, 24 h):

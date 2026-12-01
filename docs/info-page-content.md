@@ -70,7 +70,9 @@ Nothing piles up in your face. Cards that didn't fit simply move to the next day
 ### ➕ Want to do more?
 Mission complete and still have energy? Choose:
 - **Bonus round:** 5 more cards: first any reviews that didn't fit today, then new cards from your waiting room. New cards come back tomorrow and in the following days, so you can launch **up to half your daily mission in extra new cards per day** (for example 15 extra if your mission is 30). It keeps tomorrow-you happy.
-- **Free practice:** 10 random cards from your collection, just for fun. These don't change any orbits. Practising a card before it's due is easy for your brain, and easy doesn't build memory as well as remembering it *right* when it's starting to fade.
+- **Practise your stars:** 10 random cards from your Constellation, just for fun. They don't change anything.
+
+**Why can't I practise cards that are still in orbit?** Because the waiting is part of the magic. Remembering a card *right* when it's starting to fade is what makes the memory stronger. Practising it early makes the next real review too easy, and an easy review teaches your brain less. Want to do more? Take a bonus round instead.
 
 ---
 
