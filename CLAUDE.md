@@ -56,7 +56,9 @@ separate package. We don't need it for LocalDB.
 - Bootstrap 5.3 (from the template's `wwwroot/lib`), vanilla JavaScript, CSS
   custom properties; dark/light mode via Bootstrap's `data-bs-theme`
 - xUnit (in `Orbit.Tests`), coverlet for coverage
-- Hosting: not decided yet (optional Azure). Development is local only
+- Hosting: Azure App Service **Free F1** (Windows, .NET 11) + **Azure SQL
+  Database free offer**. Logs: Log stream only, no Application Insights or Log
+  Analytics (they cost money). See `docs/DEPLOYMENT.md`
 - Package manager: `dotnet` / NuGet
 - Development environment: Visual Studio 2026 on Windows (PowerShell)
 
@@ -164,12 +166,13 @@ Security is part of every chunk, not a clean-up phase at the end.
   strings. Escape or encode data when it is shown. No `innerHTML`,
   `Html.Raw` on user data, `eval` or shell commands with untrusted data.
 - **Secrets** (keys, passwords, tokens, real connection strings) never go into
-  code, git, logs, error messages or anything shipped to the browser. Use
-  environment variables or user secrets, git-ignore `.env`, and commit a
-  `.env.example` with placeholders. If a secret has ended up in the repo or in
+  code, git, logs, error messages or anything shipped to the browser. In this
+  project: **user secrets** in development (`dotnet user-secrets`) and **App
+  Service environment variables** in production. Secret names are listed in
+  `docs/PROJECT_CONTEXT.md` §9. If a secret has ended up in the repo or in
   the chat, tell me right away so I can rotate it.
-- **Dependencies.** Prefer few, well-maintained packages and keep the lock
-  file committed. Check for known vulnerabilities when a dependency is added or
+- **Dependencies.** Prefer few, well-maintained packages. The approved list is
+  `docs/PROJECT_CONTEXT.md` §11. Check for known vulnerabilities when a dependency is added or
   updated (`dotnet list package --vulnerable`) and
   tell me about findings instead of silently ignoring or force-fixing them.
 - **Personal data.** Collect and store as little as possible, never log it,
@@ -306,6 +309,12 @@ for new users, pre-made categories, the SM-2 scheduler, a 180-day orbit,
 capping the goal by completed reviews, per-user time zones, a forum or
 Moderator role. **Decks/subjects are out of scope entirely.**
 
+**Hosting must stay free.** Never add Application Insights, Log Analytics,
+Azure Storage logging or any other Azure service or package that can cost
+money, and never add code that keeps the Azure SQL database awake (timers,
+health checks or background jobs that query it). If something seems to need
+one of these, ask first. See `docs/DEPLOYMENT.md`.
+
 ## README and docs
 
 - `README.md` follows my full README template (frontend project with many
@@ -324,6 +333,7 @@ Moderator role. **Decks/subjects are out of scope entirely.**
 | `docs/PROJECT_CONTEXT.md` | Decisions, domain rules, data model, security notes, ".NET 11 features we use", build plan |
 | `docs/science-research.md` | The research behind the scheduler, the algorithm decisions and simulation results |
 | `docs/info-page-content.md` | Draft text for the in-app info page (English; Swedish to be translated) |
+| `docs/DEPLOYMENT.md` | Step-by-step Azure free-tier deployment guide, plus the "keep it free" checklist |
 | `README.md` | Public project description |
 | `TESTING.md` | How we test, test results, manual checklists |
 | `readme-assets/` | Wireframes and screenshots used by the README |

@@ -1,0 +1,975 @@
+# PROJECT_CONTEXT – Orbit (ASP.NET Core MVC full-stack, .NET 11)
+
+This is the agreed plan for Orbit. It replaces the brief (`Final Project
+Proposal.pdf`, kept outside the repo) and the planning notes: everything that
+matters is summarised here. Read this before writing code. `CLAUDE.md` is the
+short rulebook for *how* we work. This file is *what* we build and *why*.
+
+> **Status (2026-12-01):** Planning done. The project template has been filled in.
+> Step 0 is done (scaffold committed: `Orbit`, `Orbit.Tests`, .NET 11, Identity +
+> LocalDB), and `CLAUDE.md` is committed. Next: commit `docs/` + the `CLAUDE.md`
+> updates (step 1), then wireframes (step 2). Last review: 2026-12-01.
+
+**From the brief:** "Focus on quality instead of too many features. Build a
+working and stable MVP. Plan realistic functionality for a 3-week period.
+Prioritize core features first."
+
+**The idea:** **Orbit**: *learn it once, keep it for good.* The question it
+answers for its user: *"What should I review today so that I don't forget what
+I've learned?"* Every card (a **Learn-atunity**) orbits the user. The better
+it is known, the wider its orbit and the longer before it comes back, until it
+is mastered and becomes a star in the user's **Constellation**.
+
+**How this file is kept up to date**
+
+- Everything here is agreed with Niclas. A new or changed decision goes in as
+  **Proposed** until he confirms it.
+- A decision made while building is added to §16 with a date **and** worked into
+  the sections it changes. It must not live only in the chat or a commit message.
+- Open questions stay in §16 "Still open". **Do not invent answers.** Mark
+  missing values with `TODO`.
+- Sections are referred to as §N, features as M1 / S1 / C1 (§4), rules as R1
+  (§5) and security risks as X1 (§9).
+- Background research and the simulations behind the scheduling rules are in
+  `docs/science-research.md`. The info page text is in
+  `docs/info-page-content.md`. The Azure guide is `docs/DEPLOYMENT.md`.
+
+---
+
+## 1. Requirements from the brief (must have)
+
+Core requirements ("your project should include most of the following"):
+
+- [ ] Full-stack web application
+- [ ] Authentication and authorization
+- [ ] Role-based access control, **at least two roles** with different
+      permissions and views (→ `User`, `Admin`)
+- [ ] Database planning and design: tables, relationships, normalization,
+      **ERD/UML diagrams**, SQL database (→ SQL Server)
+- [ ] CRUD operations (→ cards, admin user management)
+- [ ] API integration (→ our own JSON API endpoints used by the study page, §7)
+- [ ] Responsive user interface
+- [ ] Register and login functionality
+- [ ] Project planning and documentation: weekly goals, daily tasks, feature
+      priorities, timeline (→ this file, §12)
+- [ ] UML or system design diagrams (→ ERD + architecture diagram, step 3)
+- [ ] Technical expectations: clean code structure, good UI/UX, responsive,
+      Git usage, proper folder organization, basic security awareness
+- [ ] Deliverables: source code (GitHub repo), README/documentation, database
+      scripts if necessary (EF Core migrations), **project presentation
+      (15–20 min)**: goals, features and functionality, technical architecture,
+      challenges and solutions, future improvements; project planning document
+- [x] Pre-project planning template, due 2026-12-01 (done)
+- Optional in the brief: deployment (→ **we do deploy**, Azure free tier),
+  payment integration (→ not doing), AI-powered functionality (→ S1, AI answer
+  checking, only if time allows).
+
+---
+
+## 2. Agreed decisions
+
+| Topic | Decision | Status |
+|-------|----------|--------|
+| Repo | Standalone GitHub repo `csharp-final-project`, solution `Orbit.slnx`, all work on `main`, Niclas commits | Agreed |
+| Stack | .NET 11 (STS), C# 15, ASP.NET Core 11 MVC with Razor views + API controllers | Agreed |
+| Architecture | Simple layered architecture in one MVC project (Controllers → Services → DbContext) + `Orbit.Tests`. No Clean Architecture, no Repository/Unit of Work | Agreed |
+| Data | SQL Server via EF Core 11. LocalDB in development, Azure SQL Database (free offer) in production. Migrations are the database scripts | Agreed |
+| Auth | ASP.NET Core Identity (default UI, Razor Pages), roles `User` and `Admin`. Anyone can register; the first admin is seeded from configuration | Agreed |
+| Styling / UI | Bootstrap 5.3 (from the template) + our own design tokens in `site.css`. Dark and light mode via `data-bs-theme`. Space theme, original satellite mascot as SVG | Agreed |
+| Scheduling | Modified Leitner system, 6 orbits (1-3-7-14-30-90 days), auto-archive, fuzz, dynamic daily goal + waiting room (§5) | Agreed |
+| Testing | xUnit in `Orbit.Tests`. Scheduling logic test-first. Access-rule integration tests at the end (§10) | Agreed |
+| Quality | Nullable on, warnings treated as errors, `dotnet format` with `.editorconfig` | Agreed |
+| Deployment | Azure App Service **Free F1** (Windows) + **Azure SQL Database free offer**. Log stream only: no Application Insights, no Log Analytics (§13, `docs/DEPLOYMENT.md`) | Agreed |
+| UI language | English (default) and Swedish, flag toggle, culture cookie. First visit follows the browser's language. Dates shown in the user's culture | Agreed |
+| Time | Timestamps stored in UTC. App time zone `Europe/Stockholm`, a new day starts at **04:00** | Agreed |
+| Docs | README (full template), `TESTING.md`, `readme-assets/` | Agreed |
+| Timeline | Start 2026-12-01, code freeze 2026-12-16, presentation/deadline **2026-12-17** | Agreed |
+
+**Why a modified Leitner system instead of SM-2 or FSRS.** Research shows that
+*spacing* and *testing yourself* matter much more than the exact intervals
+(Karpicke & Roediger 2007/2010). Leitner boxes are easy to explain on the info
+page and in the presentation, easy to unit-test, and need no self-rating step.
+SM-2 needs the user to rate difficulty. FSRS is the state of the art, but its
+C# ports are small community packages with unverified .NET 11 support, which is
+too risky for a 2.5-week build. Full reasoning and simulations:
+`docs/science-research.md`.
+
+**Why a dynamic daily goal + waiting room instead of a review cap.** Each new
+card costs about 7–10 reviews over its lifetime, so the *intake of new cards*
+drives the workload. A hard cap on reviews makes overdue cards pile up without
+end. Gating *new* cards keeps every day near the goal, and the overflow stays
+invisible to the user.
+
+**Considered and not chosen**
+
+- **Clean Architecture / Repository + Unit of Work:** too much ceremony for a
+  solo 2.5-week project. EF Core's `DbContext` already is a unit of work.
+- **React / separate Web API project:** MVC + a few JSON endpoints meets the
+  "API integration" requirement with one deployable app.
+- **Decks/subjects:** out of scope. Cards are one flat collection per user.
+- **SM-2 / FSRS:** see above. SM-2 stays a Could (C4).
+- **Endless 60-day orbit / 21-day orbit / hard daily cap:** rejected during
+  planning (see `docs/science-research.md`).
+- **Linux App Service:** Windows chosen to match the Visual Studio publish flow.
+  Linux would work too.
+- **Application Insights / Log Analytics:** they cost money. Log stream only.
+
+**Versions checked on 2026-12-01:** .NET 11 was released 2026-11-10 (STS, two
+years of support). The project uses `net11.0` and EF Core / Identity packages
+`11.0.0`. The November 2026 ASP.NET Core security advisories affect the .NET 11
+previews and release candidates, and are fixed in 11.0.0. **Check that the
+installed SDK/runtime is the GA build, not an RC** (`dotnet --list-sdks`,
+`dotnet --list-runtimes`), and update when 11.0.x patches ship (Patch Tuesday,
+the second Tuesday of each month). Bootstrap 5.3.8, xUnit 2.9.3 (from the
+templates).
+
+---
+
+## 3. Audience and goals
+
+**Users**
+
+1. **Learner (role `User`)**, from children to adults: "I want to remember
+   what I learn (words, facts, definitions) without having to plan when to
+   review."
+2. **Admin (role `Admin`):** "I want to manage the user accounts: see who's
+   registered, lock abusive accounts, remove accounts and appoint other admins."
+3. *(Later, S4)* **Teacher (role `Teacher`):** "I want to give my students
+   cards on a schedule."
+
+**Problem:** most of what we learn is forgotten within days. The popular
+study habits (re-reading, highlighting, cramming) do little to prevent that.
+Self-testing and spacing work, but they require bookkeeping of what to review
+when, which nobody does by hand. Existing tools (Anki) can feel complex.
+
+**Goals**
+
+- A logged-in user sees **Today's mission** (how many cards today) on the
+  dashboard **without scrolling** on a 375 px wide phone.
+- Answering a multiple-choice card takes **one tap**. A typed card takes **typing
+  + Enter**. Feedback (correct/wrong + the right answer) appears **within 1
+  second** on the deployed site, once it is awake.
+- Creating a card takes **one form**, and it is ready to study the same day,
+  if there is room under the goal.
+- A day's list **never exceeds the daily goal**, and the user **never sees**
+  backlog, overdue or waiting-room counts.
+- The whole app works in **English and Swedish**, in **dark and light mode**,
+  with **keyboard only**.
+- Hosting costs **0 kr**.
+
+---
+
+## 4. Scope tiers
+
+Build order: every Must first, then Should. *Could* is optional.
+
+### Must
+
+| # | Feature |
+|---|---------|
+| M1 | **Register, log in, log out** with ASP.NET Core Identity. Pages work in English (Swedish: see open question 2) |
+| M2 | **Roles** `User` and `Admin`. New accounts get `User`. The first admin is seeded from configuration (§13). Admin pages are only reachable with the `Admin` role |
+| M3 | **Card CRUD**: a user creates, lists (with **search** and paging), edits and deletes their own cards. Two types: **typed answer** and **multiple choice** (one correct answer + 1–5 wrong options). New cards go into the waiting room (R10) |
+| M4 | **Scheduler**: the modified Leitner rules R1–R8 (orbits, wrong → down one orbit and back tomorrow, relearning, auto-archive, fuzz) |
+| M5 | **Today's mission**: dynamic daily goal (R9), waiting room and daily plan (R10–R12), priority order (R13), invisible rollover (R14) |
+| M6 | **Study session**: cards served in **rounds of 5** through the JSON API (§7). The user answers, sees correct/wrong and the right answer, then "Next 5" or "Stop for now". After the goal: **bonus round** (R15) or **free practice** (R16) or done |
+| M7 | **Dashboard**: Today's mission + progress, "Start", 7-day forecast (R17), weekly summary (R18), "good day to add cards" hint (R19), links to cards, Constellation and info page |
+| M8 | **Constellation** (archive): list of mastered cards (with search), practice them freely (no schedule change), **re-activate** a card (R7) |
+| M9 | **Info page** ("How it works"): the science, how cards travel, the daily goal and waiting room, tips with numbers, pros/cons, sources. Public. Text from `docs/info-page-content.md` |
+| M10 | **Admin dashboard**: list and search users (email, role, locked?, number of cards), lock/unlock, delete (with their cards), give/remove `Admin` (never on yourself) |
+| M11 | **English + Swedish**: all our UI text from `.resx`, flag toggle, culture cookie, browser language on first visit |
+| M12 | **Dark and light mode**: toggle, saved in `localStorage`, follows `prefers-color-scheme` on first visit. Neither mode too dark nor too bright |
+| M13 | **Responsive and accessible** at 375 / 768 / 1024 / 1440 px (§14) |
+| M14 | **Deployed** on Azure free tier (§13) |
+| M15 | **Docs**: README (full template), `TESTING.md`, ERD + architecture diagram, presentation |
+
+### Should: if time allows
+
+| # | Feature |
+|---|---------|
+| S1 | **AI answer checking** for typed answers: accepts typos and different wording ("Ofc the SUUUUN!" = "the sun"). Spelling cards (a per-card flag) stay exact. External AI API, key in App Service settings. *(This would also add an external API to the "API integration" requirement.)* |
+| S2 | **Celebrations + mascot**: animated satellite SVG with expressions (happy, encouraging, celebrating); small effects per correct answer, per round and at the daily goal; off with `prefers-reduced-motion`. *(Basic correct/wrong feedback is part of M6.)* |
+| S3 | **Matching game card type** (pairs, e.g. English ↔ German) |
+| S4 | **Teacher role + lesson plans**: a teacher creates student accounts and plans that drop cards into students' waiting rooms on chosen days |
+
+### Could: later phases
+
+C1 Tutorial cards for new users · C2 Pre-made categories (geography, spelling…)
+· C3 Cap the goal by how much the user actually completes (e.g. 1.25 × recent
+daily average) · C4 SM-2 scheduler as a second `ISpacedRepetitionScheduler` ·
+C5 180-day orbit before archiving (config only) · C6 Per-user time zone (browser
+time zone in a cookie) · C7 Forum + `Moderator` role · C8 Swedish card name
+other than "Learn-atunities"
+
+### Not doing
+
+- **Decks/subjects:** keep it simple: add a card, review it, done.
+- **Streaks, push notifications, backlog counters:** stressful; we want a
+  no-stress experience.
+- **Reviewing cards early** (pulling tomorrow's reviews forward): easier
+  retrieval = less learning, and it empties the coming days.
+- **Payments:** optional in the brief, not relevant.
+- **Clippy or any existing character:** copyrighted. We draw our own mascot.
+- **Email sending** (confirmation, password reset by email): no email service
+  on the free tier. See open question 1.
+
+---
+
+## 5. Domain rules
+
+### Vocabulary
+
+| Term | Meaning |
+|------|---------|
+| **Learn-atunity** | A card: a question and its answer (UI name, the same in English and Swedish for now). In code: `Card` |
+| **Card type** | `TypedAnswer` (the user types the answer) or `MultipleChoice` (the user picks one option) |
+| **Orbit** | The card's Leitner box, 0–5. Shown to users as 1–6 with space names. In code: `Box` |
+| Orbit names (Proposed) | 0 Launch Pad (1 day) · 1 Low Orbit (3 days) · 2 High Orbit (1 week) · 3 The Moon (2 weeks) · 4 Mars (1 month) · 5 Jupiter (3 months) |
+| **Mastered** | Answered correctly in orbit 5 → automatically archived; it becomes a star |
+| **Constellation** | The archive of mastered cards |
+| **Waiting room** | Cards that exist but are not scheduled yet (`NextReviewDate` is null). Never shown as a count |
+| **App day** | A calendar date in `Europe/Stockholm` that starts at **04:00**. "Today" always means the app day |
+| **Due** | An active (not archived) card with `NextReviewDate` ≤ today |
+| **Relearning** | A card that was answered wrong and comes back tomorrow for a retry |
+| **Today's mission** | The daily goal: how many cards to do today (10–50, multiple of 5) |
+| **Daily plan** | The goal and the new cards introduced, fixed when the user first opens the study page or dashboard on an app day |
+| **Add rate** | Cards added in the last 14 app days ÷ 14 |
+| **Round** | Up to 5 cards served together |
+| **Bonus round** | A round after the goal is reached (R15) |
+| **Free practice** | Answering cards without changing their schedule (R16) |
+| **Fuzz** | Random ±10% on intervals of 7 days or more, to spread out clumps |
+
+### Rules
+
+| # | Rule |
+|---|------|
+| R1 | **Intervals.** Orbit → days until the next review after a correct answer: 0 → 1, 1 → 3, 2 → 7, 3 → 14, 4 → 30, 5 → 90. Values come from configuration (`Scheduler:IntervalsInDays`), not code |
+| R2 | **Correct, normal review:** the card moves up one orbit, and `NextReviewDate` = today + the new orbit's interval (with fuzz). *Example:* orbit 1 → correct on 4 Dec → orbit 2, due 11 Dec (7 days; 7 × 0.9–1.1 gives 6–8 days with fuzz) |
+| R3 | **Correct in orbit 5 (normal review):** the card is **archived** (`IsArchived = true`, `ArchivedAt` = now). It leaves Today's list. *Example:* orbit 5 card answered correctly on 1 Mar → mastered |
+| R4 | **Wrong answer (normal review):** show the correct answer. The card moves **down one orbit** (never below 0), `IsRelearning = true`, due **tomorrow**. *Example:* orbit 4 card wrong on 10 Dec → orbit 3, relearning, due 11 Dec |
+| R5 | **Correct while relearning:** the card **stays** in its (already lowered) orbit, `IsRelearning = false`, due = today + that orbit's interval. *Example:* orbit 3 relearning, correct on 11 Dec → orbit 3, due 25 Dec (±fuzz) |
+| R6 | **Wrong while relearning:** down one more orbit, still relearning, due tomorrow |
+| R7 | **Re-activate** (from the Constellation): `IsArchived = false`, orbit **2**, `IsRelearning = true`, due **tomorrow** → after a correct answer it waits 7 days. Reason: relearning is faster than first-time learning ("savings") |
+| R8 | **Fuzz:** for intervals ≥ 7 days, interval × a random factor in [0.9, 1.1], rounded to whole days (midpoint away from zero). Intervals of 1 and 3 days are never fuzzed. The random source is injected, so tests are deterministic. *Example:* 30 × 0.93 = 27.9 → 28 days |
+| R9 | **Daily goal** = clamp(5 × round(2 × addRate), **10**, **50**), where addRate = cards *added* in the last 14 app days ÷ 14 (always divide by 14). Cards added = created by the user (later also teacher-assigned or from a category). *Examples:* 3 cards in 14 days → 0.21 → 5 × 0 = 0 → **10**; 24 cards → 1.71 → 5 × 3 = **15**; 42 cards → 3.0 → **30**; 140 cards → 10 → 100 → **50** |
+| R10 | **New cards start in the waiting room** (`NextReviewDate` null, orbit 0). They're introduced only by the daily plan (R11) or a bonus round (R15), oldest first |
+| R11 | **Daily plan:** the first time a user opens the dashboard or the study page on an app day, the app computes the goal (R9) and `due` (count of due cards), and introduces `min(waiting, max(0, goal − due))` new cards: orbit 0, due **today**, `IntroducedAt` = now. The goal and count are stored in a `DailyPlan` (one per user and app day), so they don't change during the day |
+| R12 | **Remaining today** = min(goal − answered today in Today mode, number of due cards). The mission is complete when it reaches 0 |
+| R13 | **Priority order** for Today's rounds: relearning first → lowest orbit → oldest `NextReviewDate` → lowest `Id` |
+| R14 | **Invisible rollover:** due cards that don't fit under the goal simply stay due and are first in line tomorrow. No count of them is ever shown |
+| R15 | **Bonus round** (only after the mission is complete): the next 5 from (1) due cards left over (R14), then (2) new cards from the waiting room. Bonus cards follow the normal rules R2–R6 (logged as source `Extra`). **Limit on new cards in bonus rounds** = 5 × floor(goal ÷ 10), at least 5 → goal 10: 5 · 20: 10 · 30: 15 · 50: 25 per day. When nothing is left, the button becomes "Add new cards". *(Proposed: reviews before new cards, see open question 4)* |
+| R16 | **Free practice** (10 random active cards, or archived cards in the Constellation): answers are checked and logged (source `Practice`) but **never change** orbit, dates or archive status |
+| R17 | **Forecast:** for each of the next 7 app days, the number of active cards with `NextReviewDate` on that day (overdue ones counted on day 1), **shown capped at the goal** (Proposed, open question 5) |
+| R18 | **Weekly summary:** cards answered (any source) and cards mastered during the current week (Mon–Sun, app days). Positive only: no "missed" days (Proposed, open question 6) |
+| R19 | **"Good day to add cards"** is shown when the waiting room is empty and each of the next 3 forecast days is below the goal |
+| R20 | **Answer check (MVP):** trim, collapse whitespace, ignore case, ignore leading/trailing punctuation `. , ! ? ; : " '`, then compare exactly. Letters with diacritics are **different** (å ≠ a, because Swedish words depend on it). Multiple choice: the chosen option text must equal the card's answer. *Examples:* "The sun" vs "the SUN!" → correct; "Ofc the SUUUUN!" → wrong (that's what S1 fixes); "far" vs "får" → wrong |
+| R21 | **The server decides** correctness, orbits, dates and goals. The client only sends the card id, the mode and the answer text |
+| R22 | **Editing a card** (question, answer, options) keeps its orbit and dates. The card type can't be changed after creation (Proposed, open question 8). **Deleting** a card removes it and its review history permanently (after confirmation) |
+
+**Edge cases**
+
+- A user who never opens the app on some days: nothing happens on those days.
+  The next daily plan counts everything due, and rollover handles the rest.
+- If the goal is 10 but only 7 cards are due and the waiting room is empty →
+  remaining = 7, so the last round has 2 cards. That's fine.
+- A card created today goes to the waiting room. It's introduced today only if
+  today's plan has room. *If the plan was already made today*, the user can
+  still reach it through a bonus round once the mission is complete.
+- Answering a due card a few days late: the next interval counts from the day
+  it was actually answered (today), not from the original due date.
+- Daylight saving time: the app-day calculation must work across the
+  Stockholm DST changes (tested in §10).
+
+---
+
+## 6. Data model
+
+```
+IdentityUser (ASP.NET Core Identity, unchanged)              AspNetUsers
+  Id, Email, UserName, PasswordHash, LockoutEnd, ...         (+ AspNetRoles, AspNetUserRoles: "User", "Admin")
+
+Card                                                          Cards
+  Id               int, PK
+  UserId           string, FK → AspNetUsers.Id, required, cascade delete
+  Type             CardType (int): TypedAnswer = 0, MultipleChoice = 1
+  Question         nvarchar(300), required
+  Answer           nvarchar(150), required        ← the correct answer (MC: the correct option)
+  Box              int, 0–5 (orbit)
+  IsRelearning     bool
+  NextReviewDate   date (DateOnly), nullable      ← null = in the waiting room
+  CreatedAt        datetime2 (UTC)
+  IntroducedAt     datetime2 (UTC), nullable
+  LastReviewedAt   datetime2 (UTC), nullable
+  IsArchived       bool
+  ArchivedAt       datetime2 (UTC), nullable
+  Index (UserId, IsArchived, NextReviewDate)
+
+CardOption  (the WRONG options of a multiple-choice card)    CardOptions
+  Id               int, PK
+  CardId           int, FK → Cards.Id, cascade delete
+  Text             nvarchar(150), required
+  SortOrder        int
+
+ReviewLog  (one row per answer)                               ReviewLogs
+  Id               int, PK
+  CardId           int, FK → Cards.Id, cascade delete
+  AnsweredAt       datetime2 (UTC)
+  AppDate          date (DateOnly)                ← the app day it counted for (see below)
+  WasCorrect       bool
+  BoxBefore        int
+  BoxAfter         int
+  Source           ReviewSource (int): Today = 0, Extra = 1, Practice = 2
+  Index (CardId), (AppDate)
+
+DailyPlan  (one per user and app day)                         DailyPlans
+  Id                    int, PK
+  UserId                string, FK → AspNetUsers.Id, cascade delete
+  AppDate               date (DateOnly)
+  Goal                  int, 10–50
+  NewCardsIntroduced    int
+  ExtraNewIntroduced    int                       ← counts toward the bonus limit (R15)
+  Unique index (UserId, AppDate)
+
+Relations: User 1–* Card · Card 1–* CardOption · Card 1–* ReviewLog · User 1–* DailyPlan
+```
+
+- **Stored:** only what is listed above. **Derived values are calculated, never
+  stored:** daily goal (stored only as the day's snapshot in `DailyPlan`),
+  add rate, remaining today, "answered today", forecast, weekly summary, orbit
+  names, user's card counts in the admin list.
+- `ReviewLog.AppDate` is a **snapshot** of which app day the answer counted for,
+  stored so "answered today" is a simple query without time-zone math in SQL.
+  It is never recalculated.
+- `ReviewLog` has no `UserId`. The user is found through `Card`, which avoids
+  SQL Server's "multiple cascade paths" error and keeps the model normalized.
+- `UserId` is never accepted from a request. It always comes from the logged-in
+  user.
+
+**Validation** (server-side; the same rules in the UI for convenience)
+
+| Field | Rule | Error (localized) |
+|-------|------|-------------------|
+| Question | required, 1–300 characters after trimming | "Write a question (max 300 characters)." |
+| Answer | required, 1–150 characters after trimming | "Write the answer (max 150 characters)." |
+| Options (MC) | 1–5 wrong options, each 1–150 chars; no duplicates (case-insensitive); none equal to the answer | "Add 1–5 wrong options, all different from the answer." |
+| Type | must be a defined `CardType`; can't change on edit | — |
+| Answer (study) | max 300 chars; empty answer counts as wrong | — |
+| Mode (API) | `today`, `extra` or `practice` (+ `constellation` for archived practice) | 400 Bad Request |
+
+**Who can do what**
+
+| Action | User | Admin | Not logged in |
+|--------|------|-------|---------------|
+| See landing page, info page, privacy page | ✔ | ✔ | ✔ |
+| Register / log in | — | — | ✔ |
+| Create, list, edit, delete cards | own cards only | own cards only | ✘ |
+| Study, bonus round, practice, Constellation, re-activate | own cards only | own cards only | ✘ |
+| Dashboard | own data | own data | ✘ |
+| Admin dashboard: list/search users, lock/unlock, delete user | ✘ | ✔ (not themselves) | ✘ |
+| Give/remove the `Admin` role | ✘ | ✔ (never their own) | ✘ |
+| Read another user's cards | ✘ | ✘ (counts only, privacy) | ✘ |
+
+---
+
+## 7. Structure
+
+### Folder structure
+
+```
+csharp-final-project/                (repo root)
+  CLAUDE.md  README.md  TESTING.md  LICENSE  .gitignore  .editorconfig
+  Orbit.slnx
+  docs/            PROJECT_CONTEXT.md, science-research.md, info-page-content.md,
+                   DEPLOYMENT.md, diagrams/ (ERD, architecture)
+  readme-assets/   wireframes/, screenshots/
+  Orbit/                             ASP.NET Core MVC project
+    Areas/Identity/                  Identity UI (scaffolded pages only where we customize them)
+    Controllers/                     MVC controllers, thin
+    Controllers/Api/                 JSON endpoints for fetch(), thin
+    Services/                        application services (use DbContext, IClock)
+    Services/Scheduling/             PURE logic: scheduler, fuzz, goal, planning, ordering, answer check
+    Data/                            ApplicationDbContext, Migrations/, Seed/
+    Models/                          entities + enums
+    ViewModels/                      view models and API DTOs
+    Options/                         SchedulerOptions, TimeOptions, SeedOptions (bound from appsettings)
+    Resources/                       .resx (en default, sv)
+    Views/                           Razor views
+    wwwroot/                         css/site.css (tokens), js/ (study.js, theme.js), img/ (mascot SVGs), lib/
+  Orbit.Tests/                       xUnit, mirrors Orbit/ folders
+```
+
+### Where logic lives
+
+- `Services/Scheduling/`: pure rules and calculations (R1–R20). No UI, no
+  database, no I/O, **no clock** (today is passed in), **no hidden randomness**
+  (the fuzz factor or a random source is passed in). Heavily unit-tested.
+- `Services/` + `Data/`: database (EF Core), Identity, orchestration, the
+  clock (`IClock` on `TimeProvider`).
+- `Views/`, `wwwroot/js/`: show data and collect input. **No business logic.**
+  The browser never decides orbits, dates, correctness or goals (R21).
+- `Controllers/`: authorize, validate the input model, call one service, return
+  a view or JSON. Thin.
+
+### Routes / screens
+
+| Route | What it shows | Who can open it |
+|-------|---------------|-----------------|
+| `/` | Landing page: what Orbit is, register/login buttons. Logged-in users are redirected to `/Dashboard` | Everyone |
+| `/HowItWorks` | Info page (M9) | Everyone |
+| `/Home/Privacy` | What we store and why (email + cards only) | Everyone |
+| `/Identity/Account/Register`, `/Login`, `/Logout`, `/Manage` | Identity UI | Everyone / logged in |
+| `/Dashboard` | Today's mission, progress, Start, forecast, weekly summary, hint, links | User, Admin |
+| `/Study?mode=today\|extra\|practice` | Study page; rounds of 5 via the API | User, Admin |
+| `/Cards` | Own cards: search, paging, edit/delete buttons, "New card" | User, Admin |
+| `/Cards/Create`, `/Cards/Edit/{id}` | Card form (type, question, answer, options) | Owner |
+| `/Cards/Delete/{id}` (POST, after confirm) | Deletes the card | Owner |
+| `/Constellation` | Mastered cards with search, "Practice" and "Re-activate" | User, Admin |
+| `/Admin` | User list with search and actions | Admin |
+| `/Culture/Set` (POST) | Sets the culture cookie, redirects to a **local** `returnUrl` only | Everyone |
+| `GET /api/study/round?mode=…` | Up to 5 cards: id, type, question, shuffled options for MC (never the answer) + progress | User, Admin (own cards) |
+| `POST /api/study/answer` | `{ cardId, mode, answer }` → `{ correct, correctAnswer, orbit, nextReviewDate?, mastered, progress }` | User, Admin (own cards), antiforgery |
+
+### Components / classes (draft)
+
+- `Services/Scheduling/LeitnerScheduler`: applies R2–R7 to a card state; returns the new state.
+- `Services/Scheduling/IntervalFuzzer`: R8, given an interval and a factor.
+- `Services/Scheduling/DailyGoalCalculator`: R9 and the bonus limit (R15).
+- `Services/Scheduling/DailyPlanner`: R11 (how many new cards to introduce).
+- `Services/Scheduling/ReviewQueue`: R13 ordering and R12 remaining count.
+- `Services/Scheduling/AnswerChecker`: R20.
+- `Services/Scheduling/AppDay`: converts a UTC instant to an app day (time zone + 04:00).
+- `Services/IClock` / `AppClock`: `UtcNow` and `Today` (app day) from `TimeProvider` + `TimeOptions`.
+- `Services/IRandomSource`: the fuzz factor; a fake in tests.
+- `Services/CardService`: CRUD for the current user's cards (ownership enforced in every query).
+- `Services/StudyService`: daily plan, next round, submit answer, bonus round, practice.
+- `Services/DashboardService`: mission, forecast, weekly summary, hint.
+- `Services/ConstellationService`: archived list, re-activate.
+- `Services/AdminUserService`: user list, lock/unlock, delete, role toggle.
+- `Data/Seed/IdentitySeeder`: creates roles and the first admin from configuration at startup.
+- `Controllers/Api/StudyApiController`: the two study endpoints.
+- `wwwroot/js/study.js`: fetches rounds, shows cards, posts answers, renders feedback.
+- `wwwroot/js/theme.js`: dark/light toggle + `localStorage`.
+
+---
+
+## 8. Design
+
+- **Wireframes:** `readme-assets/wireframes/`, *TODO (step 2)*. They show layout
+  and states only. Colours and fonts come from the tokens below. Screens:
+  landing, register/login, dashboard, study (question, feedback, round done,
+  mission done), cards list, card form, Constellation, info page, admin — on
+  phone and desktop.
+- **Theme:** space. Every card orbits you. Wrong answer: *"Gravity pulled it
+  back one orbit."* Daily goal: *"Today's mission"*. Mastered: *a new star in
+  your Constellation*. The tone suits both children and adults: a little playful,
+  never childish.
+- **Mascot:** a friendly satellite, our own SVG, built from simple shapes (body,
+  two solar panels, antenna, face). Colours from CSS variables. Expressions:
+  happy / encouraging / celebrating. Also used as the logo and favicon. Name:
+  *TODO (optional)*.
+- **Breakpoints:** phone first, then 768 px and 1200 px (Bootstrap `md`, `xl`).
+
+### Colours
+
+*TODO (step 2, with the wireframes).* Direction agreed: **deep blue and soft
+purple in dark mode** (not pitch black), **light sky-blue in light mode** (not
+glaring white). Contrast to be checked against WCAG AA (4.5:1 for normal text)
+in both modes.
+
+| Token | Light | Dark | Used for |
+|-------|-------|------|----------|
+| `--orbit-bg` | TODO | TODO | Page background |
+| `--orbit-surface` | TODO | TODO | Cards, panels |
+| `--orbit-text` | TODO | TODO | Body text |
+| `--orbit-primary` | TODO | TODO | Buttons, links, progress |
+| `--orbit-accent` | TODO | TODO | Stars, highlights, mascot details |
+| `--orbit-success` | TODO | TODO | Correct answer |
+| `--orbit-danger` | TODO | TODO | Wrong answer, delete |
+| `--orbit-focus` | TODO | TODO | Focus ring |
+
+### Typography, spacing and shape
+
+- Fonts: *TODO (step 2)*. Prefer a system font stack or one self-hosted font:
+  no external font CDN (privacy + speed).
+- Spacing and radii: Bootstrap's scale. Cards get rounded corners.
+- Minimum tap target: **44 × 44 px** (answer options, flag buttons, theme toggle).
+
+### States and effects
+
+- Every hover effect has a matching `:focus-visible` style.
+- Correct/wrong feedback uses **colour + icon + text**, never colour alone.
+- Celebrations (S2) and mascot animations are subtle. Under
+  `prefers-reduced-motion: reduce` they are switched off (a static state instead).
+
+---
+
+## 9. Security
+
+**Researched on 2026-12-01.** Before the first code, and again when a framework,
+library or security-relevant feature is added, Claude searches the web for known
+security holes and common mistakes in similar applications and in our exact
+frameworks, tools and versions (CLAUDE.md, "Security"). The result goes here.
+
+**Sources checked (2026-12-01):**
+- OWASP Top 10:2025 (owasp.org/Top10/2025): A01 Broken Access Control is still
+  #1; A02 Security Misconfiguration; A03 Software Supply Chain Failures (new);
+  A10 Mishandling of Exceptional Conditions (new).
+- November 2026 ASP.NET Core security updates (github.com/dotnet/announcements
+  #504) and the GitHub Advisory Database. The advisories (e.g. CVE-2026-114150,
+  CVE-2026-114147) affect .NET 11 previews/RCs and are **fixed in 11.0.0**.
+- Microsoft Learn: "Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks in
+  ASP.NET Core"; "Configure ASP.NET Core Identity" (lockout, password, cookie
+  options).
+
+### Known risks and how we prevent them
+
+| # | Risk | Where it applies here | How we prevent it | Source | Step (§12) |
+|---|------|-----------------------|-------------------|--------|-----------|
+| X1 | **Broken access control / IDOR:** a user reads, answers, edits or deletes another user's card by changing an id | `/Cards/*`, `/Constellation`, `/api/study/*` | Every query filters on `UserId` from the logged-in user; missing or someone else's card → 404. `[Authorize]` on all user controllers. Integration tests | OWASP A01 | 21, 26, 36 |
+| X2 | **Privilege escalation:** a non-admin reaches admin pages, or an admin removes their own admin role / deletes themselves | `/Admin` | `[Authorize(Roles = "Admin")]` on the whole controller; self-protection in `AdminUserService`; tests | OWASP A01 | 33–34, 36 |
+| X3 | **CSRF** on state-changing requests | All POST forms, `POST /api/study/answer`, `/Culture/Set` | MVC forms: antiforgery is automatic; `[ValidateAntiForgeryToken]` / `AutoValidateAntiforgeryToken`. `fetch()` sends the token in the `RequestVerificationToken` header. No state changes on GET | Microsoft Learn (anti-request-forgery) | 19, 27 |
+| X4 | **Client-side tampering:** the client claims "correct", picks its orbit, or sends someone else's `UserId` | Study API | The server checks the answer and computes orbit/date (R21). DTOs contain no `UserId`, `Box` or dates | OWASP A01/A06 | 26–27 |
+| X5 | **XSS** via card text (question, answer, options) | Cards list, study page, Constellation | Razor encodes output by default; **never `Html.Raw`** on user data; study.js uses `textContent`, **never `innerHTML`**, for card text | Microsoft Learn; OWASP A05 | 22, 28 |
+| X6 | **Brute-force login** | `/Identity/Account/Login` | Enable lockout. The default Identity UI login calls `PasswordSignInAsync(..., lockoutOnFailure: false)`, so scaffold the Login page and set `true`; keep the default lockout options (5 attempts, 5 min) | Microsoft Learn (Identity config) | 6 |
+| X7 | **Weak passwords** | Register | Keep Identity's default password rules (or stricter); don't weaken them for convenience | Microsoft Learn | 6 |
+| X8 | **Open redirect** via `returnUrl` | `/Culture/Set`, login | Only redirect with `LocalRedirect` / `Url.IsLocalUrl` | OWASP | 19 |
+| X9 | **Secrets in the repo** (connection string, admin password, later AI key) | Config | LocalDB string only in `appsettings.json` (no secret). Dev secrets → user secrets. Prod → App Service settings. Nothing secret in git | OWASP A02/A04 | 7, 17 |
+| X10 | **Security misconfiguration / leaking internals** | Error handling | Production uses the error page (no stack traces), HTTPS only, HSTS (template default), the developer exception page only in Development | OWASP A02, A10 | 7, 38 |
+| X11 | **Mishandling exceptions:** half-saved state when something fails mid-request | Answer handling | Answer + log + archive saved in **one** `SaveChangesAsync`; catch only specific exceptions; never continue with half-loaded data | OWASP A10 | 26 |
+| X12 | **Vulnerable or untrusted dependencies** | NuGet packages | Few packages (§11), only from Microsoft/known publishers, `dotnet list package --vulnerable` when adding/updating and before release; keep the runtime on the latest 11.0.x patch | OWASP A03; dotnet/announcements | 5, 38 |
+| X13 | **Mass assignment / overposting** | Card create/edit | Bind to view models, never to the `Card` entity; map explicitly | Microsoft Learn | 23 |
+| X14 | **Denial of wallet** (free tier exceeded) | Azure | F1 + SQL free offer with "auto-pause until next month", no App Insights, budget alert, no DB timers | `docs/DEPLOYMENT.md` | 7, 39 |
+| X15 | **Prompt injection** via card text sent to an AI (S1 only) | AI answer checking | Treat card/answer text as data, fixed system prompt, structured yes/no output, key in App Service settings, per-user rate limit | OWASP (LLM guidance) | S1 |
+
+### Trust boundaries and data
+
+- **Untrusted input:** form fields (card text, search terms), route ids, query
+  strings (`mode`, `returnUrl`, paging), JSON bodies (study API), cookies
+  (culture, theme in `localStorage`). All validated on the server: data
+  annotations on view models + checks in services.
+- **Personal data stored:** email (and Identity's password hash, lockout
+  fields) — needed to log in. The user's own cards and answer history — needed
+  for the app. Nothing else (no name, no age). Kept until the user or an admin
+  deletes the account. An admin sees emails and card *counts*, never card
+  content. The privacy page says this.
+- **Secrets** (names only): `ConnectionStrings:DefaultConnection` (production),
+  `Seed:AdminEmail`, `Seed:AdminPassword`, later `Ai:ApiKey` (S1). In development
+  they live in **user secrets** (`UserSecretsId` is already in `Orbit.csproj`);
+  in production in App Service **Environment variables**. No `.env` file is used
+  in this .NET project.
+
+### Dependencies
+
+Checked on 2026-12-01 by reading the advisories (`dotnet list package
+--vulnerable` to be run in step 5):
+
+| Package | Version | Known advisories | Action |
+|---------|---------|------------------|--------|
+| Microsoft.AspNetCore.* / EF Core 11 packages | 11.0.0 | Nov 2026 advisories affect previews/RCs only; fixed in 11.0.0 | None. Verify the installed runtime is GA |
+| Microsoft.Data.SqlClient.Extensions.Azure | 1.0.0 | none found | Keep for now (Entra ID auth, unused with SQL auth). Candidate to remove in step 4 |
+| xunit / test packages | template versions | none found | Re-check in step 5 |
+
+### Accepted risks
+
+*TODO, to be agreed with Niclas.* Candidates: no email confirmation (open
+question 1) means fake email addresses can register; no rate limiting beyond
+Identity lockout on the free tier.
+
+---
+
+## 10. Testing plan
+
+Setup: xUnit in `Orbit.Tests` (project reference to `Orbit`). A fake clock
+(`FakeTimeProvider`, package to be approved) and a fake `IRandomSource`.
+Integration tests use `WebApplicationFactory` (package to be approved) with a
+test database (in-memory SQLite, to be approved; see §11).
+
+**Unit tests (written with each piece, same commit)**
+
+| Target | What we test |
+|--------|--------------|
+| `AppDay` | 2026-12-02 03:59 Stockholm → app day 1 Dec; 04:00 → 2 Dec; 00:30 → previous day; the DST changes (last Sunday of March / October) |
+| `LeitnerScheduler` | R2 for every orbit 0→1 … 4→5; R3 archive from orbit 5; R4 from orbit 0 stays 0; R4 from orbit 4 → 3; R5; R6 twice in a row; R7 re-activate; dates from a fixed "today" and a fixed fuzz factor |
+| `IntervalFuzzer` | factor 0.9 / 1.0 / 1.1 on 7, 14, 30, 90; 1 and 3 untouched; rounding (27.9 → 28, 6.5 → 7) |
+| `DailyGoalCalculator` | the R9 examples (3 → 10, 24 → 15, 42 → 30, 140 → 50, 0 → 10); bonus limit (10 → 5, 15 → 5, 20 → 10, 30 → 15, 50 → 25) |
+| `DailyPlanner` | due ≥ goal → 0 new; goal 30, due 12, waiting 40 → 18; waiting 5 → 5 |
+| `ReviewQueue` | ordering R13; remaining R12 (goal 15, answered 10, due 3 → 3) |
+| `AnswerChecker` | the R20 examples, whitespace, punctuation, case, å/ä/ö, empty answer |
+| `StudyService` (with test DB) | plan created once per day; answer updates card + log in one save; practice changes nothing; bonus limit respected |
+
+**Integration tests (end of the build):** register/login flow; the access rules
+from §6: user A can't GET/POST user B's card (404) through MVC or the API; a
+`User` gets 403 / a redirect on `/Admin`; anonymous → login redirect; the API
+without an antiforgery token → 400.
+
+**Security tests:** X1–X4, X8 covered above; lockout after 5 wrong passwords
+(X6).
+
+**Manual tests:** documented in `TESTING.md`: Chrome, Firefox, Edge + a phone;
+375 / 768 / 1024 / 1440 px in both themes and both languages; keyboard only;
+Lighthouse and WAVE; HTML validator; the deployed site after each deploy.
+
+**Not tested, and why:** Razor view markup (covered by manual tests);
+Bootstrap/JS animations; Azure configuration (checked with the
+`docs/DEPLOYMENT.md` checklist).
+
+---
+
+## 11. Packages and scaffolding
+
+Exactly these. Ask before adding anything else.
+
+| Package | Version | Used for | Status |
+|---------|---------|----------|--------|
+| Microsoft.AspNetCore.Identity.EntityFrameworkCore | 11.0.0 | Identity stores | In template |
+| Microsoft.AspNetCore.Identity.UI | 11.0.0 | Default login/register UI | In template |
+| Microsoft.EntityFrameworkCore.SqlServer | 11.0.0 | SQL Server / Azure SQL | In template |
+| Microsoft.EntityFrameworkCore.Design / .Tools | 11.0.0 | Migrations | In template |
+| Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore | 11.0.0 | Dev database error page | In template |
+| Microsoft.Data.SqlClient.Extensions.Azure | 1.0.0 | Entra ID auth for SqlClient 7 (unused) | In template; may be removed (step 4) |
+| xunit, xunit.runner.visualstudio, Microsoft.NET.Test.Sdk, coverlet.collector | template | Tests | In template |
+| Microsoft.Extensions.TimeProvider.Testing | latest for .NET 11 | `FakeTimeProvider` in tests | **Proposed**, ask in step 5 |
+| Microsoft.AspNetCore.Mvc.Testing | 11.0.x | `WebApplicationFactory` integration tests | **Proposed**, ask in step 36 |
+| Microsoft.EntityFrameworkCore.Sqlite | 11.0.x | In-memory test database for service/integration tests | **Proposed**, ask in step 25 |
+| *(App Service logging provider, if the docs say it's needed)* | — | App logs in Log stream on Windows | **Proposed**, ask in step 7 |
+
+```
+# Already done (2026-11-30):
+dotnet new sln -n Orbit
+dotnet new mvc -n Orbit --auth Individual --use-local-db
+dotnet new xunit -n Orbit.Tests
+dotnet sln add Orbit Orbit.Tests
+dotnet add Orbit.Tests reference Orbit
+```
+
+- Quality settings to add (step 4): `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`
+  in both projects, an `.editorconfig` (C# conventions from CLAUDE.md).
+- Configuration sections (in `appsettings.json`, bound to options classes and
+  validated at startup):
+  `Scheduler` (IntervalsInDays `[1,3,7,14,30,90]`, FuzzPercent 10,
+  FuzzMinIntervalDays 7, MinDailyGoal 10, MaxDailyGoal 50, AddRateWindowDays 14,
+  RoundSize 5, ReactivateBox 2), `Time` (TimeZoneId `Europe/Stockholm`,
+  DayStartHour 4), `Seed` (AdminEmail, AdminPassword: **user secrets / App
+  Service only**).
+- Gotchas: the template database name is `aspnet-Orbit-<guid>`; rename to `Orbit`
+  (step 4). The template sets `RequireConfirmedAccount = true` with no email
+  sender (open question 1). `AddDefaultIdentity` has no roles: add
+  `.AddRoles<IdentityRole>()` (step 17).
+
+### New in .NET 11 that we use
+
+Kept up to date by Claude Code (CLAUDE.md, ".NET 11"): every feature or
+changed default from .NET 11 / C# 15 / ASP.NET Core 11 / EF Core 11 that we
+actually use, for the presentation.
+
+| Feature | What it is | .NET 10 way | Where we use it | Step |
+|---------|-----------|-------------|-----------------|------|
+| SqlClient 7 package split (template) | Entra ID auth moved to `Microsoft.Data.SqlClient.Extensions.Azure` | Included in `Microsoft.Data.SqlClient` | Template reference (not used yet) | — |
+| *TODO* | | | | |
+
+Candidates to check when relevant (verify in the docs first): C# 15 union
+types / closed hierarchies (e.g. for answer results), ASP.NET Core 11 async
+validation (card form), the antiforgery/Fetch Metadata guidance in the current
+CSRF docs.
+
+---
+
+## 12. Build plan (one step = one commit)
+
+**Rules**
+
+- **One step = one commit.** Tests go in the same commit as the code they test.
+  If a step grows past one commit, split it. If a fix needs another fix, stop
+  and rethink (CLAUDE.md).
+- **Niclas makes every commit himself.** Claude finishes the step, runs the
+  checks, says what to look at and suggests the commit message from the last
+  column.
+- Commit messages are very short, imperative and lowercase.
+- **Logic before UI.** The scheduling logic is written test-first (phase 1). UI
+  comes after the logic it shows.
+- The *Covers* column points to the features (§4), rules (§5) and risks (§9) a
+  step delivers. "—" in *Commit* means a checkpoint, not a commit.
+- Dates are targets. **Code freeze Wed 16 Dec evening**, presentation Thu 17 Dec.
+  If we fall behind, Should features are dropped first, then polish, never
+  tests or security.
+
+### Phases
+
+| Phase | Dates | Content | Steps |
+|-------|-------|---------|-------|
+| 0 | Tue 1 – Wed 2 Dec | Docs, wireframes, diagrams, scaffold clean-up, tests, Identity security, first deploy | 1–7 |
+| 1 | Wed 2 – Fri 4 Dec | Scheduling logic, test-first | 8–14 |
+| 2 | Fri 4 – Sun 6 Dec | Entities, migrations, roles, layout, themes, localization, public pages | 15–20 |
+| 3 | Mon 7 – Tue 8 Dec | Cards CRUD | 21–24 |
+| 4 | Tue 8 – Fri 11 Dec | Study flow (service, API, UI) | 25–29 |
+| 5 | Fri 11 – Sat 12 Dec | Dashboard, Constellation | 30–32 |
+| 6 | Sun 13 Dec | Admin | 33–34 |
+| 7 | Mon 14 – Wed 16 Dec | Swedish, integration tests, accessibility, security check, final deploy, README | 35–41 |
+| — | Thu 17 Dec | Presentation | — |
+| S | Any time ahead of plan | Should features S2 → S1 → S3 → S4 | S-steps |
+
+### Phase 0 – Setup
+
+| # | Step | Covers | Check before committing | Suggested commit |
+|---|------|--------|-------------------------|------------------|
+| 0 | ✅ Commit the scaffold as generated (2026-11-30) | §11 | Builds and runs (F5) | `add mvc and test projects` |
+| 1 | `docs/` (this file, research, info page, deployment) + `CLAUDE.md` updates (`CLAUDE.md` itself committed 2026-11-30). First `README.md` comes in step 40 | M15 | Read through | `add project docs` |
+| 2 | Wireframes (phone + desktop) and colour/font tokens decided (§8) | M12, M13 | Niclas approves | `add wireframes` |
+| 3 | ERD + architecture diagram in `docs/diagrams/` (Mermaid) | §1 UML | Matches §6/§7 | `add erd and architecture diagrams` |
+| 4 | Clean up scaffold: rename DB to `Orbit`, `TreatWarningsAsErrors`, `.editorconfig`, `dotnet format`, decide on the Azure SqlClient package, remove demo text | §11 | Builds with no warnings, runs | `clean up scaffold` |
+| 5 | Replace `UnitTest1` with a smoke test; approve/add `TimeProvider.Testing`; `dotnet list package --vulnerable` | §10, X12 | `dotnet test` green, no vulnerable packages | `set up tests` |
+| 6 | Identity security: decide on confirmation (Q1), scaffold Login with `lockoutOnFailure: true`, password/lockout/cookie options | M1, X6, X7 | Register, log in, 5 wrong passwords → locked | `configure identity security` |
+| 7 | Production readiness + **first deploy** following `docs/DEPLOYMENT.md`: `EnableRetryOnFailure`, logging to Log stream, HTTPS; create Azure resources; migrate; publish | M14, X9, X10, X14 | Live URL shows the app; register works on Azure; Log stream shows logs; cost 0 | `prepare azure deployment` |
+
+### Phase 1 – Scheduling logic (test-first, pure)
+
+| # | Step | Covers | Check before committing | Suggested commit |
+|---|------|--------|-------------------------|------------------|
+| 8 | `TimeOptions`, `AppDay`, `IClock`/`AppClock` + tests (04:00, DST) | Vocabulary "App day" | Tests green | `add app clock` |
+| 9 | `LeitnerScheduler` (R1–R7) + tests | M4 | Tests green; matches the trace in `science-research.md` | `add leitner scheduler` |
+| 10 | `IntervalFuzzer` + `IRandomSource` (R8) + tests | M4 | Tests green | `add interval fuzz` |
+| 11 | `DailyGoalCalculator` (R9, bonus limit) + tests | M5 | Tests green | `add daily goal calculator` |
+| 12 | `DailyPlanner` + `ReviewQueue` (R11–R14) + tests | M5 | Tests green | `add daily planner and queue` |
+| 13 | `AnswerChecker` (R20) + tests | M6 | Tests green | `add answer checker` |
+| 14 | `SchedulerOptions` bound from `appsettings.json`, validated at startup; scheduler classes registered in DI | R1 | App starts; bad config → clear startup error | `add scheduler options` |
+
+### Phase 2 – Data and app shell
+
+| # | Step | Covers | Check before committing | Suggested commit |
+|---|------|--------|-------------------------|------------------|
+| 15 | `Card`, `CardOption`, enums, EF configuration, migration | §6 | Migration reviewed; `database update` (Niclas) works | `add card entities` |
+| 16 | `ReviewLog`, `DailyPlan`, migration | §6 | Same | `add review log and daily plan` |
+| 17 | Roles + `IdentitySeeder` (roles, first admin from user secrets); new users get `User` | M2, X9 | Admin can log in; a new user has `User` | `add roles and admin seed` |
+| 18 | Layout: navbar, footer, design tokens in `site.css`, dark/light toggle (`theme.js`), mascot placeholder | M12, M13 | Both themes; keyboard focus visible | `add layout and themes` |
+| 19 | Localization: `.resx` en/sv, culture cookie, flag toggle, `CultureController` with local redirect | M11, X3, X8 | Switch language; reload keeps it; `returnUrl=https://evil` is rejected | `add localization` |
+| 20 | Landing page + "How it works" page (English text from `info-page-content.md`, Swedish later) + privacy page | M9 | Pages readable on phone and desktop | `add landing and info pages` |
+
+### Phase 3 – Cards
+
+| # | Step | Covers | Check before committing | Suggested commit |
+|---|------|--------|-------------------------|------------------|
+| 21 | `CardService` (create into the waiting room, list with search/paging, get/edit/delete own only) + tests | M3, R10, R22, X1 | Tests green, incl. "other user's card → not found" | `add card service` |
+| 22 | Cards list page with search and paging | M3, X5 | Search works; a `<script>` in a question shows as text | `add card list` |
+| 23 | Create/Edit form for both types, view models, validation | M3, X13 | Validation messages; MC rules | `add card form` |
+| 24 | Delete with confirmation | M3, R22 | Confirm dialog, card gone | `add card delete` |
+
+### Phase 4 – Study
+
+| # | Step | Covers | Check before committing | Suggested commit |
+|---|------|--------|-------------------------|------------------|
+| 25 | `StudyService`: daily plan (R11) + next round (R12–R13) + tests with a test DB (approve the SQLite package) | M5 | Tests green | `add daily plan and rounds` |
+| 26 | `StudyService`: submit answer (R2–R7, R20, R21), one save, practice mode (R16), bonus round + limit (R15) + tests | M4–M6, X1, X4, X11 | Tests green | `add answer handling` |
+| 27 | `StudyApiController` (round + answer), DTOs, antiforgery, 404 for foreign cards | M6, API req., X3, X4 | Manual calls; no answer leaked in round JSON | `add study api` |
+| 28 | Study page + `study.js`: rounds of 5, typed + MC, feedback with the right answer, progress | M6, X5 | Full round on phone + keyboard only | `add study page` |
+| 29 | Round complete / mission complete screens; bonus round, free practice, "Add new cards" | M6, R15, R16 | Goal reached → choices; limit respected | `add bonus and practice rounds` |
+
+### Phase 5 – Dashboard and Constellation
+
+| # | Step | Covers | Check before committing | Suggested commit |
+|---|------|--------|-------------------------|------------------|
+| 30 | `DashboardService` (mission, forecast R17, weekly summary R18, hint R19) + tests | M7 | Tests green | `add dashboard service` |
+| 31 | Dashboard page | M7, §3 goals | Mission visible without scrolling at 375 px | `add dashboard` |
+| 32 | Constellation: list + search, practice archived, re-activate (R7) | M8 | A re-activated card is due tomorrow in High Orbit (box 2) | `add constellation` |
+
+### Phase 6 – Admin
+
+| # | Step | Covers | Check before committing | Suggested commit |
+|---|------|--------|-------------------------|------------------|
+| 33 | `AdminUserService` + admin list with search (email, role, locked, card count) + tests | M10, X2 | Only admins can open it | `add admin user list` |
+| 34 | Lock/unlock, delete user (with cards), give/remove Admin; never on yourself + tests | M10, X2 | Self-actions blocked | `add admin user actions` |
+
+### Phase 7 – Polish and ship
+
+| # | Step | Covers | Check before committing | Suggested commit |
+|---|------|--------|-------------------------|------------------|
+| 35 | All Swedish texts (incl. info page) + Identity pages per Q2 | M11 | Every page in both languages | `add swedish translations` |
+| 36 | Integration tests: access rules, antiforgery, lockout (approve the Mvc.Testing package) | X1–X4, X6 | Tests green | `add access tests` |
+| 37 | Accessibility + responsive pass (§14), fixes | M13 | Lighthouse/WAVE clean, keyboard only | `fix accessibility issues` |
+| 38 | Security check: walk through §9, `dotnet list package --vulnerable`, runtime patch level, accepted risks agreed | §9 | Table complete | `complete security review` |
+| 39 | Final deploy + migrations + live smoke test; free-tier checklist (`DEPLOYMENT.md` §8) | M14, X14 | Live site works end to end; cost 0 | — |
+| 40 | README (full template) with screenshots + `TESTING.md` results | M15 | Fresh clone runs by following the README | `complete readme and testing docs` |
+| 41 | Presentation (slides, demo script, ".NET 11 features we used" from §11) | M15 | Rehearsed 15–20 min | — |
+
+### Should steps (only when ahead of the plan, in this order)
+
+| # | Step | Covers | Suggested commit |
+|---|------|--------|------------------|
+| S2a | Mascot SVG with three expressions + reduced-motion handling | S2 | `add satellite mascot` |
+| S2b | Celebrations per correct answer, round and goal | S2 | `add celebrations` |
+| S1a | Research + choose an AI provider (free tier?), security review (X15) | S1 | — |
+| S1b | `IAnswerJudge` with an AI implementation behind `AnswerChecker`; per-card "exact spelling" flag | S1 | `add ai answer checking` |
+| S3 | Matching card type | S3 | `add matching cards` |
+| S4 | Teacher role + lesson plans | S4 | (split when planned) |
+
+### Needs from Niclas
+
+| Before step | What |
+|-------------|------|
+| 2 | Feedback on and approval of the wireframes and colours |
+| 4 | Keep or remove `Microsoft.Data.SqlClient.Extensions.Azure` |
+| 5 | Approve `Microsoft.Extensions.TimeProvider.Testing` |
+| 6 | Decision on email confirmation (Q1) and Swedish Identity pages (Q2) |
+| 7 | Azure account signed in; follow `docs/DEPLOYMENT.md` to create resources (Claude guides) |
+| 17 | Admin email + password in user secrets (dev) and App Service settings (prod) |
+| 25 | Approve `Microsoft.EntityFrameworkCore.Sqlite` for tests |
+| 35 | Check the Swedish texts |
+| 36 | Approve `Microsoft.AspNetCore.Mvc.Testing` |
+| 40 | Screenshots |
+
+---
+
+## 13. Deployment
+
+Full click-by-click guide: **`docs/DEPLOYMENT.md`**. Summary:
+
+1. **Host:** Azure App Service, **Free F1** plan, **Windows**, runtime **.NET 11**,
+   resource group `rg-orbit`, region Sweden Central (or North Europe). HTTPS
+   only. **Application Insights off.**
+2. **Settings (names only):** connection string `DefaultConnection` (type
+   SQLAzure); app settings `Seed__AdminEmail`, `Seed__AdminPassword` (later
+   `Ai__ApiKey`). `ASPNETCORE_ENVIRONMENT` stays Production.
+3. **Database:** Azure SQL Database **free offer**, "Auto-pause the database
+   until next month", SQL authentication, firewall: Azure services + Niclas's
+   IP. Tables created with `dotnet ef database update --connection "…"` from
+   Niclas's PC after each deploy that adds a migration. Development uses LocalDB
+   (separate database).
+4. **After each deploy:** open the site (first load can take 30–60 s), register
+   a test user with a placeholder email, create and answer a card, check Log
+   stream if anything fails, check free vCore seconds remaining.
+5. **Before the presentation:** open the site ~5 minutes early to wake the app and
+   the database.
+
+The repo is public (*TODO: confirm*). Never commit connection strings or
+passwords. Secrets live in user secrets (dev) and App Service settings (prod).
+
+---
+
+## 14. Accessibility checklist
+
+- `lang` on `<html>` follows the selected culture (`en` / `sv`); meaningful
+  `<title>` and meta description on every page
+- Landmarks, exactly one `<h1>` per page, no skipped heading levels
+- `alt` text on images; `aria-hidden="true"` on the decorative mascot and icons;
+  labels on icon-only buttons (flags: "Svenska" / "English"; theme toggle)
+- Every input has a label. Errors use `aria-invalid` and `aria-describedby`
+- Visible `:focus-visible` on everything that can be focused; the whole study
+  flow works with keyboard only (Enter submits, Tab moves between options)
+- Contrast at WCAG AA in **both** themes. Colour is never the only signal
+  (correct/wrong also has an icon + text)
+- Tap targets at least 44 px. `prefers-reduced-motion` respected
+- Study feedback is announced to screen readers (`aria-live="polite"` region)
+- Multiple-choice options are real `<button>`s (or radio buttons in a fieldset
+  with a legend)
+- Tested with keyboard only, Lighthouse and WAVE
+
+---
+
+## 15. Risks
+
+| Risk | Mitigation |
+|------|------------|
+| **Scope** is too large for 2.5 weeks, solo | Must / Should / Could tiers (§4). Should features only when ahead. Dated build plan (§12), code freeze 16 Dec |
+| **New versions** of .NET 11 / ASP.NET Core 11 differ from older tutorials | Follow the current docs, flag .NET 11 differences (CLAUDE.md), pin versions (§11) |
+| **Azure free-tier limits**: F1 CPU quota, SQL vCore seconds | `docs/DEPLOYMENT.md` checklist, LocalDB for development, no DB timers, budget alert |
+| **Cold start during the demo** (app asleep + DB paused) | Open the site 5 minutes early; `EnableRetryOnFailure`; a backup screen recording of the main flow |
+| **Identity UI pages are not localized** out of the box | Open question 2; scaffold only the pages we need |
+| **Time-zone/day-boundary bugs** | One central `AppDay`/`IClock`, UTC storage, DST unit tests |
+| **Scheduling bugs** that only show after days or weeks | Pure, test-first logic with a fake clock; tests can "jump" months ahead |
+| **Swedish translations** take longer than expected | All texts in `.resx` from the start; translation in one step (35) |
+| **No email service:** password reset by email isn't possible | Accepted for MVP; admin can delete/recreate accounts (Q1) |
+
+---
+
+## 16. Review decisions and open questions
+
+### Decided
+
+| # | Date | Decision |
+|---|------|----------|
+| 1 | 2026-11-30 | Core logic: modified Leitner system based on spacing/testing research (`science-research.md`) |
+| 2 | 2026-11-30 | Orbits 1-3-7-14-30-90 days; no 21-day box; no endless 60-day box. Correct at 90 days → auto-archive |
+| 3 | 2026-11-30 | Wrong → down one orbit and back tomorrow; wrong again → down another orbit |
+| 4 | 2026-11-30 | All card types advance the same way (simplicity), although multiple choice can be guessed |
+| 5 | 2026-11-30 | Fuzz ±10% on intervals ≥ 7 days, in the MVP |
+| 6 | 2026-11-30 | Dynamic daily goal from the add rate, 10–50 in multiples of 5, waiting room, invisible overflow; no backlog numbers shown |
+| 7 | 2026-11-30 | Rounds of 5; partial last round only when there aren't enough cards; celebrations per correct answer, round and goal (S2) |
+| 8 | 2026-11-30 | Extra new cards per day limited to half the goal (whole rounds, minimum 5). Free practice never moves cards |
+| 9 | 2026-11-30 | Re-activated cards go to orbit 2, relearning, due tomorrow |
+| 10 | 2026-11-30 | SM-2 = Could / future; FSRS = future-improvement slide |
+| 11 | 2026-11-30 | No decks. API requirement met by our own JSON endpoints |
+| 12 | 2026-11-30 | Simple layered architecture in one project + test project |
+| 13 | 2026-11-30 | .NET 11 (STS), SQL Server (LocalDB / Azure SQL), Bootstrap |
+| 14 | 2026-11-30 | Name **Orbit** (same in both languages), space theme, cards = "Learn-atunities" in both languages for now |
+| 15 | 2026-11-30 | Mascot: original satellite SVG |
+| 16 | 2026-11-30 | App time zone Europe/Stockholm, a day starts at 04:00, timestamps in UTC |
+| 17 | 2026-12-01 | Hosting: Azure App Service F1 + Azure SQL free offer; Log stream only, no App Insights/Log Analytics |
+| 18 | 2026-12-01 | Daily plan stored per user and day (`DailyPlan`) so the goal and new cards are fixed for the day (R11) — *Proposed, confirm* |
+
+### Still open – do not invent answers
+
+1. **Email confirmation:** the template requires a confirmed account, but we
+   have no email service. *Proposed:* set `RequireConfirmedAccount = false` for
+   the MVP and accept that unverified emails can register. Niclas decides
+   before step 6.
+2. **Swedish Identity pages:** the default Identity UI is English only.
+   *Proposed:* scaffold and translate Login, Register and Logout; leave the
+   Manage pages in English (accepted). Niclas decides before step 6.
+3. **Typo tolerance in the MVP answer check** (e.g. one wrong letter for answers
+   of 5+ characters): *Proposed:* no, keep R20 strict and solve it with AI (S1).
+4. **Bonus round order:** *Proposed:* leftover due reviews before new cards (R15).
+   Niclas confirms.
+5. **Forecast numbers:** *Proposed:* show each day's count capped at the goal
+   (R17), so no backlog is ever visible. Alternative: light/medium/busy icons.
+6. **Weekly summary period:** *Proposed:* calendar week Mon–Sun (R18).
+   Alternative: last 7 days.
+7. **Orbit names and mascot name:** the Proposed orbit names in §5; mascot name
+   open.
+8. **Card type editable after creation?** *Proposed:* no (R22).
+9. **Repo public or private?** Assumed public (MIT license present).
+10. **Swedish name for "Learn-atunities":** revisit before the deadline (C8).
+11. **Colours and fonts:** decided with the wireframes (step 2).
+
+---
+
+## 17. Definition of done
+
+- [ ] All requirements in §1 are ticked
+- [ ] All Must features (§4) work **on the deployed site**
+- [ ] The main flow works from start to finish: register → create cards →
+      study today's mission (incl. a wrong answer and its retry the next day,
+      checked with a fake clock in tests) → see the dashboard → master a card
+      (tests) → re-activate it
+- [ ] Data is still there after a restart / redeploy
+- [ ] Bad input is handled everywhere: empty, too long, wrong type, unknown
+      mode, someone else's id
+- [ ] Every risk in §9 has its prevention in place, access rules (§6) are tested,
+      the dependency check is clean, no secrets or real personal data in the repo
+- [ ] Tests pass, `dotnet build` has no warnings, `dotnet format
+      --verify-no-changes` is clean
+- [ ] Responsive at 375 / 768 / 1024 / 1440 px, in both themes and both languages
+- [ ] Accessibility checked (§14)
+- [ ] Hosting cost is 0 kr (free-tier checklist in `docs/DEPLOYMENT.md`)
+- [ ] README and `TESTING.md` complete; a fresh clone runs by following the README
+- [ ] ERD + architecture diagram in `docs/diagrams/`
+- [ ] Deployed; repo and live links work; presentation ready; submitted
+
+---
+
+## 18. Later, if there is time
+
+Not in scope now. Listed so today's design doesn't block them.
+
+- *AI answer checking (S1):* plugs in behind `AnswerChecker` as an
+  `IAnswerJudge`; needs a per-card "exact spelling" flag (one new column).
+- *Matching cards (S3):* a new `CardType` value; pairs could reuse `CardOption`
+  (text + partner text) or get their own table.
+- *Teacher role (S4):* a `Teacher` role; `LessonPlan` (teacher, name),
+  `LessonPlanItem` (day offset, card template), `LessonPlanAssignment` (plan,
+  student, start date). Assigned cards go into the student's waiting room and
+  count in the add rate (R9), so the load balancing works automatically.
+- *SM-2 (C4):* a second `ISpacedRepetitionScheduler`; needs `EaseFactor` on
+  `Card` and a self-rating step.
+- *Per-user time zone (C6):* a cookie with the browser's time zone; `AppDay`
+  already takes the zone as a parameter.
+- *Tutorial cards / categories (C1, C2):* seed data inserted into a new user's
+  waiting room.
