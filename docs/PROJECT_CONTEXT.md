@@ -509,29 +509,52 @@ csharp-final-project/                (repo root)
   "On this page" menu at the top, plus a "Back to top" link.
 - **Breakpoints:** phone first, then 768 px and 1200 px (Bootstrap `md`, `xl`).
 
-### Colours
+### Colours (decided 2026-12-01)
 
-*TODO (step 2, with the wireframes).* Direction agreed: **deep blue and soft
-purple in dark mode** (not pitch black), **light sky-blue in light mode** (not
-glaring white). Contrast to be checked against WCAG AA (4.5:1 for normal text)
-in both modes.
+Contrast checked against WCAG AA (4.5:1 for text, 3:1 for input borders and
+focus rings) for every text/background pair below.
 
 | Token | Light | Dark | Used for |
 |-------|-------|------|----------|
-| `--orbit-bg` | TODO | TODO | Page background |
-| `--orbit-surface` | TODO | TODO | Cards, panels |
-| `--orbit-text` | TODO | TODO | Body text |
-| `--orbit-primary` | TODO | TODO | Buttons, links, progress |
-| `--orbit-accent` | TODO | TODO | Stars, highlights, mascot details |
-| `--orbit-success` | TODO | TODO | Correct answer |
-| `--orbit-danger` | TODO | TODO | Wrong answer, delete |
-| `--orbit-focus` | TODO | TODO | Focus ring |
+| `--orbit-bg` | `#D8E1F0` | `#161C33` | Page background (light: soft blue-grey, never white; dark: deep navy, never black) |
+| `--orbit-surface` | `#E8EEF8` | `#1F2746` | Cards, panels, inputs |
+| `--orbit-surface-2` | `#CCD7EA` | `#29335C` | Progress track, subtle fills, table stripes |
+| `--orbit-text` | `#1B2340` | `#E9EDF8` | Body text (11.7–13.2:1 / 10.4–14.4:1) |
+| `--orbit-text-muted` | `#465170` | `#AEB8D6` | Labels, helper text (≥ 5.4:1 / ≥ 6.2:1) |
+| `--orbit-border` | `#BCC8DE` | `#36416C` | Decorative card borders (no contrast requirement) |
+| `--orbit-border-strong` | `#6B7899` | `#7A86B4` | Input and control borders (≥ 3.3:1 / ≥ 4.1:1) |
+| `--orbit-primary` | `#2A52C2` | `#86A9FF` | Primary buttons, links, progress fill (≥ 5.2:1 / ≥ 6.4:1) |
+| `--orbit-primary-hover` | `#2246A8` | `#A4BEFF` | Primary button hover |
+| `--orbit-on-primary` | `#FFFFFF` | `#0F1530` | Text on primary buttons (6.8:1 / 7.8:1) |
+| `--orbit-accent` | `#6243CC` | `#B6A4FF` | Secondary accent: bonus rounds, "extra" things (≥ 5.0:1 / 6.8:1) |
+| `--orbit-star` | `#E0A93A` | `#F5C95C` | Star icons, Constellation, Ping's details. **Light mode: icon/fill only, never text** (1.6:1) |
+| `--orbit-star-badge-bg` | `#F6D47A` | `#F5C95C` | "Mastered" celebration badge background |
+| `--orbit-star-badge-text` | `#4A2E00` | `#3A2600` | Text on the gold badge (8.7:1 / 9.2:1) |
+| `--orbit-success` | `#18703F` | `#62D39D` | Correct answer (always + icon + text) (≥ 4.7:1 / 7.9:1) |
+| `--orbit-danger` | `#B02E2E` | `#FF8F8F` | Wrong answer, delete (always + icon + text) (≥ 4.9:1 / 6.7:1) |
+| `--orbit-focus` | `#2A52C2` | `#9EBBFF` | Focus ring (3 px outline + offset) |
+
+**Gold rule:** gold is only ever an icon or a fill in light mode, never a text
+colour (dark gold text looks olive/brown on blue-grey). Star messages use
+normal text + a gold star icon (option B); the "mastered" moment uses the gold
+badge (option C). In dark mode the bright gold may be used as text.
+
+Bootstrap is themed by mapping its variables (`--bs-body-bg`,
+`--bs-body-color`, `--bs-primary`, …) to these tokens under
+`[data-bs-theme="light"]` and `[data-bs-theme="dark"]` in `site.css` (step 18).
 
 ### Typography, spacing and shape
 
-- Fonts: *TODO (step 2)*. Prefer a system font stack or one self-hosted font:
-  no external font CDN (privacy + speed).
-- Spacing and radii: Bootstrap's scale. Cards get rounded corners.
+- Fonts (decided 2026-12-01), both free (SIL Open Font License), **self-hosted**
+  as `.woff2` in `wwwroot/fonts/` (no Google Fonts CDN: faster and better for
+  privacy), `font-display: swap`:
+  - **Lexend** (weights 400, 500) for headings, numbers and the logo. Designed
+    to make reading easier; rounded and friendly without being childish.
+  - **Atkinson Hyperlegible** (weights 400, 700) for body text, cards and
+    inputs. Made by the Braille Institute to keep similar characters apart
+    (l / I / 1, O / 0), which matters when people read and type short answers.
+  - Fallback: `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`.
+- Spacing and radii: Bootstrap's scale. Cards and buttons: 12 px / 8 px radius.
 - Minimum tap target: **44 × 44 px** (answer options, flag buttons, theme toggle).
 
 ### States and effects
@@ -763,7 +786,7 @@ CSRF docs.
 |---|------|--------|-------------------------|------------------|
 | 0 | ✅ Commit the scaffold as generated (2026-11-30) | §11 | Builds and runs (F5) | `add mvc and test projects` |
 | 1 | `docs/` (this file, research, info page, deployment) + `CLAUDE.md` updates (`CLAUDE.md` itself committed 2026-11-30). First `README.md` comes in step 40 | M15 | Read through | `add project docs` |
-| 2a | Colour palette + fonts decided **first** (§8 tokens, contrast checked in both themes), so the wireframes don't need redoing | M12 | Niclas approves | `add design tokens` |
+| 2a | ✅ (2026-12-01) Colour palette + fonts decided **first** (§8 tokens, contrast checked in both themes), so the wireframes don't need redoing | M12 | Niclas approves | `add design tokens` |
 | 2b | Wireframes (phone + desktop) using those tokens | M13 | Niclas approves | `add wireframes` |
 | 3 | ERD + architecture diagram in `docs/diagrams/` (Mermaid) | §1 UML | Matches §6/§7 | `add erd and architecture diagrams` |
 | 4 | Clean up scaffold: rename DB to `Orbit`, `TreatWarningsAsErrors`, `.editorconfig`, `dotnet format`, decide on the Azure SqlClient package, remove demo text | §11 | Builds with no warnings, runs | `clean up scaffold` |
@@ -986,6 +1009,7 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 37 | 2026-12-01 | Info page gets an "On this page" sidebar (desktop) / collapsible menu (phone) |
 | 38 | 2026-12-01 | Admin password help = one-time reset **link** (R29), not a default password |
 | 39 | 2026-12-01 | Emails (S5) will be sent from Niclas's own domain `niclashugdahl.dev` (DNS at Cloudflare) through a free SMTP provider with SPF/DKIM/DMARC set up; Cloudflare Email Routing (free) can receive replies |
+| 40 | 2026-12-01 | Colour tokens (light v2 + dark), fonts Lexend + Atkinson Hyperlegible (self-hosted), gold rule (§8) |
 
 ### Still open – do not invent answers
 
@@ -995,8 +1019,7 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
    address (`docs/DEPLOYMENT.md` §9). Alternatives: a Cloudflare Worker proxy
    (keeps the nice address, C11) or a paid plan (B1). Niclas decides.
 3. **Swedish name for "Learn-atunities":** revisit before the deadline (C8).
-4. **Colours and fonts:** step 2a, before the wireframes.
-5. **Demo limits** (R27: 3 starts per IP per hour, 50 active accounts, 24 h):
+4. **Demo limits** (R27: 3 starts per IP per hour, 50 active accounts, 24 h):
    *Proposed* values, adjustable in config.
 
 ---
