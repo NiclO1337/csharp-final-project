@@ -1,0 +1,10 @@
+<Project>
+
+  <!-- Applies to every project under this folder (Orbit and Orbit.Tests). -->
+  <PropertyGroup>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Run the .editorconfig code-style rules (IDE*) during dotnet build, not only in the editor. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+</Project>

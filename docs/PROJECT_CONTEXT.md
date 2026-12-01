@@ -662,7 +662,7 @@ Checked on 2026-12-01 by reading the advisories (`dotnet list package
 | Package | Version | Known advisories | Action |
 |---------|---------|------------------|--------|
 | Microsoft.AspNetCore.* / EF Core 11 packages | 11.0.0 | Nov 2026 advisories affect previews/RCs only; fixed in 11.0.0 | None. Verify the installed runtime is GA |
-| Microsoft.Data.SqlClient.Extensions.Azure | 1.0.0 | none found | Keep for now (Entra ID auth, unused with SQL auth). Candidate to remove in step 4 |
+| Microsoft.Data.SqlClient.Extensions.Azure | 1.0.0 | none found | **Removed in step 4** (2026-12-01): only needed for Entra ID auth; we use SQL auth |
 | xunit / test packages | template versions | none found | Re-check in step 5 |
 
 ### Accepted risks
@@ -726,7 +726,7 @@ Exactly these. Ask before adding anything else.
 | Microsoft.EntityFrameworkCore.SqlServer | 11.0.0 | SQL Server / Azure SQL | In template |
 | Microsoft.EntityFrameworkCore.Design / .Tools | 11.0.0 | Migrations | In template |
 | Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore | 11.0.0 | Dev database error page | In template |
-| Microsoft.Data.SqlClient.Extensions.Azure | 1.0.0 | Entra ID auth for SqlClient 7 (unused) | In template; may be removed (step 4) |
+| ~~Microsoft.Data.SqlClient.Extensions.Azure~~ | 1.0.0 | Entra ID auth for SqlClient 7 | **Removed** in step 4 (2026-12-01): unused, we use SQL auth. Add back only if we switch to Entra ID / managed identity |
 | xunit, xunit.runner.visualstudio, Microsoft.NET.Test.Sdk, coverlet.collector | template | Tests | In template |
 | Microsoft.Extensions.TimeProvider.Testing | latest for .NET 11 | `FakeTimeProvider` in tests | **Proposed**, ask in step 5 |
 | Microsoft.AspNetCore.Mvc.Testing | 11.0.x | `WebApplicationFactory` integration tests | **Proposed**, ask in step 36 |
@@ -742,8 +742,8 @@ dotnet sln add Orbit Orbit.Tests
 dotnet add Orbit.Tests reference Orbit
 ```
 
-- Quality settings to add (step 4): `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`
-  in both projects, an `.editorconfig` (C# conventions from CLAUDE.md).
+- Quality settings (✅ step 4): `TreatWarningsAsErrors` + `EnforceCodeStyleInBuild`
+  for both projects in `Directory.Build.props`; `.editorconfig` with the C# conventions from CLAUDE.md (naming rules need `dotnet_diagnostic.IDE1006.severity` to fail the build; EF migrations are marked `generated_code`).
 - Configuration sections (in `appsettings.json`, bound to options classes and
   validated at startup):
   `Scheduler` (IntervalsInDays `[1,3,7,14,30,90]`, FuzzPercent 10,
@@ -765,7 +765,7 @@ actually use, for the presentation.
 
 | Feature | What it is | .NET 10 way | Where we use it | Step |
 |---------|-----------|-------------|-----------------|------|
-| SqlClient 7 package split (template) | Entra ID auth moved to `Microsoft.Data.SqlClient.Extensions.Azure` | Included in `Microsoft.Data.SqlClient` | Template reference (not used yet) | — |
+| SqlClient 7 package split (template) | Entra ID auth moved to `Microsoft.Data.SqlClient.Extensions.Azure` | Included in `Microsoft.Data.SqlClient` | Removed from the template in step 4 (we use SQL auth) | 4 |
 | *TODO* | | | | |
 
 Candidates to check when relevant (verify in the docs first): C# 15 union
@@ -819,7 +819,7 @@ CSRF docs.
 | 2a | ✅ (2026-12-01) Colour palette + fonts decided **first** (§8 tokens, contrast checked in both themes), so the wireframes don't need redoing | M12 | Niclas approves | `add design tokens` |
 | 2b | ✅ (2026-12-01) Wireframes (phone + desktop) using those tokens, in `readme-assets/wireframes/` | M13 | Niclas approves | `add wireframes` |
 | 3 | ✅ (2026-12-01) ERD + architecture diagram in `docs/diagrams/` (Mermaid), plus a sequence diagram (answer flow) and a state diagram (card lifecycle) | §1 UML | Matches §6/§7 | `add erd and architecture diagrams` |
-| 4 | Clean up scaffold: rename DB to `Orbit`, `TreatWarningsAsErrors`, `.editorconfig`, `dotnet format`, decide on the Azure SqlClient package, remove demo text | §11 | Builds with no warnings, runs | `clean up scaffold` |
+| 4 | ✅ (2026-12-01) Clean up scaffold: rename DB to `Orbit`, `TreatWarningsAsErrors`, `.editorconfig`, `dotnet format`, decide on the Azure SqlClient package, remove demo text | §11 | Builds with no warnings, runs | `clean up scaffold` |
 | 5 | Replace `UnitTest1` with a smoke test; approve/add `TimeProvider.Testing`; `dotnet list package --vulnerable` | §10, X12 | `dotnet test` green, no vulnerable packages | `set up tests` |
 | 6 | Identity security: `RequireConfirmedAccount = false`, scaffold Login/Register/Logout, Login with `lockoutOnFailure: true`, password/lockout/cookie options | M1, X6, X7 | Register, log in, 5 wrong passwords → locked | `configure identity security` |
 | 7 | Production readiness + **first deploy** following `docs/DEPLOYMENT.md`: `EnableRetryOnFailure`, logging to Log stream, HTTPS; create Azure resources; migrate; publish | M14, X9, X10, X14 | Live URL shows the app; register works on Azure; Log stream shows logs; cost 0 | `prepare azure deployment` |
@@ -916,7 +916,7 @@ CSRF docs.
 | Before step | What |
 |-------------|------|
 | 2a, 2b | Approval of the colours/fonts, then of the wireframes |
-| 4 | Keep or remove `Microsoft.Data.SqlClient.Extensions.Azure` |
+| 4 | ✅ Removed `Microsoft.Data.SqlClient.Extensions.Azure` (2026-12-01) |
 | 5 | Approve `Microsoft.Extensions.TimeProvider.Testing` |
 | 7 | Azure account signed in; follow `docs/DEPLOYMENT.md` to create resources (Claude guides) |
 | 17 | Admin email + password in user secrets (dev) and App Service settings (prod) |
