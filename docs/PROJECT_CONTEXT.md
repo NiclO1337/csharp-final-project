@@ -169,16 +169,16 @@ Build order: every Must first, then Should. *Could* is optional.
 
 | # | Feature |
 |---|---------|
-| M1 | **Register, log in, log out** with ASP.NET Core Identity. **No email confirmation** (registration as easy as possible). Login, Register and Logout are scaffolded and translated (English + Swedish); the other Identity pages stay English (C9) |
+| M1 | **Register, log in, log out** with ASP.NET Core Identity. **No email confirmation** (registration as easy as possible). Login, Register, Logout and Reset password are scaffolded and translated (English + Swedish); the other Identity pages stay English (C9) |
 | M2 | **Roles** `User`, `Admin` and `Trial` (M16). New accounts get `User`. The first admin is seeded from configuration (§13). Admin pages are only reachable with the `Admin` role |
 | M3 | **Card CRUD**: a user creates, lists (with **search** and paging), edits and deletes their own cards. Two types: **typed answer** and **multiple choice** (one correct answer + 1–5 wrong options). New cards go into the waiting room (R10) |
 | M4 | **Scheduler**: the modified Leitner rules R1–R8 (orbits, wrong → down one orbit and back tomorrow, relearning, auto-archive, fuzz) |
 | M5 | **Today's mission**: dynamic daily goal (R9), waiting room and daily plan (R10–R12), priority order (R13), invisible rollover (R14) |
-| M6 | **Study session**: cards served in **rounds of 5** through the JSON API (§7). The user answers, sees correct/wrong and the right answer, then "Next 5" or "Stop for now". After the goal: **bonus round** (R15), **practise your stars** (R16, only if there are mastered cards) or done |
+| M6 | **Study session**: cards served in **rounds of 5** (a remainder of 1–2 cards joins the last round, R12) through the JSON API (§7). The user answers, sees correct/wrong and the right answer, then "Next 5" or "Stop for now". After the goal: **bonus round** (R15), **practise your stars** (R16, only if there are mastered cards) or done |
 | M7 | **Dashboard**: Today's mission + progress, "Start", 7-day forecast (R17), weekly summary (R18), "good day to add cards" hint (R19), links to cards, Constellation and info page |
 | M8 | **Constellation** (archive): list of mastered cards (with search), practice them freely (no schedule change), **re-activate** a card (R7) |
 | M9 | **Info page** ("How it works"): the science, how cards travel, the daily goal and waiting room, tips with numbers, pros/cons, sources. Public. Text from `docs/info-page-content.md` |
-| M10 | **Admin dashboard**: list and search users (email, role, locked?, number of cards), lock/unlock, delete (with their cards), give/remove `Admin` (never on yourself) |
+| M10 | **Admin dashboard**: list and search users (email, role, locked?, number of cards), lock/unlock, delete (with their cards), give/remove `Admin` (never on yourself), and **create a password reset link** for a user who has forgotten their password (R29) |
 | M11 | **English + Swedish**: all our UI text from `.resx`, flag toggle, culture cookie, browser language on first visit |
 | M12 | **Dark and light mode**: toggle, saved in `localStorage`, follows `prefers-color-scheme` on first visit. Neither mode too dark nor too bright |
 | M13 | **Responsive and accessible** at 375 / 768 / 1024 / 1440 px (§14) |
@@ -191,6 +191,7 @@ Build order: every Must first, then Should. *Could* is optional.
 | # | Feature |
 |---|---------|
 | S0 | **Smart answer check without AI** (R24): typo tolerance by answer length, squashing repeated letters, "Almost! Watch the spelling: …" feedback, a per-card **exact spelling** setting (new `Card.ExactSpelling` column). First in the Should order |
+| S5 | **"Forgot password?" by email**: Identity's built-in Forgot/Reset password pages + an `IEmailSender` that sends through a free SMTP provider (Brevo or Mailjet free tier; key in App Service settings), from an address on `niclashugdahl.dev` authenticated with SPF/DKIM/DMARC records in Cloudflare. Second in the Should order |
 | S1 | **AI answer checking** for typed answers: accepts typos and different wording ("Ofc the SUUUUN!" = "the sun"). Spelling cards (a per-card flag) stay exact. External AI API, key in App Service settings. *(This would also add an external API to the "API integration" requirement.)* |
 | S2 | **Celebrations + mascot**: animated satellite SVG with expressions (happy, encouraging, celebrating); small effects per correct answer, per round and at the daily goal; off with `prefers-reduced-motion`. *(Basic correct/wrong feedback is part of M6.)* |
 | S3 | **Matching game card type** (pairs, e.g. English ↔ German) |
@@ -204,7 +205,7 @@ daily average) · C4 SM-2 scheduler as a second `ISpacedRepetitionScheduler` ·
 C5 180-day orbit before archiving (config only) · C6 Per-user time zone (browser
 time zone in a cookie) · C7 Forum + `Moderator` role · C8 Swedish card name
 other than "Learn-atunities" · C9 Translate the remaining Identity pages (Manage etc.) ·
-C10 Let the daily goal also count already scheduled load ("R9b": max(10 × addRate,
+C11 Keep `orbit.niclashugdahl.dev` in the address bar with a Cloudflare Worker reverse proxy (free Workers plan) instead of a redirect · C10 Let the daily goal also count already scheduled load ("R9b": max(10 × addRate,
 average due over the next 7 days + overdue ÷ 7)); simulation: shortens the backlog after a
 big one-time import from ~37 to ~26 days
 
@@ -262,7 +263,7 @@ big one-time import from ~37 to ~26 days
 | R9 | **Daily goal** = clamp(5 × round(2 × addRate), **10**, **50**), where addRate = cards *added* in the last 14 app days ÷ 14 (always divide by 14). Cards added = created by the user (later also teacher-assigned or from a category). *Examples:* 3 cards in 14 days → 0.21 → 5 × 0 = 0 → **10**; 24 cards → 1.71 → 5 × 3 = **15**; 42 cards → 3.0 → **30**; 140 cards → 10 → 100 → **50** |
 | R10 | **New cards start in the waiting room** (`NextReviewDate` null, orbit 0). They're introduced only by the daily plan (R11) or a bonus round (R15), oldest first |
 | R11 | **Daily plan:** the first time a user opens the dashboard or the study page on an app day, the app computes the goal (R9) and `due` (count of due cards), and introduces `min(waiting, max(0, goal − due))` new cards: orbit 0, due **today**, `IntroducedAt` = now. The goal and count are stored in a `DailyPlan` (one per user and app day), so they don't change during the day |
-| R12 | **Remaining today** = min(goal − answered today in Today mode, number of due cards). The mission is complete when it reaches 0 |
+| R12 | **Remaining today** = min(goal − answered today in Today mode, number of due cards). The mission is complete when it reaches 0. **Round size:** 5, but if 7 or fewer cards remain, they all come in one round (no tiny last round of 1–2). *Examples:* remaining 7 → one round of 7; 12 → 5, then 7; 15 → 5, 5, 5. The same applies to bonus rounds. Rounds only batch the cards; they don't affect the goal or progress |
 | R13 | **Priority order** for Today's rounds: relearning first → lowest orbit → oldest `NextReviewDate` → lowest `Id` |
 | R14 | **Invisible rollover:** due cards that don't fit under the goal simply stay due and are first in line tomorrow. No count of them is ever shown |
 | R15 | **Bonus round** (only after the mission is complete): the next 5 from (1) due cards left over (R14), then (2) new cards from the waiting room. Bonus cards follow the normal rules R2–R6 (logged as source `Extra`). **Limit on new cards in bonus rounds** = 5 × floor(goal ÷ 10), at least 5 → goal 10: 5 · 20: 10 · 30: 15 · 50: 25 per day. When nothing is left, the button becomes "Add new cards". Leftover reviews come first so the backlog shrinks before it grows |
@@ -270,7 +271,7 @@ big one-time import from ~37 to ~26 days
 | R17 | **Forecast:** for each of the next 7 app days, the number of active cards with `NextReviewDate` on that day (overdue ones counted on day 1), **shown capped at the goal**, so a backlog is never visible |
 | R18 | **Weekly summary:** cards answered (any source) and cards mastered during the current week (Mon–Sun, app days). Positive only: no "missed" days |
 | R19 | **"Good day to add cards"** is shown when the waiting room is empty and each of the next 3 forecast days is below the goal |
-| R20 | **Answer check (MVP):** trim, collapse whitespace, ignore case, ignore leading/trailing punctuation `. , ! ? ; : " '`, then compare exactly. Letters with diacritics are **different** (å ≠ a, because Swedish words depend on it). Multiple choice: the chosen option text must equal the card's answer. *Examples:* "The sun" vs "the SUN!" → correct; "Ofc the SUUUUN!" → wrong (that's what S1 fixes); "far" vs "får" → wrong |
+| R20 | **Answer check (MVP):** trim, collapse whitespace, ignore case, ignore leading/trailing punctuation `. , ! ? ; : " '`, then compare exactly. Letters with diacritics are **different** (å ≠ a, because Swedish words depend on it). Multiple choice: the chosen option text must equal the card's answer. **An empty (or whitespace-only) answer is not accepted:** the submit button stays disabled and the server rejects it with a validation error (400) without logging it or changing the card, so an accidental Enter costs nothing. *Examples:* "The sun" vs "the SUN!" → correct; "Ofc the SUUUUN!" → wrong (that's what S1 fixes); "far" vs "får" → wrong |
 | R21 | **The server decides** correctness, orbits, dates and goals. The client only sends the card id, the mode and the answer text |
 | R22 | **Editing a card** (question, answer, options) keeps its orbit and dates. The card type can't be changed after creation. **Deleting** a card removes it and its review history permanently (after confirmation) |
 | R23 | **Gentle catch-up nudge:** when the mission is complete and due cards are still left over (R14), the completion screen says, without any number: *"A few cards are still waiting for you. A bonus round would help you catch up."* (Bonus rounds serve leftovers first, R15.) |
@@ -279,6 +280,7 @@ big one-time import from ~37 to ~26 days
 | R26 | **Demo content:** cards come from a data file per language (`Data/Seed/demo-cards.en.json`, `.sv.json`; the current UI language is used). About 30 cards (space facts + "how Orbit works" tips), mixed typed/multiple choice. Created relative to **today**: some due today (a full first round), some in every orbit with future dates, 3–4 already mastered stars, `CreatedAt` spread over the last 3 weeks (so the goal is 15) and answer history earlier this week, so the dashboard looks alive straight away |
 | R27 | **Demo abuse limits** (configurable, `Demo` section): max **3 demo starts per visitor (IP) per hour** (ASP.NET Core's built-in rate limiter; the client IP comes from App Service's forwarded headers) and max **50 active demo accounts**. If the cap is reached after cleanup, the **oldest** demo account is deleted to make room. A blocked visitor sees a friendly "Please try again in a while" page |
 | R28 | **Resuming a demo:** while the demo cookie is valid, visiting the site (or clicking "Try the demo" again) goes straight to the visitor's existing demo dashboard; no new account is created. If the demo account no longer exists (cleaned up after 24 h, or the cap removed it), the visitor is signed out and sees a friendly *"Your demo has ended"* page with a "Start a new demo" button. The cookie is strictly necessary for login, so no consent banner is needed; the privacy page lists it |
+| R29 | **Admin password reset link** (instead of a fixed default password, which would be public in this repo): on a user's row the admin clicks "Create reset link". The app generates an Identity password-reset token and shows the link **once** to the admin, who sends it to the user (e.g. replying to the user's email). The user opens it and picks a new password on the Reset password page. The link expires (Identity's default token lifetime, 1 day) and stops working once used (the security stamp changes). Not for demo accounts or the admin's own account. The action is logged (who, for whom, when), never the link itself |
 
 **Edge cases**
 
@@ -382,7 +384,7 @@ Relations: User 1–* Card · Card 1–* CardOption · Card 1–* ReviewLog · U
 | Answer | required, 1–150 characters after trimming | "Write the answer (max 150 characters)." |
 | Options (MC) | 1–5 wrong options, each 1–150 chars; no duplicates (case-insensitive); none equal to the answer | "Add 1–5 wrong options, all different from the answer." |
 | Type | must be a defined `CardType`; can't change on edit | — |
-| Answer (study) | max 300 chars; empty answer counts as wrong | — |
+| Answer (study) | required (not empty/whitespace), max 300 chars | "Write an answer first." (not counted) |
 | Mode (API) | `today`, `extra` or `practice` (practice = archived cards only) | 400 Bad Request |
 
 **Who can do what**
@@ -501,6 +503,10 @@ csharp-final-project/                (repo root)
   two solar panels, antenna, face). Colours from CSS variables. Expressions:
   happy / encouraging / celebrating. Also used as the logo and favicon. Name:
   **Ping** (*"Ping says: today's a good day to add cards!"*).
+- **Info page navigation:** the page is long, so desktop gets a **sticky sidebar
+  "On this page"** menu that highlights the current section while scrolling
+  (Bootstrap's built-in Scrollspy, no extra library). On phones: a collapsible
+  "On this page" menu at the top, plus a "Back to top" link.
 - **Breakpoints:** phone first, then 768 px and 1200 px (Bootstrap `md`, `xl`).
 
 ### Colours
@@ -576,6 +582,7 @@ frameworks, tools and versions (CLAUDE.md, "Security"). The result goes here.
 | X15 | **Prompt injection** via card text sent to an AI (S1 only) | AI answer checking | Treat card/answer text as data, fixed system prompt, structured yes/no output, key in App Service settings, per-user rate limit | OWASP (LLM guidance) | S1 |
 | X16 | **Demo abuse / resource exhaustion:** a script creates thousands of demo accounts and fills the free database or burns vCore seconds | `/Demo/Start` | POST + antiforgery; built-in rate limiter per client IP (forwarded headers from App Service); cap of 50 active demo accounts; lazy 24 h cleanup; small fixed demo data set | OWASP A06 (insecure design) / A02 | 34b |
 | X17 | **Trial privilege abuse:** a demo visitor adds offensive content, edits cards, or changes the demo account | Cards CRUD, Identity Manage pages | `CanEditCards` / `CanManageAccount` policies (server-side, not just hidden buttons); demo accounts are personal and short-lived anyway; integration tests | OWASP A01 | 34c, 36 |
+| X18 | **Weak admin password reset:** a fixed default password (e.g. "Summer123!") in a public repo lets anyone log in to a reset account before its owner does | Admin reset | Reset *link* with a single-use, expiring Identity token instead of a known password (R29); shown only to the admin over HTTPS; never logged | OWASP A07 (authentication failures) | 34d |
 
 ### Trust boundaries and data
 
@@ -589,7 +596,7 @@ frameworks, tools and versions (CLAUDE.md, "Security"). The result goes here.
   deletes the account. An admin sees emails and card *counts*, never card
   content. The privacy page says this.
 - **Secrets** (names only): `ConnectionStrings:DefaultConnection` (production),
-  `Seed:AdminEmail`, `Seed:AdminPassword`, later `Ai:ApiKey` (S1). In development
+  `Seed:AdminEmail`, `Seed:AdminPassword`, later `Smtp:Password` (S5) and `Ai:ApiKey` (S1). In development
   they live in **user secrets** (`UserSecretsId` is already in `Orbit.csproj`);
   in production in App Service **Environment variables**. No `.env` file is used
   in this .NET project.
@@ -630,8 +637,8 @@ test database (in-memory SQLite, to be approved; see §11).
 | `IntervalFuzzer` | factor 0.9 / 1.0 / 1.1 on 7, 14, 30, 90; 1 and 3 untouched; rounding (27.9 → 28, 6.5 → 7) |
 | `DailyGoalCalculator` | the R9 examples (3 → 10, 24 → 15, 42 → 30, 140 → 50, 0 → 10); bonus limit (10 → 5, 15 → 5, 20 → 10, 30 → 15, 50 → 25) |
 | `DailyPlanner` | due ≥ goal → 0 new; goal 30, due 12, waiting 40 → 18; waiting 5 → 5 |
-| `ReviewQueue` | ordering R13; remaining R12 (goal 15, answered 10, due 3 → 3) |
-| `AnswerChecker` | the R20 examples, whitespace, punctuation, case, å/ä/ö, empty answer |
+| `ReviewQueue` | ordering R13; remaining R12 (goal 15, answered 10, due 3 → 3); round sizes (7 → [7], 12 → [5, 7], 15 → [5, 5, 5], 6 → [6]) |
+| `AnswerChecker` | the R20 examples, whitespace, punctuation, case, å/ä/ö; empty answer → rejected, not wrong |
 | `AnswerChecker` (S0) | the R24 examples: length thresholds (4/5/9/10 letters), swapped letters, repeated letters, digits exact, exact-spelling flag |
 | `StudyService` practice | practice mode only ever serves archived cards |
 | `DemoAccountService` | content relative to today (due today, every orbit, stars, history this week), goal = 15, cleanup > 24 h, cap → oldest deleted |
@@ -688,7 +695,7 @@ dotnet add Orbit.Tests reference Orbit
   validated at startup):
   `Scheduler` (IntervalsInDays `[1,3,7,14,30,90]`, FuzzPercent 10,
   FuzzMinIntervalDays 7, MinDailyGoal 10, MaxDailyGoal 50, AddRateWindowDays 14,
-  RoundSize 5, ReactivateBox 2), `Time` (TimeZoneId `Europe/Stockholm`,
+  RoundSize 5, MergeRemainderUpTo 2, ReactivateBox 2), `Time` (TimeZoneId `Europe/Stockholm`,
   DayStartHour 4), `Demo` (LifetimeHours 24, MaxActiveAccounts 50,
   StartsPerIpPerHour 3), `Seed` (AdminEmail, AdminPassword: **user secrets / App
   Service only**).
@@ -745,10 +752,10 @@ CSRF docs.
 | 3 | Mon 7 – Tue 8 Dec | Cards CRUD | 21–24 |
 | 4 | Tue 8 – Fri 11 Dec | Study flow (service, API, UI) | 25–29 |
 | 5 | Fri 11 – Sat 12 Dec | Dashboard, Constellation | 30–32 |
-| 6 | Sun 13 – Mon 14 Dec | Admin + Try the demo | 33–34c |
+| 6 | Sun 13 – Mon 14 Dec | Admin + Try the demo | 33–34d |
 | 7 | Mon 14 – Wed 16 Dec | Swedish, integration tests, accessibility, security check, final deploy, README | 35–41 |
 | — | Thu 17 Dec (+ 18) | Finishing touches, presentation (17 or 18) | 40–41 |
-| S | Any time ahead of plan | Should features S0 → S2 → S1 → S3 → S4 | S-steps |
+| S | Any time ahead of plan | Should features S0 → S5 → S2 → S1 → S3 → S4 | S-steps |
 
 ### Phase 0 – Setup
 
@@ -823,6 +830,7 @@ CSRF docs.
 | 34a | Demo content files (en/sv) + `DemoAccount` entity/migration + `DemoAccountService` creating a demo user with content relative to today (R25–R26) + tests | M16 | Tests green; content reviewed by Niclas | `add demo account seeding` |
 | 34b | "Try the demo" button + `/Demo/Start`: rate limiter, cap, lazy cleanup, logout deletes, demo banner (R25, R27) | M16, X16 | Click → logged in with a full dashboard; 4th start within an hour → friendly page | `add try the demo` |
 | 34c | Trial restrictions: `CanEditCards` + `CanManageAccount` policies, read-only card list, Manage pages blocked + tests | M16, X17 | Trial can study but gets 403 on card create/edit and Manage | `restrict trial role` |
+| 34d | Admin "Create reset link" (R29) + scaffold/translate the Reset password page + tests | M10, X18 | Link works once, then fails; not offered for demo/self | `add admin password reset link` |
 
 ### Phase 7 – Polish and ship
 
@@ -836,11 +844,13 @@ CSRF docs.
 | 40 | README (full template) with screenshots, "Try the demo" instructions + `TESTING.md` results | M15, M16 | Fresh clone runs by following the README | `complete readme and testing docs` |
 | 41 | Presentation (slides, demo script, ".NET 11 features we used" from §11) | M15 | Rehearsed 15–20 min | — |
 
-### Should steps (only when ahead of the plan, in this order: S0, S2, S1, S3, S4)
+### Should steps (only when ahead of the plan, in this order: S0, S5, S2, S1, S3, S4)
 
 | # | Step | Covers | Suggested commit |
 |---|------|--------|------------------|
 | S0 | `ExactSpelling` column + migration, typo-tolerant `AnswerChecker` (R24) + table-driven tests, "Almost!" feedback, setting on the card form | S0 | `add typo-tolerant answer check` |
+| S5a | Sign up for a free SMTP provider (Niclas), `IEmailSender` via SMTP, settings in user secrets / App Service | S5 | `add email sender` |
+| S5b | Scaffold + translate Forgot password; "Forgot password?" link on Login; test on the live site | S5 | `add forgot password` |
 | S2a | Mascot SVG with three expressions + reduced-motion handling | S2 | `add satellite mascot` |
 | S2b | Celebrations per correct answer, round and goal | S2 | `add celebrations` |
 | S1a | Research + choose an AI provider (free tier?), security review (X15) | S1 | — |
@@ -869,6 +879,9 @@ CSRF docs.
 
 Full click-by-click guide: **`docs/DEPLOYMENT.md`**. Summary:
 
+0. **Address:** `https://orbit.niclashugdahl.dev` (Cloudflare) → redirects to the
+   app's `*.azurewebsites.net` address, because F1 can't bind custom domains
+   (Proposed, `docs/DEPLOYMENT.md` §9).
 1. **Host:** Azure App Service, **Free F1** plan, **Windows**, runtime **.NET 11**,
    resource group `rg-orbit`, region Sweden Central (or North Europe). HTTPS
    only. **Application Insights off.**
@@ -967,13 +980,23 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 31 | 2026-12-01 | Free practice only for mastered (Constellation) cards (R16): practising cards still in orbit would undermine spacing |
 | 32 | 2026-12-01 | Demo resumes from a persistent cookie for up to 24 h (R28) instead of creating a new demo |
 | 33 | 2026-12-01 | Feature freeze 16 Dec; 17 Dec finishing touches; presentation 17 or 18 Dec |
+| 34 | 2026-12-01 | Remainders of 1–2 cards join the previous round (rounds of up to 7, R12) |
+| 35 | 2026-12-01 | Empty answers are not accepted and never count as wrong (R20) |
+| 36 | 2026-12-01 | Admin can help a user who forgot their password (M10); "Forgot password?" by email is Should S5 (free SMTP provider) |
+| 37 | 2026-12-01 | Info page gets an "On this page" sidebar (desktop) / collapsible menu (phone) |
+| 38 | 2026-12-01 | Admin password help = one-time reset **link** (R29), not a default password |
+| 39 | 2026-12-01 | Emails (S5) will be sent from Niclas's own domain `niclashugdahl.dev` (DNS at Cloudflare) through a free SMTP provider with SPF/DKIM/DMARC set up; Cloudflare Email Routing (free) can receive replies |
 
 ### Still open – do not invent answers
 
 1. **Presentation date:** 17 or 18 Dec.
-2. **Swedish name for "Learn-atunities":** revisit before the deadline (C8).
-3. **Colours and fonts:** step 2a, before the wireframes.
-4. **Demo limits** (R27: 3 starts per IP per hour, 50 active accounts, 24 h):
+2. **Custom domain `orbit.niclashugdahl.dev`:** the F1 plan can't bind a custom
+   domain. *Proposed:* a free Cloudflare redirect to the `azurewebsites.net`
+   address (`docs/DEPLOYMENT.md` §9). Alternatives: a Cloudflare Worker proxy
+   (keeps the nice address, C11) or a paid plan (B1). Niclas decides.
+3. **Swedish name for "Learn-atunities":** revisit before the deadline (C8).
+4. **Colours and fonts:** step 2a, before the wireframes.
+5. **Demo limits** (R27: 3 starts per IP per hour, 50 active accounts, 24 h):
    *Proposed* values, adjustable in config.
 
 ---

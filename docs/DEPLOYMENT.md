@@ -24,8 +24,9 @@ file.
   "Quota exceeded" and stops until the next day.
 - **No "Always On":** the app falls asleep when idle. The first visit after a
   break is slow (cold start). That's normal.
-- No deployment slots, no custom domain with SSL, no SLA. That's fine for a
-  school project; we use the free `*.azurewebsites.net` address.
+- No deployment slots, **no custom domains** (that needs a paid plan, e.g. B1),
+  no SLA. The app itself lives on the free `*.azurewebsites.net` address; the
+  nice address `orbit.niclashugdahl.dev` redirects there (section 9).
 
 ### Azure SQL Database free offer
 - Free forever, with monthly limits: 100,000 vCore seconds of compute, 32 GB
@@ -265,3 +266,46 @@ wake up both the app and the database.
       server**, the **SQL database**, the **App Service plan** and the **App
       Service**. Anything else (for example an Application Insights or Log
       Analytics resource that was created by accident) → check it and delete it.
+
+---
+
+## 9. Custom address `orbit.niclashugdahl.dev` (Cloudflare, free)
+
+**Why a redirect?** The F1 plan can't bind a custom domain, and Cloudflare's
+free plan can't rewrite the `Host` header (that's Enterprise-only), so
+Cloudflare can't simply proxy to Azure. The free, robust option is a
+**redirect**: people visit `orbit.niclashugdahl.dev` (in the README, CV,
+LinkedIn) and land on `orbit-<something>.azurewebsites.net`. *(Alternatives:
+a Cloudflare Worker reverse proxy keeps the nice address in the address bar
+(C11), or a paid B1 plan gets a real custom domain with a free certificate.)*
+
+1. Cloudflare dashboard → `niclashugdahl.dev` → **DNS → Records → Add record**
+   - Type: **AAAA**, Name: `orbit`, IPv6 address: `100::` (a placeholder that
+     only exists so Cloudflare answers for this name), Proxy status:
+     **Proxied** (orange cloud) → Save.
+2. **Rules → Redirect Rules → Create rule** (Single Redirect)
+   - Name: `orbit to azure`.
+   - When incoming requests match: **Hostname equals `orbit.niclashugdahl.dev`**.
+   - Then: URL redirect, **Dynamic**, expression:
+     `concat("https://orbit-<something>.azurewebsites.net", http.request.uri.path)`
+   - Status code: **302** (temporary, so browsers don't remember it forever
+     if we later switch to a real custom domain). **Preserve query string: on.**
+   - Deploy.
+3. Test: open `https://orbit.niclashugdahl.dev/HowItWorks` → you should land on
+   the same page on `azurewebsites.net`. (`.dev` always requires HTTPS;
+   Cloudflare's free certificate handles that.)
+
+## 10. Email on `niclashugdahl.dev` (for Should S5, all free)
+
+- **Sending** (password-reset emails): sign up for **Brevo** (300 emails/day
+  free) or **Mailjet** (6,000/month, 200/day free). Add your domain there.
+  The provider shows a few **DNS records (SPF, DKIM, and a DMARC record)**.
+  Add them in Cloudflare → DNS (proxy status: **DNS only**). Send from e.g.
+  `no-reply@niclashugdahl.dev`. The SMTP login/key goes in user secrets / App
+  Service settings, never in the repo.
+- **Receiving** (optional): Cloudflare **Email → Email Routing** is free. It
+  forwards e.g. `orbit@niclashugdahl.dev` to your normal inbox. It can't
+  send; Cloudflare's own sending service needs a paid Workers plan for
+  arbitrary recipients.
+- Only one SPF record is allowed per domain: if both Cloudflare Email Routing
+  and the SMTP provider want one, merge them into a single SPF record.
