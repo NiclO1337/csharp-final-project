@@ -52,7 +52,7 @@ Core requirements ("your project should include most of the following"):
 - [ ] Register and login functionality
 - [ ] Project planning and documentation: weekly goals, daily tasks, feature
       priorities, timeline (→ this file, §12)
-- [ ] UML or system design diagrams (→ ERD + architecture diagram, step 3)
+- [x] UML or system design diagrams (→ ERD, architecture, sequence and state diagrams in `docs/diagrams/`, step 3)
 - [ ] Technical expectations: clean code structure, good UI/UX, responsive,
       Git usage, proper folder organization, basic security awareness
 - [ ] Deliverables: source code (GitHub repo), README/documentation, database
@@ -817,8 +817,8 @@ CSRF docs.
 | 0 | ✅ Commit the scaffold as generated (2026-11-30) | §11 | Builds and runs (F5) | `add mvc and test projects` |
 | 1 | `docs/` (this file, research, info page, deployment) + `CLAUDE.md` updates (`CLAUDE.md` itself committed 2026-11-30). First `README.md` comes in step 40 | M15 | Read through | `add project docs` |
 | 2a | ✅ (2026-12-01) Colour palette + fonts decided **first** (§8 tokens, contrast checked in both themes), so the wireframes don't need redoing | M12 | Niclas approves | `add design tokens` |
-| 2b | Wireframes (phone + desktop) using those tokens | M13 | Niclas approves | `add wireframes` |
-| 3 | ERD + architecture diagram in `docs/diagrams/` (Mermaid) | §1 UML | Matches §6/§7 | `add erd and architecture diagrams` |
+| 2b | ✅ (2026-12-01) Wireframes (phone + desktop) using those tokens, in `readme-assets/wireframes/` | M13 | Niclas approves | `add wireframes` |
+| 3 | ✅ (2026-12-01) ERD + architecture diagram in `docs/diagrams/` (Mermaid), plus a sequence diagram (answer flow) and a state diagram (card lifecycle) | §1 UML | Matches §6/§7 | `add erd and architecture diagrams` |
 | 4 | Clean up scaffold: rename DB to `Orbit`, `TreatWarningsAsErrors`, `.editorconfig`, `dotnet format`, decide on the Azure SqlClient package, remove demo text | §11 | Builds with no warnings, runs | `clean up scaffold` |
 | 5 | Replace `UnitTest1` with a smoke test; approve/add `TimeProvider.Testing`; `dotnet list package --vulnerable` | §10, X12 | `dotnet test` green, no vulnerable packages | `set up tests` |
 | 6 | Identity security: `RequireConfirmedAccount = false`, scaffold Login/Register/Logout, Login with `lockoutOnFailure: true`, password/lockout/cookie options | M1, X6, X7 | Register, log in, 5 wrong passwords → locked | `configure identity security` |
@@ -1074,7 +1074,7 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 - [ ] Hosting cost is 0 kr (free-tier checklist in `docs/DEPLOYMENT.md`)
 - [ ] README and `TESTING.md` complete; a fresh clone runs by following the README
 - [ ] "Try the demo" works on the live site; demo accounts are cleaned up
-- [ ] ERD + architecture diagram in `docs/diagrams/`
+- [x] ERD + architecture diagram in `docs/diagrams/`
 - [ ] Deployed; repo and live links work; presentation ready; submitted
 
 ---

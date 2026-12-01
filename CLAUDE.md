@@ -338,6 +338,7 @@ one of these, ask first. See `docs/DEPLOYMENT.md`.
 | `docs/science-research.md` | The research behind the scheduler, the algorithm decisions and simulation results |
 | `docs/info-page-content.md` | Draft text for the in-app info page (English; Swedish to be translated) |
 | `docs/DEPLOYMENT.md` | Step-by-step Azure free-tier deployment guide, plus the "keep it free" checklist |
+| `docs/diagrams/` | Mermaid ERD, architecture, answer-flow (sequence) and card-lifecycle (state) diagrams. **Update the matching diagram in the same step** when a migration changes the data model or a service/controller is added or renamed |
 | `README.md` | Public project description |
 | `TESTING.md` | How we test, test results, manual checklists |
 | `readme-assets/` | Wireframes and screenshots used by the README |
