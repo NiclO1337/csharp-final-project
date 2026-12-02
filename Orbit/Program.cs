@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Orbit.Data;
+using Orbit.Options;
+using Orbit.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,6 +38,18 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });
 builder.Services.AddControllersWithViews();
+
+// App day settings, checked at startup so a typo in the time zone stops the app instead of failing later
+builder.Services.AddOptions<TimeOptions>()
+    .Bind(builder.Configuration.GetSection(TimeOptions.SectionName))
+    .ValidateDataAnnotations()
+    .Validate(time => TimeZoneInfo.TryFindSystemTimeZoneById(time.TimeZoneId, out _),
+        $"{TimeOptions.SectionName}:{nameof(TimeOptions.TimeZoneId)} is not a known time zone.")
+    .ValidateOnStart();
+
+// The only source of "now": tests replace TimeProvider with a fake one
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IClock, AppClock>();
 
 var app = builder.Build();
 

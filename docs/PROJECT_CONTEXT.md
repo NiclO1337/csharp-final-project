@@ -673,6 +673,7 @@ Checked on 2026-12-01 by reading the advisories (`dotnet list package
 | Microsoft.AspNetCore.* / EF Core 11 packages | 11.0.0 | Nov 2026 advisories affect previews/RCs only; fixed in 11.0.0 | None. Verify the installed runtime is GA |
 | Microsoft.Data.SqlClient.Extensions.Azure | 1.0.0 | none found | **Removed in step 4** (2026-12-01): only needed for Entra ID auth; we use SQL auth |
 | Microsoft.Extensions.Logging.AzureAppServices | 11.0.0 | none found (2026-12-01); adds no Azure Storage packages | Added in step 7a |
+| Microsoft.Extensions.TimeProvider.Testing (tests only) | 11.0.1 | none found (2026-12-02); `dotnet list package --vulnerable --include-transitive`: clean | Added in step 8 |
 | xunit 2.9.3, xunit.runner.visualstudio 3.1.5, Microsoft.NET.Test.Sdk 17.14.1, coverlet.collector 6.0.4 | template versions | none found (2026-12-01) | Kept on purpose (decided step 5): newer majors exist (runner 4, Test.Sdk 18, coverlet 10) but upgrading risks xunit 2 compatibility for no security gain. Re-check in step 38 |
 
 ### Accepted risks
@@ -738,7 +739,7 @@ Exactly these. Ask before adding anything else.
 | Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore | 11.0.0 | Dev database error page | In template |
 | ~~Microsoft.Data.SqlClient.Extensions.Azure~~ | 1.0.0 | Entra ID auth for SqlClient 7 | **Removed** in step 4 (2026-12-01): unused, we use SQL auth. Add back only if we switch to Entra ID / managed identity |
 | xunit, xunit.runner.visualstudio, Microsoft.NET.Test.Sdk, coverlet.collector | template | Tests | In template |
-| Microsoft.Extensions.TimeProvider.Testing | 11.0.1 | `FakeTimeProvider` in tests | **Approved** 2026-12-01 (step 5); added in step 8 with its first test, so no commit has an unused package |
+| Microsoft.Extensions.TimeProvider.Testing | 11.0.1 | `FakeTimeProvider` in tests | **Approved** 2026-12-01 (step 5); **added** 2026-12-02 (step 8) with its first tests |
 | Microsoft.AspNetCore.Mvc.Testing | 11.0.x | `WebApplicationFactory` integration tests | **Proposed**, ask in step 36 |
 | Microsoft.EntityFrameworkCore.Sqlite | 11.0.x | In-memory test database for service/integration tests | **Proposed**, ask in step 25 |
 | Microsoft.Extensions.Logging.AzureAppServices | 11.0.0 | App logs in Log stream on Windows (`AddAzureWebAppDiagnostics()`); not in the shared framework | **Approved and added** 2026-12-01 (step 7a) |
@@ -844,13 +845,13 @@ CSRF docs.
 | 5 | ✅ (2026-12-01) Replace `UnitTest1` with a smoke test; approve `TimeProvider.Testing` (added in step 8); `dotnet list package --vulnerable` | §10, X12 | `dotnet test` green, no vulnerable packages | `set up tests` |
 | 6 | ✅ (2026-12-01) Identity security: `RequireConfirmedAccount = false`, scaffold Login/Register/Logout, Login with `lockoutOnFailure: true`, password/lockout/cookie options | M1, X6, X7 | Register, log in, 5 wrong passwords → locked | `configure identity security` |
 | 7a | ✅ (2026-12-01) Production readiness (code): `EnableRetryOnFailure`, App Service logging provider, error page without internals | M14, X10 | Builds, tests green | `prepare azure deployment` |
-| 7b | **First deploy** following `docs/DEPLOYMENT.md` (Niclas, guided): budget alert, create Azure resources, migrate, publish, free-tier checklist | M14, X9, X14 | Live URL shows the app; register works on Azure; Log stream shows logs; cost 0 | `add publish profile` (if the `.pubxml` is committed) |
+| 7b | ⏸ (2026-12-02) Paused: the Azure account is new and may need up to 48 h before everything works; Phase 1 continues meanwhile, finish 7b when Azure is ready. **First deploy** following `docs/DEPLOYMENT.md` (Niclas, guided): budget alert, create Azure resources, migrate, publish, free-tier checklist | M14, X9, X14 | Live URL shows the app; register works on Azure; Log stream shows logs; cost 0 | `add publish profile` (if the `.pubxml` is committed) |
 
 ### Phase 1 – Scheduling logic (test-first, pure)
 
 | # | Step | Covers | Check before committing | Suggested commit |
 |---|------|--------|-------------------------|------------------|
-| 8 | `TimeOptions`, `AppDay`, `IClock`/`AppClock` + tests (04:00, DST); add `Microsoft.Extensions.TimeProvider.Testing` | Vocabulary "App day" | Tests green | `add app clock` |
+| 8 | ✅ (2026-12-02) `TimeOptions`, `AppDay`, `IClock`/`AppClock` + tests (04:00, DST); add `Microsoft.Extensions.TimeProvider.Testing` | Vocabulary "App day" | Tests green | `add app clock` |
 | 9 | `LeitnerScheduler` (R1–R7) + tests | M4 | Tests green; matches the trace in `science-research.md` | `add leitner scheduler` |
 | 10 | `IntervalFuzzer` + `IRandomSource` (R8) + tests | M4 | Tests green | `add interval fuzz` |
 | 11 | `DailyGoalCalculator` (R9, bonus limit) + tests | M5 | Tests green | `add daily goal calculator` |
