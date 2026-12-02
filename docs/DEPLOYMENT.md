@@ -224,9 +224,14 @@ the .NET 11 runtime wasn't found on the server. Change Deployment mode to
   SQL), so auto-pause works.
 - **Production secrets** (connection string, seeded admin password, later AI
   key) come from App Service settings, never from `appsettings.json` in git.
-- **Logs:** use the normal `ILogger`. Check (in the current ASP.NET Core 11 /
-  App Service docs) what is needed for app logs to show up in **Log stream**
-  on Windows App Service, and do that, *without* Application Insights.
+- **Logs:** use the normal `ILogger`. ✅ (step 7a) The App Service provider
+  isn't in the shared framework, so `Program.cs` calls
+  `builder.Logging.AddAzureWebAppDiagnostics()` (package
+  `Microsoft.Extensions.Logging.AzureAppServices`). It only logs when running
+  in Azure, to `D:\home\LogFiles\Application` (10 MB × 2 files), and writes to
+  blob storage only if *Application logging (Blob)* is turned on (keep it
+  **Off**). Log stream shows these logs while *Application logging
+  (Filesystem)* is On. No Application Insights.
 - **Error page:** in production users see the friendly error page, never stack
   traces (already the template default outside Development).
 

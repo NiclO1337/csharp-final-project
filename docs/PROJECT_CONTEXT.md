@@ -636,7 +636,7 @@ frameworks, tools and versions (CLAUDE.md, "Security"). The result goes here.
 | X7 | **Weak passwords** | Register | ✅ (step 6) Identity's default complexity rules + minimum **8** characters (§16 #41); max 100 (`StringLength` on the Register form). The minimum lives only in `PasswordOptions`, not in the form attribute | Microsoft Learn | 6 |
 | X8 | **Open redirect** via `returnUrl` | `/Culture/Set`, login | Only redirect with `LocalRedirect` / `Url.IsLocalUrl` | OWASP | 19 |
 | X9 | **Secrets in the repo** (connection string, admin password, later AI key) | Config | LocalDB string only in `appsettings.json` (no secret). Dev secrets → user secrets. Prod → App Service settings. Nothing secret in git | OWASP A02/A04 | 7, 17 |
-| X10 | **Security misconfiguration / leaking internals** | Error handling | Production uses the error page (no stack traces), HTTPS only, HSTS (template default), the developer exception page only in Development | OWASP A02, A10 | 7, 38 |
+| X10 | **Security misconfiguration / leaking internals** | Error handling | Production uses the error page (no stack traces), HTTPS only, HSTS (template default), the developer exception page only in Development. ✅ (step 7a) Removed the template's "Development Mode" text from `Error.cshtml` (it told visitors about `ASPNETCORE_ENVIRONMENT`); only the request id is shown | OWASP A02, A10 | 7, 38 |
 | X11 | **Mishandling exceptions:** half-saved state when something fails mid-request | Answer handling | Answer + log + archive saved in **one** `SaveChangesAsync`; catch only specific exceptions; never continue with half-loaded data | OWASP A10 | 26 |
 | X12 | **Vulnerable or untrusted dependencies** | NuGet packages | Few packages (§11), only from Microsoft/known publishers, `dotnet list package --vulnerable` when adding/updating and before release; keep the runtime on the latest 11.0.x patch | OWASP A03; dotnet/announcements | 5, 38 |
 | X13 | **Mass assignment / overposting** | Card create/edit | Bind to view models, never to the `Card` entity; map explicitly | Microsoft Learn | 23 |
@@ -672,6 +672,7 @@ Checked on 2026-12-01 by reading the advisories (`dotnet list package
 |---------|---------|------------------|--------|
 | Microsoft.AspNetCore.* / EF Core 11 packages | 11.0.0 | Nov 2026 advisories affect previews/RCs only; fixed in 11.0.0 | None. Verify the installed runtime is GA |
 | Microsoft.Data.SqlClient.Extensions.Azure | 1.0.0 | none found | **Removed in step 4** (2026-12-01): only needed for Entra ID auth; we use SQL auth |
+| Microsoft.Extensions.Logging.AzureAppServices | 11.0.0 | none found (2026-12-01); adds no Azure Storage packages | Added in step 7a |
 | xunit 2.9.3, xunit.runner.visualstudio 3.1.5, Microsoft.NET.Test.Sdk 17.14.1, coverlet.collector 6.0.4 | template versions | none found (2026-12-01) | Kept on purpose (decided step 5): newer majors exist (runner 4, Test.Sdk 18, coverlet 10) but upgrading risks xunit 2 compatibility for no security gain. Re-check in step 38 |
 
 ### Accepted risks
@@ -740,7 +741,7 @@ Exactly these. Ask before adding anything else.
 | Microsoft.Extensions.TimeProvider.Testing | 11.0.1 | `FakeTimeProvider` in tests | **Approved** 2026-12-01 (step 5); added in step 8 with its first test, so no commit has an unused package |
 | Microsoft.AspNetCore.Mvc.Testing | 11.0.x | `WebApplicationFactory` integration tests | **Proposed**, ask in step 36 |
 | Microsoft.EntityFrameworkCore.Sqlite | 11.0.x | In-memory test database for service/integration tests | **Proposed**, ask in step 25 |
-| *(App Service logging provider, if the docs say it's needed)* | — | App logs in Log stream on Windows | **Proposed**, ask in step 7 |
+| Microsoft.Extensions.Logging.AzureAppServices | 11.0.0 | App logs in Log stream on Windows (`AddAzureWebAppDiagnostics()`); not in the shared framework | **Approved and added** 2026-12-01 (step 7a) |
 
 ```
 # Already done (2026-11-30):
@@ -842,7 +843,8 @@ CSRF docs.
 | 4 | ✅ (2026-12-01) Clean up scaffold: rename DB to `Orbit`, `TreatWarningsAsErrors`, `.editorconfig`, `dotnet format`, decide on the Azure SqlClient package, remove demo text | §11 | Builds with no warnings, runs | `clean up scaffold` |
 | 5 | ✅ (2026-12-01) Replace `UnitTest1` with a smoke test; approve `TimeProvider.Testing` (added in step 8); `dotnet list package --vulnerable` | §10, X12 | `dotnet test` green, no vulnerable packages | `set up tests` |
 | 6 | ✅ (2026-12-01) Identity security: `RequireConfirmedAccount = false`, scaffold Login/Register/Logout, Login with `lockoutOnFailure: true`, password/lockout/cookie options | M1, X6, X7 | Register, log in, 5 wrong passwords → locked | `configure identity security` |
-| 7 | Production readiness + **first deploy** following `docs/DEPLOYMENT.md`: `EnableRetryOnFailure`, logging to Log stream, HTTPS; create Azure resources; migrate; publish | M14, X9, X10, X14 | Live URL shows the app; register works on Azure; Log stream shows logs; cost 0 | `prepare azure deployment` |
+| 7a | ✅ (2026-12-01) Production readiness (code): `EnableRetryOnFailure`, App Service logging provider, error page without internals | M14, X10 | Builds, tests green | `prepare azure deployment` |
+| 7b | **First deploy** following `docs/DEPLOYMENT.md` (Niclas, guided): budget alert, create Azure resources, migrate, publish, free-tier checklist | M14, X9, X14 | Live URL shows the app; register works on Azure; Log stream shows logs; cost 0 | `add publish profile` (if the `.pubxml` is committed) |
 
 ### Phase 1 – Scheduling logic (test-first, pure)
 
@@ -881,7 +883,7 @@ CSRF docs.
 | # | Step | Covers | Check before committing | Suggested commit |
 |---|------|--------|-------------------------|------------------|
 | 25 | `StudyService`: daily plan (R11) + next round (R12–R13) + tests with a test DB (approve the SQLite package) | M5 | Tests green | `add daily plan and rounds` |
-| 26 | `StudyService`: submit answer (R2–R7, R20, R21), one save, practice mode (R16), bonus round + limit (R15) + tests | M4–M6, X1, X4, X11 | Tests green | `add answer handling` |
+| 26 | `StudyService`: submit answer (R2–R7, R20, R21), one save (no hand-written transaction: with `EnableRetryOnFailure` it would need `CreateExecutionStrategy()`), practice mode (R16), bonus round + limit (R15) + tests | M4–M6, X1, X4, X11 | Tests green | `add answer handling` |
 | 27 | `StudyApiController` (round + answer), DTOs, antiforgery, 404 for foreign cards | M6, API req., X3, X4 | Manual calls; no answer leaked in round JSON | `add study api` |
 | 28 | Study page + `study.js`: rounds of 5, typed + MC, feedback with the right answer, progress | M6, X5 | Full round on phone + keyboard only | `add study page` |
 | 29 | Round complete / mission complete screens; bonus round, free practice, "Add new cards" | M6, R15, R16 | Goal reached → choices; limit respected | `add bonus and practice rounds` |
@@ -1063,6 +1065,8 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 41 | 2026-12-01 | Passwords: Identity's complexity rules + minimum 8 characters (stricter than the default 6; NIST's 15 judged too hard for children) (X7) |
 | 42 | 2026-12-01 | Identity pages are scaffolded with `dotnet scaffold` in a throwaway project and only the needed pages are copied (§11), because the old scaffolder has no .NET 11 version |
 | 43 | 2026-12-01 | Our Register page has no email-confirmation code (no sender, no confirmation); the user is signed in directly after registering |
+| 44 | 2026-12-01 | Retries via `UseSqlServer(..., sql => sql.EnableRetryOnFailure())`, not `UseAzureSql` (EF Core 9+), so dev (LocalDB) and production run the same code |
+| 45 | 2026-12-01 | Step 7 split into 7a (code, commit) and 7b (Azure resources and first deploy, by Niclas) |
 
 ### Still open – do not invent answers
 

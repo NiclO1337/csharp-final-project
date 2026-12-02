@@ -4,10 +4,15 @@ using Orbit.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Sends ILogger output to the App Service log files, so it shows in Log stream.
+// Only active when running in Azure; never writes to blob storage unless Blob logging is turned on in the portal (keep it off: docs/DEPLOYMENT.md)
+builder.Logging.AddAzureWebAppDiagnostics();
+
 // Add services to the container.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(connectionString));
+    // Retry transient failures, e.g. while the free Azure SQL database wakes up from auto-pause
+    options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddDefaultIdentity<IdentityUser>(options =>
