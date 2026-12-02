@@ -852,7 +852,7 @@ CSRF docs.
 | # | Step | Covers | Check before committing | Suggested commit |
 |---|------|--------|-------------------------|------------------|
 | 8 | ✅ (2026-12-02) `TimeOptions`, `AppDay`, `IClock`/`AppClock` + tests (04:00, DST); add `Microsoft.Extensions.TimeProvider.Testing` | Vocabulary "App day" | Tests green | `add app clock` |
-| 9 | `LeitnerScheduler` (R1–R7) + tests | M4 | Tests green; matches the trace in `science-research.md` | `add leitner scheduler` |
+| 9 | ✅ (2026-12-02) `LeitnerScheduler` (R1–R7) + tests. Fuzz is added in step 10 | M4 | Tests green; matches the trace in `science-research.md` | `add leitner scheduler` |
 | 10 | `IntervalFuzzer` + `IRandomSource` (R8) + tests | M4 | Tests green | `add interval fuzz` |
 | 11 | `DailyGoalCalculator` (R9, bonus limit) + tests | M5 | Tests green | `add daily goal calculator` |
 | 12 | `DailyPlanner` + `ReviewQueue` (R11–R14) + tests | M5 | Tests green | `add daily planner and queue` |
@@ -1068,6 +1068,8 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 43 | 2026-12-01 | Our Register page has no email-confirmation code (no sender, no confirmation); the user is signed in directly after registering |
 | 44 | 2026-12-01 | Retries via `UseSqlServer(..., sql => sql.EnableRetryOnFailure())`, not `UseAzureSql` (EF Core 9+), so dev (LocalDB) and production run the same code |
 | 45 | 2026-12-01 | Step 7 split into 7a (code, commit) and 7b (Azure resources and first deploy, by Niclas) |
+| 46 | 2026-12-02 | **Proposed:** a mastered card gets `NextReviewDate = null` (R3), so an archived card never has a stale due date. Queries for the waiting room must also filter `IsArchived = false` |
+| 47 | 2026-12-02 | **Proposed:** no `ISpacedRepetitionScheduler` interface yet (mentioned in `science-research.md` §3). `LeitnerScheduler` is the only scheduler; add the interface when SM-2 (Could) is built, so there is no abstraction with a single implementation |
 
 ### Still open – do not invent answers
 
