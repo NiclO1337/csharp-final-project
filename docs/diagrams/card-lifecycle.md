@@ -26,7 +26,7 @@ stateDiagram-v2
     Relearning : Relearning
     Relearning : IsRelearning = true, due tomorrow
     Mastered : Mastered (star)
-    Mastered : IsArchived = true, in the Constellation
+    Mastered : IsArchived = true, NextReviewDate = null, in the Constellation
 ```
 
 - A card can be **deleted** from any state (R22); that removes it and its history.

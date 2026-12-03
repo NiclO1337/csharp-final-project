@@ -5,10 +5,12 @@ Proposal.pdf`, kept outside the repo) and the planning notes: everything that
 matters is summarised here. Read this before writing code. `CLAUDE.md` is the
 short rulebook for *how* we work. This file is *what* we build and *why*.
 
-> **Status (2026-12-01):** Planning done. The project template has been filled in.
-> Step 0 is done (scaffold committed: `Orbit`, `Orbit.Tests`, .NET 11, Identity +
-> LocalDB), and `CLAUDE.md` is committed. Next: commit `docs/` + the `CLAUDE.md`
-> updates (step 1), then wireframes (step 2). Last review: 2026-12-01.
+> **Status (2026-12-03):** Phase 0 is done (first deploy live, §13) and **phase 1 is
+> done**: all scheduling rules (R1–R13, R15 bonus limit, R20) are pure, unit-tested
+> classes, configured from `appsettings.json` and registered in DI (191 tests green).
+> Next: **phase 2, step 15** (`Card`/`CardOption` entities and the first migration;
+> security research on EF Core 11 / SQL Server first, ask before `migrations add`).
+> Last review: 2026-12-03.
 
 **From the brief:** "Focus on quality instead of too many features. Build a
 working and stable MVP. Plan realistic functionality for a 3-week period.
@@ -327,7 +329,7 @@ big one-time import from ~37 to ~26 days
 | R17 | **Forecast:** for each of the next 7 app days, the number of active cards with `NextReviewDate` on that day (overdue ones counted on day 1), **shown capped at the goal**, so a backlog is never visible |
 | R18 | **Weekly summary:** cards answered (any source) and cards mastered during the current week (Mon–Sun, app days). Positive only: no "missed" days |
 | R19 | **"Good day to add cards"** is shown when the waiting room is empty and each of the next 3 forecast days is below the goal |
-| R20 | **Answer check (MVP):** trim, collapse whitespace, ignore case, ignore leading/trailing punctuation `. , ! ? ; : " '`, then compare exactly. Letters with diacritics are **different** (å ≠ a, because Swedish words depend on it). Multiple choice: the chosen option text must equal the card's answer. **An empty (or whitespace-only) answer is not accepted:** the submit button stays disabled and the server rejects it with a validation error (400) without logging it or changing the card, so an accidental Enter costs nothing. *Examples:* "The sun" vs "the SUN!" → correct; "Ofc the SUUUUN!" → wrong (that's what S1 fixes); "far" vs "får" → wrong |
+| R20 | **Answer check (MVP):** trim, collapse whitespace, ignore case, ignore leading/trailing punctuation `. , ! ? ; : " '` and the typographic quotes `“ ” ‘ ’` (§16 #50), compose Unicode so "a" + a combining ring = "å" (NFC, §16 #49), then compare exactly. Letters with diacritics are **different** (å ≠ a, because Swedish words depend on it). Multiple choice: the chosen option text must equal the card's answer. **An empty (or whitespace-only) answer is not accepted:** the submit button stays disabled and the server rejects it with a validation error (400) without logging it or changing the card, so an accidental Enter costs nothing. *Examples:* "The sun" vs "the SUN!" → correct; "Ofc the SUUUUN!" → wrong (that's what S1 fixes); "far" vs "får" → wrong |
 | R21 | **The server decides** correctness, orbits, dates and goals. The client only sends the card id, the mode and the answer text |
 | R22 | **Editing a card** (question, answer, options) keeps its orbit and dates. The card type can't be changed after creation. **Deleting** a card removes it and its review history permanently (after confirmation) |
 | R23 | **Gentle catch-up nudge:** when the mission is complete and due cards are still left over (R14), the completion screen says, without any number: *"A few cards are still waiting for you. A bonus round would help you catch up."* (Bonus rounds serve leftovers first, R15.) |
@@ -521,15 +523,18 @@ csharp-final-project/                (repo root)
 
 ### Components / classes (draft)
 
-- `Services/Scheduling/LeitnerScheduler`: applies R2–R7 to a card state; returns the new state.
-- `Services/Scheduling/IntervalFuzzer`: R8, given an interval and a factor.
+- `Services/Scheduling/CardSchedule`: record with the scheduling fields of a card (`Box`, `IsRelearning`, `NextReviewDate`, `IsArchived`).
+- `Services/Scheduling/LeitnerScheduler`: `ApplyAnswer(schedule, isCorrect, today, fuzzFactor)` (R2–R6, R8) and `Reactivate(schedule, today)` (R7); returns a new `CardSchedule`, never changes the input. It does **not** check that the card is due, and it has no clock, so `StudyService` must: only answer cards that are due in that mode (R16, 404 otherwise), copy the result onto the `Card` entity, and set the timestamps from `IClock.UtcNow` (`LastReviewedAt`; `ArchivedAt` when `IsArchived` turns true; `IntroducedAt` when a card leaves the waiting room). An archived card throws, so practice (R16) must never call it.
+- `Services/Scheduling/IntervalFuzzer`: R8. `Fuzz(interval, factor)` and `FactorFrom(randomValue)` (0 → 0.9, 1 → 1.1).
 - `Services/Scheduling/DailyGoalCalculator`: R9 and the bonus limit (R15).
-- `Services/Scheduling/DailyPlanner`: R11 (how many new cards to introduce).
+- `Services/Scheduling/DailyPlanner`: R11 (how many new cards to introduce). Static, no settings.
 - `Services/Scheduling/ReviewQueue`: R12 remaining count and round size, R13 ordering (on `DueCard`: id, box, relearning, due date; the service loads these few columns and picks a round in memory).
-- `Services/Scheduling/AnswerChecker`: R20.
+- `Services/Scheduling/AnswerChecker`: R20 (with §16 #49–50). `IsCorrectTyped` normalizes; `IsCorrectChoice` compares exactly. An empty answer **throws** (`ArgumentException`), so the API must reject it with 400 first (model validation) and never pass it on. S0 (R24) will change the `bool` result to Correct / Almost / Wrong.
 - `Services/Scheduling/AppDay`: converts a UTC instant to an app day (time zone + 04:00).
 - `Services/IClock` / `AppClock`: `UtcNow` and `Today` (app day) from `TimeProvider` + `TimeOptions`.
 - `Services/IRandomSource`: a random number in [0, 1) (`Random.Shared`); `IntervalFuzzer.FactorFrom` turns it into the fuzz factor. A fake in tests.
+- `Services/SchedulingServiceCollectionExtensions.AddScheduling`: binds and validates `SchedulerOptions` at startup and registers `IntervalFuzzer`, `LeitnerScheduler`, `DailyGoalCalculator` and `ReviewQueue` as singletons built from the settings (the pure classes never see `IOptions`).
+- `Options/TimeOptions`, `Options/SchedulerOptions`: settings as `int?` + `[Required]` + `[Range]`, so a missing value stops the app at startup instead of becoming 0; rules involving several settings in `IValidatableObject.Validate`.
 - `Services/CardService`: CRUD for the current user's cards (ownership enforced in every query).
 - `Services/StudyService`: daily plan, next round, submit answer, bonus round, practice.
 - `Services/DashboardService`: mission, forecast, weekly summary, hint.
@@ -846,10 +851,17 @@ actually use, for the presentation.
 | SqlClient 7 package split (template) | Entra ID auth moved to `Microsoft.Data.SqlClient.Extensions.Azure` | Included in `Microsoft.Data.SqlClient` | Removed from the template in step 4 (we use SQL auth) | 4 |
 | *TODO* | | | | |
 
+Phase 1 (steps 8–14) used no .NET 11 features: everything there (`TimeProvider`,
+`DateOnly`, records, options validation, collection expressions) existed in .NET 10.
+
 Candidates to check when relevant (verify in the docs first): C# 15 union
 types / closed hierarchies (e.g. Correct | Almost | Wrong for the answer result, R24), ASP.NET Core 11 async
 validation (card form), the antiforgery/Fetch Metadata guidance in the current
 CSRF docs.
+
+Breaking changes to check when relevant: the .NET 11 breaking-changes list has
+"DateOnly and TimeOnly TryParse methods throw for invalid input" (seen 2026-12-02,
+not verified in detail). Read it before we parse dates from user input or the URL.
 
 ---
 
@@ -914,7 +926,7 @@ CSRF docs.
 | 11 | ✅ (2026-12-03) `DailyGoalCalculator` (R9, bonus limit) + tests. The "2" in R9 is written as ReviewsPerNewCard (10) ÷ RoundSize (5), so both come from config (§16 #48) | M5 | Tests green | `add daily goal calculator` |
 | 12 | ✅ (2026-12-03) `DailyPlanner` + `ReviewQueue` (R11–R14) + tests | M5 | Tests green | `add daily planner and queue` |
 | 13 | ✅ (2026-12-03) `AnswerChecker` (R20, §16 #49–50) + tests | M6 | Tests green | `add answer checker` |
-| 14 | `SchedulerOptions` bound from `appsettings.json`, validated at startup; scheduler classes registered in DI | R1 | App starts; bad config → clear startup error | `add scheduler options` |
+| 14 | ✅ (2026-12-03) `SchedulerOptions` bound from `appsettings.json`, validated at startup; scheduler classes registered in DI (`AddScheduling`) | R1 | App starts; bad config → clear startup error | `add scheduler options` |
 
 ### Phase 2 – Data and app shell
 
@@ -1021,7 +1033,9 @@ Full click-by-click guide: **`docs/DEPLOYMENT.md`**. Summary:
    only. **Application Insights off.**
 2. **Settings (names only):** connection string `DefaultConnection` (type
    SQLAzure); app settings `Seed__AdminEmail`, `Seed__AdminPassword` (later
-   `Ai__ApiKey`). `ASPNETCORE_ENVIRONMENT` stays Production.
+   `Ai__ApiKey`). `ASPNETCORE_ENVIRONMENT` stays Production. The `Time` and
+   `Scheduler` settings are not secret and come from `appsettings.json`; one can be
+   overridden in App Service with e.g. `Scheduler__RoundSize`.
 3. **Database:** Azure SQL Database **free offer**, "Auto-pause the database
    until next month", SQL authentication, firewall: Azure services + Niclas's
    IP. Tables created with `dotnet ef database update --connection "…"` from
@@ -1129,8 +1143,8 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 46 | 2026-12-02 | (Confirmed 2026-12-03) A mastered card gets `NextReviewDate = null` (R3), so an archived card never has a stale due date. Queries for the waiting room must also filter `IsArchived = false` |
 | 47 | 2026-12-02 | (Confirmed 2026-12-03) No `ISpacedRepetitionScheduler` interface yet (mentioned in `science-research.md` §3). `LeitnerScheduler` is the only scheduler; add the interface when SM-2 (Could) is built, so there is no abstraction with a single implementation |
 | 48 | 2026-12-03 | (Confirmed 2026-12-03) R9's "5 × round(2 × addRate)" is computed as RoundSize × round(addRate × ReviewsPerNewCard ÷ RoundSize). Same result with today's values (5 and 10); `science-research.md` §4 calls the 10 configurable, so it is a `Scheduler` setting instead of a hidden constant |
-| 49 | 2026-12-03 | **Proposed:** R20 composes Unicode (NFC) on both sides before comparing, so "å" typed as one character and "a" + a combining ring are the same letter. Text with broken Unicode (which `Normalize` can't handle) is compared as it is and is simply wrong, never an error |
-| 50 | 2026-12-03 | **Proposed:** R20 also ignores the typographic quotes “ ” ‘ ’ at the start and end of an answer (Swedish uses ” ”, and phone keyboards often insert ’ instead of ') |
+| 49 | 2026-12-03 | (Confirmed 2026-12-03) R20 composes Unicode (NFC) on both sides before comparing, so "å" typed as one character and "a" + a combining ring are the same letter. Text with broken Unicode (which `Normalize` can't handle) is compared as it is and is simply wrong, never an error |
+| 50 | 2026-12-03 | (Confirmed 2026-12-03) R20 also ignores the typographic quotes “ ” ‘ ’ at the start and end of an answer (Swedish uses ” ”, and phone keyboards often insert ’ instead of ') |
 
 ### Still open – do not invent answers
 

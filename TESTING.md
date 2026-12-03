@@ -68,15 +68,17 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 
 | File | What is tested | Tests | Result |
 |------|----------------|:-----:|--------|
-| `Models/ErrorViewModelTests.cs` | The error page shows the request id only when there is one (no other internals) | 3 | Not recorded yet |
-| `Services/AppClockTests.cs` | `UtcNow` comes from the `TimeProvider`; "today" changes to the next app day when time passes 04:00 | 2 | Not recorded yet |
-| `Services/Scheduling/AppDayTests.cs` | A UTC time becomes the right app day in Stockholm: the day starts at 04:00, 00:30 still counts as the day before, input given in UTC, and both daylight saving changes (spring and autumn, including the hour that happens twice); a day that starts at midnight | 13 | Not recorded yet |
-| `Services/Scheduling/LeitnerSchedulerTests.cs` | R1–R7: correct moves up one orbit with the right interval for every orbit; correct in the last orbit archives; wrong moves down one orbit (never below 0), relearning, due tomorrow; correct while relearning stays; wrong twice drops twice; re-activate → orbit 2, due tomorrow, then 7 days; archived card can't be answered; out-of-range orbit and invalid settings throw; the full example trace from the research matches step by step; R8 fuzz is applied after a correct answer but not to "back tomorrow" | 35 | Not recorded yet |
-| `Services/Scheduling/IntervalFuzzerTests.cs` | R8: factor 0.9 / 1.0 / 1.1 on 7, 14, 30 and 90 days; 1 and 3 days untouched; rounding (27.9 → 28, exactly half a day rounds up: 8.5 → 9); a random value 0–1 becomes a factor 0.9–1.1; factors and settings outside the range are rejected | 31 | Not recorded yet |
-| `Services/Scheduling/DailyGoalCalculatorTests.cs` | R9 examples (0 → 10, 3 → 10, 24 → 15, 42 → 30, 140 → 50 cards in 14 days), the step from 10 to 15 (17 → 10, 18 → 15), never above 50; bonus-round limit (goal 5 → 5, 10 → 5, 15 → 5, 20 → 10, 25 → 10, 30 → 15, 50 → 25); negative counts and invalid settings are rejected | 22 | Not recorded yet |
-| `Services/Scheduling/DailyPlannerTests.cs` | R11: due ≥ goal → no new cards (the rest rolls over, R14); goal 30, due 12, waiting 40 → 18 new; only 5 waiting → 5; a fresh start fills the goal; invalid input is rejected | 9 | Not recorded yet |
-| `Services/Scheduling/ReviewQueueTests.cs` | R12–R13: priority order (relearning → lowest orbit → oldest date → lowest id) and picking the first N; remaining today (goal 15, answered 10, due 3 → 3; never negative); round sizes (7 → [7], 6 → [6], 12 → [5, 7], 15 → [5, 5, 5], 8 → [5, 3]); invalid input is rejected | 22 | Not recorded yet |
-| `Services/Scheduling/AnswerCheckerTests.cs` | R20: case (also å/ä/ö), extra spaces, tabs and line breaks, punctuation and quotes around the answer (also typographic quotes), punctuation inside counts, å ≠ a, "a" + combining ring = "å", broken Unicode is wrong without crashing; multiple choice must match exactly; empty answer or no option is rejected, not wrong | 33 | Not recorded yet |
+| `Models/ErrorViewModelTests.cs` | The error page shows the request id only when there is one (no other internals) | 3 | ✅ Pass (2026-12-03) |
+| `Options/SchedulerOptionsTests.cs` | The rule values pass startup validation; a missing setting, a 0-day interval, no intervals, 100 % fuzz, round size 0, a negative merge, max goal below min goal and a re-activate orbit that doesn't exist all fail | 12 | ✅ Pass (2026-12-03) |
+| `Services/AppClockTests.cs` | `UtcNow` comes from the `TimeProvider`; "today" changes to the next app day when time passes 04:00 | 2 | ✅ Pass (2026-12-03) |
+| `Services/SchedulingServiceCollectionExtensionsTests.cs` | The real `appsettings.json` gives the rules' numbers: R1 intervals, re-activate to orbit 2 (R7), ±10 % fuzz from 7 days (R8), goals 10/15/50 (R9), rounds of up to 7 (R12); a missing setting stops with an error that names it | 9 | ✅ Pass (2026-12-03) |
+| `Services/Scheduling/AppDayTests.cs` | A UTC time becomes the right app day in Stockholm: the day starts at 04:00, 00:30 still counts as the day before, input given in UTC, and both daylight saving changes (spring and autumn, including the hour that happens twice); a day that starts at midnight | 13 | ✅ Pass (2026-12-03) |
+| `Services/Scheduling/LeitnerSchedulerTests.cs` | R1–R7: correct moves up one orbit with the right interval for every orbit; correct in the last orbit archives; wrong moves down one orbit (never below 0), relearning, due tomorrow; correct while relearning stays; wrong twice drops twice; re-activate → orbit 2, due tomorrow, then 7 days; archived card can't be answered; out-of-range orbit and invalid settings throw; the full example trace from the research matches step by step; R8 fuzz is applied after a correct answer but not to "back tomorrow" | 35 | ✅ Pass (2026-12-03) |
+| `Services/Scheduling/IntervalFuzzerTests.cs` | R8: factor 0.9 / 1.0 / 1.1 on 7, 14, 30 and 90 days; 1 and 3 days untouched; rounding (27.9 → 28, exactly half a day rounds up: 8.5 → 9); a random value 0–1 becomes a factor 0.9–1.1; factors and settings outside the range are rejected | 31 | ✅ Pass (2026-12-03) |
+| `Services/Scheduling/DailyGoalCalculatorTests.cs` | R9 examples (0 → 10, 3 → 10, 24 → 15, 42 → 30, 140 → 50 cards in 14 days), the step from 10 to 15 (17 → 10, 18 → 15), never above 50; bonus-round limit (goal 5 → 5, 10 → 5, 15 → 5, 20 → 10, 25 → 10, 30 → 15, 50 → 25); negative counts and invalid settings are rejected | 22 | ✅ Pass (2026-12-03) |
+| `Services/Scheduling/DailyPlannerTests.cs` | R11: due ≥ goal → no new cards (the rest rolls over, R14); goal 30, due 12, waiting 40 → 18 new; only 5 waiting → 5; a fresh start fills the goal; invalid input is rejected | 9 | ✅ Pass (2026-12-03) |
+| `Services/Scheduling/ReviewQueueTests.cs` | R12–R13: priority order (relearning → lowest orbit → oldest date → lowest id) and picking the first N; remaining today (goal 15, answered 10, due 3 → 3; never negative); round sizes (7 → [7], 6 → [6], 12 → [5, 7], 15 → [5, 5, 5], 8 → [5, 3]); invalid input is rejected | 22 | ✅ Pass (2026-12-03) |
+| `Services/Scheduling/AnswerCheckerTests.cs` | R20: case (also å/ä/ö), extra spaces, tabs and line breaks, punctuation and quotes around the answer (also typographic quotes), punctuation inside counts, å ≠ a, "a" + combining ring = "å", broken Unicode is wrong without crashing; multiple choice must match exactly; empty answer or no option is rejected, not wrong | 33 | ✅ Pass (2026-12-03) |
 | `Services/CardServiceTests.cs` | New cards go to the waiting room; search and paging; editing keeps the orbit; another user's card → not found | – | Not written yet (step 21) |
 | `Services/StudyServiceTests.cs` | Daily plan made once per day; answer updates the card and the log in one save; practice changes nothing and only serves stars; bonus limit respected | – | Not written yet (steps 25–26) |
 | `Services/DashboardServiceTests.cs` | Forecast capped at the goal; weekly summary Monday–Sunday; "good day to add cards" hint | – | Not written yet (step 30) |
@@ -99,7 +101,11 @@ Run the real app in memory with `WebApplicationFactory` (package to be approved 
 
 ### Test results
 
-TODO: run `dotnet test` and record the result here, with the date.
+| Date | Step | Result |
+|------|------|--------|
+| 2026-12-03 | 14 (end of phase 1) | 191 passed, 0 failed, 0 skipped |
+
+TODO: record the final run before the presentation (step 40).
 
 **<n> test files, <n> tests: <all PASS>** (`dotnet test`, run on <date>).
 
@@ -113,8 +119,8 @@ projects, so a warning or a code-style break in `.editorconfig` fails the build.
 
 | Check | Command | What it finds | Result |
 |-------|---------|---------------|--------|
-| Build | `dotnet build` | Compiler and code-style warnings (all treated as errors) | Not recorded yet |
-| Formatting | `dotnet format --verify-no-changes` | Files that don't follow `.editorconfig` | Not recorded yet |
+| Build | `dotnet build` | Compiler and code-style warnings (all treated as errors) | 0 warnings, 0 errors (2026-12-03, step 14) |
+| Formatting | `dotnet format --verify-no-changes` | Files that don't follow `.editorconfig` | No changes needed (2026-12-03, step 14) |
 | Vulnerable packages | `dotnet list package --vulnerable --include-transitive` | Packages with known security advisories | No vulnerable packages (2026-12-02, step 8). Re-run in step 38 |
 
 

@@ -365,7 +365,7 @@ The scheduler is a **modified Leitner system**, based on Ebbinghaus's forgetting
 testing effect and the spacing effect. The research and the decisions behind it are in
 [`docs/science-research.md`](docs/science-research.md).
 
-| Orbit | Name | Next review after a correct answer |
+| Orbit | Name | Wait in this orbit before the next review |
 |:-----:|------|------------------------------------|
 | 1 | Launch Pad | 1 day |
 | 2 | Low Orbit | 3 days |
@@ -378,6 +378,9 @@ testing effect and the spacing effect. The research and the decisions behind it 
 - **Wrong:** the card falls back **one** orbit (not to the start) and comes back tomorrow. A
   correct retry keeps it in that orbit.
 - **Fuzz:** intervals of a week or more get ±10%, so cards added on the same day spread out.
+- **Configurable:** every number above (and the daily-goal limits and round size) lives in the
+  `Scheduler` section of `appsettings.json`, and the app refuses to start if a value is missing
+  or invalid.
 - **Today's mission** is about 10 × the number of cards you add per day (averaged over the last
   14 days), rounded to the nearest 5, and always between 10 and 50. New cards only join a mission
   when there is room, so reviews never pile up out of control.

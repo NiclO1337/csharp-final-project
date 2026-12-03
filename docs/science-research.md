@@ -25,14 +25,14 @@ Researched 2026-11-30. Source material for the scheduling algorithm and the "Sci
 
 ### C. SuperMemo SM-2 (Woźniak, 1987): **could-have / future feature**
 - Intervals: I(1)=1 day, I(2)=6 days, then I(n)=I(n-1) × EF. The ease factor starts at 2.5 with a minimum of 1.3, adjusted by a 0–5 quality grade.
-- Would plug in as a second `ISpacedRepetitionScheduler` implementation.
+- Would plug in as a second scheduler; an `ISpacedRepetitionScheduler` interface is added only then (`PROJECT_CONTEXT.md` §16 #47).
 
 ### D. FSRS (Jarrett Ye, 2022): **future-improvement slide only**
 - DSR model (Difficulty, Stability, Retrievability); built into Anki since 23.10. The C# ports on NuGet are small community packages with unverified .NET 11 compatibility.
 
 ## 3. Decided scheduling rules (MVP): a modified Leitner system
 
-Implemented behind an `ISpacedRepetitionScheduler` interface. The interval table, fuzz percentage, daily-goal constants and round size live in configuration (`appsettings.json`), not hard-coded.
+Implemented as `LeitnerScheduler` (no interface until a second scheduler exists, `PROJECT_CONTEXT.md` §16 #47). The interval table, fuzz percentage, daily-goal constants and round size live in configuration (`appsettings.json`), not hard-coded.
 
 ### Interval table
 | Box | Wait after a correct answer |

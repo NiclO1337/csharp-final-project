@@ -54,6 +54,9 @@ builder.Services.AddSingleton<IClock, AppClock>();
 // The only source of randomness (fuzz, R8): tests replace it with a fixed value
 builder.Services.AddSingleton<IRandomSource, RandomSource>();
 
+// Scheduler settings (checked at startup) and the scheduling rules built from them
+builder.Services.AddScheduling(builder.Configuration);
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
