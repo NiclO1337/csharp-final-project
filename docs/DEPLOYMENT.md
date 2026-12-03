@@ -186,8 +186,24 @@ after every deploy that adds a migration.
    `dotnet tool install --global dotnet-ef`.)
 3. Expected result: "Done." If it times out, the database was probably asleep:
    wait 1 minute and run it again.
-4. Close any tool that is connected to the Azure database afterwards, so it
-   can auto-pause.
+4. Close any tool that is still connected to the Azure database, so it can
+   auto-pause. `dotnet ef` disconnects by itself when it prints "Done.", so
+   only tools you opened yourself count:
+   - **Query editor** in the Azure portal (on the database page)
+   - **SQL Server Object Explorer** or **Server Explorer** in Visual Studio,
+     if you added the Azure server there
+   - **SQL Server Management Studio (SSMS)**
+   - The **SQL Server (mssql) extension** in VS Code
+5. Check that the password did not end up in your PowerShell history.
+   PSReadLine saves your commands to a file. Newer versions skip lines that
+   contain words like "password", but older ones (such as the one in Windows
+   PowerShell 5.1) do not:
+   ```powershell
+   Select-String -Path (Get-PSReadLineOption).HistorySavePath -Pattern "Password="
+   ```
+   No output means you are fine. If it finds the line, open that file, delete
+   the line and save. The password never left your PC, so it does not need
+   to be changed.
 
 ---
 
