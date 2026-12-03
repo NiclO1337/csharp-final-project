@@ -469,7 +469,7 @@ csharp-final-project/                (repo root)
 - `Services/Scheduling/IntervalFuzzer`: R8, given an interval and a factor.
 - `Services/Scheduling/DailyGoalCalculator`: R9 and the bonus limit (R15).
 - `Services/Scheduling/DailyPlanner`: R11 (how many new cards to introduce).
-- `Services/Scheduling/ReviewQueue`: R13 ordering and R12 remaining count.
+- `Services/Scheduling/ReviewQueue`: R12 remaining count and round size, R13 ordering (on `DueCard`: id, box, relearning, due date; the service loads these few columns and picks a round in memory).
 - `Services/Scheduling/AnswerChecker`: R20.
 - `Services/Scheduling/AppDay`: converts a UTC instant to an app day (time zone + 04:00).
 - `Services/IClock` / `AppClock`: `UtcNow` and `Today` (app day) from `TimeProvider` + `TimeOptions`.
@@ -856,7 +856,7 @@ CSRF docs.
 | 9 | ✅ (2026-12-02) `LeitnerScheduler` (R1–R7) + tests. Fuzz is added in step 10 | M4 | Tests green; matches the trace in `science-research.md` | `add leitner scheduler` |
 | 10 | ✅ (2026-12-03) `IntervalFuzzer` + `IRandomSource` (R8) + tests. `LeitnerScheduler.ApplyAnswer` takes the fuzz factor; the service gets it with `IntervalFuzzer.FactorFrom(IRandomSource.NextDouble())` | M4 | Tests green | `add interval fuzz` |
 | 11 | ✅ (2026-12-03) `DailyGoalCalculator` (R9, bonus limit) + tests. The "2" in R9 is written as ReviewsPerNewCard (10) ÷ RoundSize (5), so both come from config (§16 #48) | M5 | Tests green | `add daily goal calculator` |
-| 12 | `DailyPlanner` + `ReviewQueue` (R11–R14) + tests | M5 | Tests green | `add daily planner and queue` |
+| 12 | ✅ (2026-12-03) `DailyPlanner` + `ReviewQueue` (R11–R14) + tests | M5 | Tests green | `add daily planner and queue` |
 | 13 | `AnswerChecker` (R20) + tests | M6 | Tests green | `add answer checker` |
 | 14 | `SchedulerOptions` bound from `appsettings.json`, validated at startup; scheduler classes registered in DI | R1 | App starts; bad config → clear startup error | `add scheduler options` |
 
