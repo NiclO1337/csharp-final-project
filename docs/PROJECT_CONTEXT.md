@@ -913,7 +913,7 @@ CSRF docs.
 | 10 | ✅ (2026-12-03) `IntervalFuzzer` + `IRandomSource` (R8) + tests. `LeitnerScheduler.ApplyAnswer` takes the fuzz factor; the service gets it with `IntervalFuzzer.FactorFrom(IRandomSource.NextDouble())` | M4 | Tests green | `add interval fuzz` |
 | 11 | ✅ (2026-12-03) `DailyGoalCalculator` (R9, bonus limit) + tests. The "2" in R9 is written as ReviewsPerNewCard (10) ÷ RoundSize (5), so both come from config (§16 #48) | M5 | Tests green | `add daily goal calculator` |
 | 12 | ✅ (2026-12-03) `DailyPlanner` + `ReviewQueue` (R11–R14) + tests | M5 | Tests green | `add daily planner and queue` |
-| 13 | `AnswerChecker` (R20) + tests | M6 | Tests green | `add answer checker` |
+| 13 | ✅ (2026-12-03) `AnswerChecker` (R20, §16 #49–50) + tests | M6 | Tests green | `add answer checker` |
 | 14 | `SchedulerOptions` bound from `appsettings.json`, validated at startup; scheduler classes registered in DI | R1 | App starts; bad config → clear startup error | `add scheduler options` |
 
 ### Phase 2 – Data and app shell
@@ -1129,6 +1129,8 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 46 | 2026-12-02 | (Confirmed 2026-12-03) A mastered card gets `NextReviewDate = null` (R3), so an archived card never has a stale due date. Queries for the waiting room must also filter `IsArchived = false` |
 | 47 | 2026-12-02 | (Confirmed 2026-12-03) No `ISpacedRepetitionScheduler` interface yet (mentioned in `science-research.md` §3). `LeitnerScheduler` is the only scheduler; add the interface when SM-2 (Could) is built, so there is no abstraction with a single implementation |
 | 48 | 2026-12-03 | (Confirmed 2026-12-03) R9's "5 × round(2 × addRate)" is computed as RoundSize × round(addRate × ReviewsPerNewCard ÷ RoundSize). Same result with today's values (5 and 10); `science-research.md` §4 calls the 10 configurable, so it is a `Scheduler` setting instead of a hidden constant |
+| 49 | 2026-12-03 | **Proposed:** R20 composes Unicode (NFC) on both sides before comparing, so "å" typed as one character and "a" + a combining ring are the same letter. Text with broken Unicode (which `Normalize` can't handle) is compared as it is and is simply wrong, never an error |
+| 50 | 2026-12-03 | **Proposed:** R20 also ignores the typographic quotes “ ” ‘ ’ at the start and end of an answer (Swedish uses ” ”, and phone keyboards often insert ’ instead of ') |
 
 ### Still open – do not invent answers
 
