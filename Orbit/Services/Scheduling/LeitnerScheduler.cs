@@ -1,8 +1,8 @@
 namespace Orbit.Services.Scheduling;
 
 /// <summary>
-/// The modified Leitner rules (R1–R7 in docs/PROJECT_CONTEXT.md §5). Pure: "today" is passed in,
-/// and the intervals come from configuration.
+/// The modified Leitner rules (R1–R8 in docs/PROJECT_CONTEXT.md §5). Pure: "today" and the fuzz
+/// factor are passed in, and the intervals come from configuration.
 /// </summary>
 public sealed class LeitnerScheduler
 {
@@ -10,10 +10,12 @@ public sealed class LeitnerScheduler
 
     private readonly int[] _intervalsInDays;
     private readonly int _reactivateBox;
+    private readonly IntervalFuzzer _fuzzer;
 
     /// <param name="intervalsInDays">Days until the next review for each box (R1), for example 1, 3, 7, 14, 30, 90.</param>
     /// <param name="reactivateBox">The box a card goes back to when it is re-activated (R7).</param>
-    public LeitnerScheduler(IReadOnlyList<int> intervalsInDays, int reactivateBox)
+    /// <param name="fuzzer">Spreads out the longer intervals (R8).</param>
+    public LeitnerScheduler(IReadOnlyList<int> intervalsInDays, int reactivateBox, IntervalFuzzer fuzzer)
     {
         if (intervalsInDays.Count == 0 || intervalsInDays.Any(days => days < 1))
         {
@@ -25,12 +27,14 @@ public sealed class LeitnerScheduler
 
         _intervalsInDays = [.. intervalsInDays];
         _reactivateBox = reactivateBox;
+        _fuzzer = fuzzer;
     }
 
     private int LastBox => _intervalsInDays.Length - 1;
 
     /// <summary>Applies one answer in a normal review (Today or bonus round) and returns the new schedule.</summary>
-    public CardSchedule ApplyAnswer(CardSchedule current, bool isCorrect, DateOnly today)
+    /// <param name="fuzzFactor">From <see cref="IntervalFuzzer.FactorFrom"/>; 1.0 means no fuzz.</param>
+    public CardSchedule ApplyAnswer(CardSchedule current, bool isCorrect, DateOnly today, double fuzzFactor)
     {
         if (current.IsArchived)
         {
@@ -58,7 +62,7 @@ public sealed class LeitnerScheduler
             return current with
             {
                 IsRelearning = false,
-                NextReviewDate = today.AddDays(_intervalsInDays[current.Box]),
+                NextReviewDate = today.AddDays(_fuzzer.Fuzz(_intervalsInDays[current.Box], fuzzFactor)),
             };
         }
 
@@ -70,7 +74,11 @@ public sealed class LeitnerScheduler
 
         // R2: up one box and wait the new box's interval
         var nextBox = current.Box + 1;
-        return current with { Box = nextBox, NextReviewDate = today.AddDays(_intervalsInDays[nextBox]) };
+        return current with
+        {
+            Box = nextBox,
+            NextReviewDate = today.AddDays(_fuzzer.Fuzz(_intervalsInDays[nextBox], fuzzFactor)),
+        };
     }
 
     /// <summary>R7: brings a mastered card back from the Constellation, relearning and due tomorrow.</summary>

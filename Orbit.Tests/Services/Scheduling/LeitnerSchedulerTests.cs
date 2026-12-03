@@ -4,12 +4,14 @@ namespace Orbit.Tests.Services.Scheduling;
 
 public class LeitnerSchedulerTests
 {
-    // R1 intervals and the R7 re-activate box, as in the rules
+    // R1 intervals, the R7 re-activate box and the R8 fuzz settings, as in the rules
     private const int ReactivateBox = 2;
+    private const double NoFuzz = 1.0;
     private static readonly int[] _intervals = [1, 3, 7, 14, 30, 90];
     private static readonly DateOnly _today = new(2026, 12, 4);
 
-    private readonly LeitnerScheduler _scheduler = new(_intervals, ReactivateBox);
+    private readonly LeitnerScheduler _scheduler =
+        new(_intervals, ReactivateBox, new IntervalFuzzer(fuzzPercent: 10, minIntervalDays: 7));
 
     private static CardSchedule Scheduled(int box) => new(box, IsRelearning: false, _today, IsArchived: false);
 
@@ -25,7 +27,7 @@ public class LeitnerSchedulerTests
     [InlineData(4, 5, 90)]
     public void ApplyAnswer_CorrectNormalReview_MovesUpAndWaitsNewBoxInterval(int box, int expectedBox, int expectedDays)
     {
-        var result = _scheduler.ApplyAnswer(Scheduled(box), isCorrect: true, _today);
+        var result = _scheduler.ApplyAnswer(Scheduled(box), isCorrect: true, _today, NoFuzz);
 
         Assert.Equal(new CardSchedule(expectedBox, false, _today.AddDays(expectedDays), false), result);
     }
@@ -33,15 +35,44 @@ public class LeitnerSchedulerTests
     [Fact]
     public void ApplyAnswer_R2Example_Box1CorrectOn4Dec_Box2Due11Dec()
     {
-        var result = _scheduler.ApplyAnswer(Scheduled(1), isCorrect: true, new DateOnly(2026, 12, 4));
+        var result = _scheduler.ApplyAnswer(Scheduled(1), isCorrect: true, new DateOnly(2026, 12, 4), NoFuzz);
 
         Assert.Equal(new CardSchedule(2, false, new DateOnly(2026, 12, 11), false), result);
+    }
+
+    [Theory]
+    [InlineData(3, 0.93, 28)]  // R8 example: 30 × 0.93 = 27.9 → 28 days
+    [InlineData(1, 0.9, 6)]    // 7 × 0.9 = 6.3 → 6 days
+    [InlineData(4, 1.1, 99)]   // 90 × 1.1 = 99 days
+    [InlineData(0, 1.1, 3)]    // 3 days is never fuzzed
+    public void ApplyAnswer_CorrectWithFuzzFactor_FuzzesNewInterval(int box, double fuzzFactor, int expectedDays)
+    {
+        var result = _scheduler.ApplyAnswer(Scheduled(box), isCorrect: true, _today, fuzzFactor);
+
+        Assert.Equal(_today.AddDays(expectedDays), result.NextReviewDate);
+    }
+
+    [Fact]
+    public void ApplyAnswer_CorrectWhileRelearningWithFuzzFactor_FuzzesBoxInterval()
+    {
+        // Box 3 = 14 days; 14 × 1.1 = 15.4 → 15 days
+        var result = _scheduler.ApplyAnswer(Relearning(3), isCorrect: true, _today, fuzzFactor: 1.1);
+
+        Assert.Equal(_today.AddDays(15), result.NextReviewDate);
+    }
+
+    [Fact]
+    public void ApplyAnswer_WrongWithFuzzFactor_StillDueTomorrow()
+    {
+        var result = _scheduler.ApplyAnswer(Scheduled(4), isCorrect: false, _today, fuzzFactor: 1.1);
+
+        Assert.Equal(_today.AddDays(1), result.NextReviewDate);
     }
 
     [Fact]
     public void ApplyAnswer_CorrectInLastBox_ArchivesCard()
     {
-        var result = _scheduler.ApplyAnswer(Scheduled(5), isCorrect: true, _today);
+        var result = _scheduler.ApplyAnswer(Scheduled(5), isCorrect: true, _today, NoFuzz);
 
         Assert.Equal(Archived(), result);
     }
@@ -54,7 +85,7 @@ public class LeitnerSchedulerTests
     [InlineData(5, 4)]
     public void ApplyAnswer_WrongNormalReview_MovesDownRelearningDueTomorrow(int box, int expectedBox)
     {
-        var result = _scheduler.ApplyAnswer(Scheduled(box), isCorrect: false, _today);
+        var result = _scheduler.ApplyAnswer(Scheduled(box), isCorrect: false, _today, NoFuzz);
 
         Assert.Equal(new CardSchedule(expectedBox, true, _today.AddDays(1), false), result);
     }
@@ -62,7 +93,7 @@ public class LeitnerSchedulerTests
     [Fact]
     public void ApplyAnswer_R4Example_Box4WrongOn10Dec_Box3RelearningDue11Dec()
     {
-        var result = _scheduler.ApplyAnswer(Scheduled(4), isCorrect: false, new DateOnly(2026, 12, 10));
+        var result = _scheduler.ApplyAnswer(Scheduled(4), isCorrect: false, new DateOnly(2026, 12, 10), NoFuzz);
 
         Assert.Equal(new CardSchedule(3, true, new DateOnly(2026, 12, 11), false), result);
     }
@@ -73,7 +104,7 @@ public class LeitnerSchedulerTests
     [InlineData(3, 14)]
     public void ApplyAnswer_CorrectWhileRelearning_StaysInBoxAndWaitsItsInterval(int box, int expectedDays)
     {
-        var result = _scheduler.ApplyAnswer(Relearning(box), isCorrect: true, _today);
+        var result = _scheduler.ApplyAnswer(Relearning(box), isCorrect: true, _today, NoFuzz);
 
         Assert.Equal(new CardSchedule(box, false, _today.AddDays(expectedDays), false), result);
     }
@@ -81,7 +112,7 @@ public class LeitnerSchedulerTests
     [Fact]
     public void ApplyAnswer_R5Example_Box3RelearningCorrectOn11Dec_Due25Dec()
     {
-        var result = _scheduler.ApplyAnswer(Relearning(3), isCorrect: true, new DateOnly(2026, 12, 11));
+        var result = _scheduler.ApplyAnswer(Relearning(3), isCorrect: true, new DateOnly(2026, 12, 11), NoFuzz);
 
         Assert.Equal(new CardSchedule(3, false, new DateOnly(2026, 12, 25), false), result);
     }
@@ -89,9 +120,9 @@ public class LeitnerSchedulerTests
     [Fact]
     public void ApplyAnswer_WrongAgainWhileRelearning_DropsOneBoxEachTime()
     {
-        var firstWrong = _scheduler.ApplyAnswer(Scheduled(4), isCorrect: false, _today);
-        var secondWrong = _scheduler.ApplyAnswer(firstWrong, isCorrect: false, _today.AddDays(1));
-        var thirdWrong = _scheduler.ApplyAnswer(secondWrong, isCorrect: false, _today.AddDays(2));
+        var firstWrong = _scheduler.ApplyAnswer(Scheduled(4), isCorrect: false, _today, NoFuzz);
+        var secondWrong = _scheduler.ApplyAnswer(firstWrong, isCorrect: false, _today.AddDays(1), NoFuzz);
+        var thirdWrong = _scheduler.ApplyAnswer(secondWrong, isCorrect: false, _today.AddDays(2), NoFuzz);
 
         Assert.Equal(new CardSchedule(3, true, _today.AddDays(1), false), firstWrong);
         Assert.Equal(new CardSchedule(2, true, _today.AddDays(2), false), secondWrong);
@@ -101,7 +132,7 @@ public class LeitnerSchedulerTests
     [Fact]
     public void ApplyAnswer_ArchivedCard_Throws()
     {
-        Assert.Throws<ArgumentException>(() => _scheduler.ApplyAnswer(Archived(), isCorrect: true, _today));
+        Assert.Throws<ArgumentException>(() => _scheduler.ApplyAnswer(Archived(), isCorrect: true, _today, NoFuzz));
     }
 
     [Theory]
@@ -109,7 +140,8 @@ public class LeitnerSchedulerTests
     [InlineData(6)]
     public void ApplyAnswer_BoxOutOfRange_Throws(int box)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => _scheduler.ApplyAnswer(Scheduled(box), isCorrect: true, _today));
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => _scheduler.ApplyAnswer(Scheduled(box), isCorrect: true, _today, NoFuzz));
     }
 
     [Fact]
@@ -125,7 +157,7 @@ public class LeitnerSchedulerTests
     {
         var reactivated = _scheduler.Reactivate(Archived(), _today);
 
-        var result = _scheduler.ApplyAnswer(reactivated, isCorrect: true, _today.AddDays(1));
+        var result = _scheduler.ApplyAnswer(reactivated, isCorrect: true, _today.AddDays(1), NoFuzz);
 
         Assert.Equal(new CardSchedule(2, false, _today.AddDays(8), false), result);
     }
@@ -156,12 +188,12 @@ public class LeitnerSchedulerTests
 
         foreach (var step in steps)
         {
-            card = _scheduler.ApplyAnswer(card, step.IsCorrect, day0.AddDays(step.Day));
+            card = _scheduler.ApplyAnswer(card, step.IsCorrect, day0.AddDays(step.Day), NoFuzz);
 
             Assert.Equal(new CardSchedule(step.ExpectedBox, step.ExpectedRelearning, day0.AddDays(step.ExpectedNextDay), false), card);
         }
 
-        var mastered = _scheduler.ApplyAnswer(card, isCorrect: true, day0.AddDays(167));
+        var mastered = _scheduler.ApplyAnswer(card, isCorrect: true, day0.AddDays(167), NoFuzz);
         Assert.Equal(Archived(), mastered);
     }
 
@@ -177,6 +209,7 @@ public class LeitnerSchedulerTests
     [MemberData(nameof(InvalidSettings))]
     public void Constructor_InvalidSettings_Throws(int[] intervals, int reactivateBox)
     {
-        Assert.ThrowsAny<ArgumentException>(() => new LeitnerScheduler(intervals, reactivateBox));
+        Assert.ThrowsAny<ArgumentException>(
+            () => new LeitnerScheduler(intervals, reactivateBox, new IntervalFuzzer(10, 7)));
     }
 }

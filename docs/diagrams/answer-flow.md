@@ -37,7 +37,8 @@ sequenceDiagram
     end
 ```
 
-- `today` comes from `IClock.Today` and `fuzzFactor` from `IRandomSource`, both passed
+- `today` comes from `IClock.Today` and `fuzzFactor` from
+  `IntervalFuzzer.FactorFrom(IRandomSource.NextDouble())`, both passed
   **into** the pure scheduler, so tests can fix them.
 - Another user's card and a card that doesn't exist both return **404**, so the API
   never reveals which card ids exist.

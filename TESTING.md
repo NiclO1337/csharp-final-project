@@ -50,7 +50,8 @@ the folders of `Orbit` (`Services/Scheduling/LeitnerSchedulerTests.cs` tests
 The tests are **deterministic**: no real clock, no real randomness, no network.
 - Time comes from `FakeTimeProvider` (`Microsoft.Extensions.TimeProvider.Testing`), or a fixed
   "today" is passed straight into the pure scheduling classes.
-- The fuzz factor comes from a fake `IRandomSource`.
+- The pure scheduling classes get a fixed fuzz factor (1.0 = no fuzz). Services get it from
+  `IRandomSource`, which is replaced by a fake in their tests.
 - Expected values come from the rules in `docs/PROJECT_CONTEXT.md` §5 and the example trace in
   `docs/science-research.md`, not from the implementation.
 
@@ -70,8 +71,8 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 | `Models/ErrorViewModelTests.cs` | The error page shows the request id only when there is one (no other internals) | 3 | Not recorded yet |
 | `Services/AppClockTests.cs` | `UtcNow` comes from the `TimeProvider`; "today" changes to the next app day when time passes 04:00 | 2 | Not recorded yet |
 | `Services/Scheduling/AppDayTests.cs` | A UTC time becomes the right app day in Stockholm: the day starts at 04:00, 00:30 still counts as the day before, input given in UTC, and both daylight saving changes (spring and autumn, including the hour that happens twice); a day that starts at midnight | 13 | Not recorded yet |
-| `Services/Scheduling/LeitnerSchedulerTests.cs` | R1–R7: correct moves up one orbit with the right interval for every orbit; correct in the last orbit archives; wrong moves down one orbit (never below 0), relearning, due tomorrow; correct while relearning stays; wrong twice drops twice; re-activate → orbit 2, due tomorrow, then 7 days; archived card can't be answered; out-of-range orbit and invalid settings throw; the full example trace from the research matches step by step | 29 | Not recorded yet |
-| `Services/Scheduling/IntervalFuzzerTests.cs` | R8: factor 0.9 / 1.0 / 1.1 on 7, 14, 30 and 90 days; 1 and 3 days untouched; rounding (27.9 → 28, 6.5 → 7) | – | Not written yet (step 10) |
+| `Services/Scheduling/LeitnerSchedulerTests.cs` | R1–R7: correct moves up one orbit with the right interval for every orbit; correct in the last orbit archives; wrong moves down one orbit (never below 0), relearning, due tomorrow; correct while relearning stays; wrong twice drops twice; re-activate → orbit 2, due tomorrow, then 7 days; archived card can't be answered; out-of-range orbit and invalid settings throw; the full example trace from the research matches step by step; R8 fuzz is applied after a correct answer but not to "back tomorrow" | 35 | Not recorded yet |
+| `Services/Scheduling/IntervalFuzzerTests.cs` | R8: factor 0.9 / 1.0 / 1.1 on 7, 14, 30 and 90 days; 1 and 3 days untouched; rounding (27.9 → 28, exactly half a day rounds up: 8.5 → 9); a random value 0–1 becomes a factor 0.9–1.1; factors and settings outside the range are rejected | 31 | Not recorded yet |
 | `Services/Scheduling/DailyGoalCalculatorTests.cs` | R9 examples (0 → 10, 3 → 10, 24 → 15, 42 → 30, 140 → 50 cards in 14 days); bonus-round limit (goal 10 → 5, 20 → 10, 30 → 15, 50 → 25) | – | Not written yet (step 11) |
 | `Services/Scheduling/DailyPlannerTests.cs` | R11: due ≥ goal → no new cards; goal 30, due 12, waiting 40 → 18 new; only 5 waiting → 5 | – | Not written yet (step 12) |
 | `Services/Scheduling/ReviewQueueTests.cs` | R12–R13: priority order; remaining today; round sizes (7 → [7], 12 → [5, 7], 15 → [5, 5, 5]) | – | Not written yet (step 12) |

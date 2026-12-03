@@ -473,7 +473,7 @@ csharp-final-project/                (repo root)
 - `Services/Scheduling/AnswerChecker`: R20.
 - `Services/Scheduling/AppDay`: converts a UTC instant to an app day (time zone + 04:00).
 - `Services/IClock` / `AppClock`: `UtcNow` and `Today` (app day) from `TimeProvider` + `TimeOptions`.
-- `Services/IRandomSource`: the fuzz factor; a fake in tests.
+- `Services/IRandomSource`: a random number in [0, 1) (`Random.Shared`); `IntervalFuzzer.FactorFrom` turns it into the fuzz factor. A fake in tests.
 - `Services/CardService`: CRUD for the current user's cards (ownership enforced in every query).
 - `Services/StudyService`: daily plan, next round, submit answer, bonus round, practice.
 - `Services/DashboardService`: mission, forecast, weekly summary, hint.
@@ -698,7 +698,7 @@ test database (in-memory SQLite, to be approved; see §11).
 |--------|--------------|
 | `AppDay` | 2026-12-02 03:59 Stockholm → app day 1 Dec; 04:00 → 2 Dec; 00:30 → previous day; the DST changes (last Sunday of March / October) |
 | `LeitnerScheduler` | R2 for every orbit 0→1 … 4→5; R3 archive from orbit 5; R4 from orbit 0 stays 0; R4 from orbit 4 → 3; R5; R6 twice in a row; R7 re-activate; dates from a fixed "today" and a fixed fuzz factor |
-| `IntervalFuzzer` | factor 0.9 / 1.0 / 1.1 on 7, 14, 30, 90; 1 and 3 untouched; rounding (27.9 → 28, 6.5 → 7) |
+| `IntervalFuzzer` | factor 0.9 / 1.0 / 1.1 on 7, 14, 30, 90; 1 and 3 untouched; rounding (27.9 → 28; a half day rounds up, tested as 8 × 1.0625 = 8.5 → 9 because both numbers are exact in binary) |
 | `DailyGoalCalculator` | the R9 examples (3 → 10, 24 → 15, 42 → 30, 140 → 50, 0 → 10); bonus limit (10 → 5, 15 → 5, 20 → 10, 30 → 15, 50 → 25) |
 | `DailyPlanner` | due ≥ goal → 0 new; goal 30, due 12, waiting 40 → 18; waiting 5 → 5 |
 | `ReviewQueue` | ordering R13; remaining R12 (goal 15, answered 10, due 3 → 3); round sizes (7 → [7], 12 → [5, 7], 15 → [5, 5, 5], 6 → [6]) |
@@ -846,7 +846,7 @@ CSRF docs.
 | 5 | ✅ (2026-12-01) Replace `UnitTest1` with a smoke test; approve `TimeProvider.Testing` (added in step 8); `dotnet list package --vulnerable` | §10, X12 | `dotnet test` green, no vulnerable packages | `set up tests` |
 | 6 | ✅ (2026-12-01) Identity security: `RequireConfirmedAccount = false`, scaffold Login/Register/Logout, Login with `lockoutOnFailure: true`, password/lockout/cookie options | M1, X6, X7 | Register, log in, 5 wrong passwords → locked | `configure identity security` |
 | 7a | ✅ (2026-12-01) Production readiness (code): `EnableRetryOnFailure`, App Service logging provider, error page without internals | M14, X10 | Builds, tests green | `prepare azure deployment` |
-| 7b | ⏸ (2026-12-02) Paused: the Azure account is new and may need up to 48 h before everything works; Phase 1 continues meanwhile, finish 7b when Azure is ready. **First deploy** following `docs/DEPLOYMENT.md` (Niclas, guided): budget alert, create Azure resources, migrate, publish, free-tier checklist | M14, X9, X14 | Live URL shows the app; register works on Azure; Log stream shows logs; cost 0 | `add publish profile` (if the `.pubxml` is committed) |
+| 7b | ✅ (2026-12-03) **First deploy** following `docs/DEPLOYMENT.md` (Niclas, guided): budget alert, create Azure resources, migrate, publish, free-tier checklist | M14, X9, X14 | Live URL shows the app; register works on Azure; Log stream shows logs; cost 0 | `add publish profile` (if the `.pubxml` is committed) |
 
 ### Phase 1 – Scheduling logic (test-first, pure)
 
@@ -854,7 +854,7 @@ CSRF docs.
 |---|------|--------|-------------------------|------------------|
 | 8 | ✅ (2026-12-02) `TimeOptions`, `AppDay`, `IClock`/`AppClock` + tests (04:00, DST); add `Microsoft.Extensions.TimeProvider.Testing` | Vocabulary "App day" | Tests green | `add app clock` |
 | 9 | ✅ (2026-12-02) `LeitnerScheduler` (R1–R7) + tests. Fuzz is added in step 10 | M4 | Tests green; matches the trace in `science-research.md` | `add leitner scheduler` |
-| 10 | `IntervalFuzzer` + `IRandomSource` (R8) + tests | M4 | Tests green | `add interval fuzz` |
+| 10 | ✅ (2026-12-03) `IntervalFuzzer` + `IRandomSource` (R8) + tests. `LeitnerScheduler.ApplyAnswer` takes the fuzz factor; the service gets it with `IntervalFuzzer.FactorFrom(IRandomSource.NextDouble())` | M4 | Tests green | `add interval fuzz` |
 | 11 | `DailyGoalCalculator` (R9, bonus limit) + tests | M5 | Tests green | `add daily goal calculator` |
 | 12 | `DailyPlanner` + `ReviewQueue` (R11–R14) + tests | M5 | Tests green | `add daily planner and queue` |
 | 13 | `AnswerChecker` (R20) + tests | M6 | Tests green | `add answer checker` |
