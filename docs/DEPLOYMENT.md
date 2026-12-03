@@ -220,7 +220,12 @@ after every deploy that adds a migration.
 1. Right-click the **Orbit** project → **Publish…**
 2. Target: **Azure** → **Azure App Service (Windows)** → sign in with your
    Azure account → choose your subscription → select the existing
-   `orbit-<something>` app (in `rg-orbit`) → **Finish**.
+   `orbit-<something>` app (in `rg-orbit`).
+   - **Deployment type: Publish (generates pubxml file)**. Not *CI/CD
+     workflows (generates yml file)*: that would set up GitHub Actions to
+     deploy on every push and needs Azure credentials stored in GitHub. We
+     publish manually from Visual Studio instead.
+   - **Finish**.
 3. If Visual Studio offers to add **Application Insights** or other
    dependencies on the publish summary page: **skip / do not configure**.
 4. On the publish profile summary, check **Show all settings / Edit**:
