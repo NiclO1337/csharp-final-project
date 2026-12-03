@@ -301,6 +301,9 @@ No Repository/Unit of Work layer: `DbContext` already is the unit of work and
   copied out of the implementation, unless the exact value is the rule under
   test.
 - Manual test checklists and results go in `TESTING.md`.
+- Noteworthy bugs are documented in `TESTING.md` in the same commit as they are solved.
+- When a step finishes a feature, update its section in `README.md` (remove the TODO that says
+  it is planned) and add its manual test rows to `TESTING.md` if they are missing.
 
 ## Scope
 

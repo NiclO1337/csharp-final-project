@@ -837,7 +837,8 @@ CSRF docs.
 | # | Step | Covers | Check before committing | Suggested commit |
 |---|------|--------|-------------------------|------------------|
 | 0 | ✅ Commit the scaffold as generated (2026-11-30) | §11 | Builds and runs (F5) | `add mvc and test projects` |
-| 1 | `docs/` (this file, research, info page, deployment) + `CLAUDE.md` updates (`CLAUDE.md` itself committed 2026-11-30). First `README.md` comes in step 40 | M15 | Read through | `add project docs` |
+| 1 | `docs/` (this file, research, info page, deployment) + `CLAUDE.md` updates (`CLAUDE.md` itself committed 2026-11-30). Base `README.md` + `TESTING.md` in step 1b, completed in step 40 | M15 | Read through | `add project docs` |
+| 1b | ✅ (2026-12-03) Base `README.md` (full template) and `TESTING.md` from the templates: everything known so far, TODOs for screenshots, results and the live URL; planned test files listed as "Not written yet (step N)" | M15 | Read through | `add base readme and testing docs` |
 | 2a | ✅ (2026-12-01) Colour palette + fonts decided **first** (§8 tokens, contrast checked in both themes), so the wireframes don't need redoing | M12 | Niclas approves | `add design tokens` |
 | 2b | ✅ (2026-12-01) Wireframes (phone + desktop) using those tokens, in `readme-assets/wireframes/` | M13 | Niclas approves | `add wireframes` |
 | 3 | ✅ (2026-12-01) ERD + architecture diagram in `docs/diagrams/` (Mermaid), plus a sequence diagram (answer flow) and a state diagram (card lifecycle) | §1 UML | Matches §6/§7 | `add erd and architecture diagrams` |

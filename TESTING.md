@@ -1,0 +1,422 @@
+# Testing – Orbit
+
+[Back to README](README.md)
+
+> 🚧 **Work in progress.** Rows are added as features are built. A result is only written after
+> the thing has really been tested: until then the Result column says *Not tested yet*
+> (manual checks) or *Not written yet* (planned automated tests). Results of commands Claude Code
+> ran itself (tests, build, format, vulnerability check) are filled in with the date; manual,
+> browser, device and audit results are filled in by Niclas. The testing plan is in
+> [`docs/PROJECT_CONTEXT.md` §10](docs/PROJECT_CONTEXT.md#10-testing-plan).
+
+## Table of contents
+
+* [Automated testing](#automated-testing)
+    * [Setup](#setup)
+    * [Unit tests](#unit-tests)
+    * [Integration tests](#integration-tests)
+    * [Test results](#test-results)
+    * [Static checks](#static-checks)
+* [Manual testing](#manual-testing)
+    * [Navigation and links](#navigation-and-links)
+    * [Register, log in and log out](#register-log-in-and-log-out)
+    * [Try the demo](#try-the-demo)
+    * [Cards](#cards)
+    * [Study session](#study-session)
+    * [Today's mission and bonus rounds](#todays-mission-and-bonus-rounds)
+    * [Dashboard](#dashboard)
+    * [Constellation](#constellation)
+    * [Admin dashboard](#admin-dashboard)
+    * [Language and theme](#language-and-theme)
+    * [Input validation](#input-validation)
+* [Responsiveness](#responsiveness)
+* [Browser compatibility](#browser-compatibility)
+* [Performance](#performance)
+* [Validator testing](#validator-testing)
+* [Lighthouse](#lighthouse)
+* [Accessibility](#accessibility)
+* [Security testing](#security-testing)
+* [Bugs](#bugs)
+
+
+## Automated testing
+
+### Setup
+
+Tests are written with [xUnit](https://xunit.net/) in the `Orbit.Tests` project, which mirrors
+the folders of `Orbit` (`Services/Scheduling/LeitnerSchedulerTests.cs` tests
+`Services/Scheduling/LeitnerScheduler.cs`). Test names follow `Method_Scenario_Expected`.
+
+The tests are **deterministic**: no real clock, no real randomness, no network.
+- Time comes from `FakeTimeProvider` (`Microsoft.Extensions.TimeProvider.Testing`), or a fixed
+  "today" is passed straight into the pure scheduling classes.
+- The fuzz factor comes from a fake `IRandomSource`.
+- Expected values come from the rules in `docs/PROJECT_CONTEXT.md` §5 and the example trace in
+  `docs/science-research.md`, not from the implementation.
+
+```bash
+dotnet test                                   # run all tests
+dotnet test --filter "FullyQualifiedName~Scheduling"   # only the scheduling rules
+```
+
+Or **Test → Run All Tests** in Visual Studio's Test Explorer.
+
+### Unit tests
+
+Counts are the number of test cases in each file (each `[InlineData]` row counts as one).
+
+| File | What is tested | Tests | Result |
+|------|----------------|:-----:|--------|
+| `Models/ErrorViewModelTests.cs` | The error page shows the request id only when there is one (no other internals) | 3 | Not recorded yet |
+| `Services/AppClockTests.cs` | `UtcNow` comes from the `TimeProvider`; "today" changes to the next app day when time passes 04:00 | 2 | Not recorded yet |
+| `Services/Scheduling/AppDayTests.cs` | A UTC time becomes the right app day in Stockholm: the day starts at 04:00, 00:30 still counts as the day before, input given in UTC, and both daylight saving changes (spring and autumn, including the hour that happens twice); a day that starts at midnight | 13 | Not recorded yet |
+| `Services/Scheduling/LeitnerSchedulerTests.cs` | R1–R7: correct moves up one orbit with the right interval for every orbit; correct in the last orbit archives; wrong moves down one orbit (never below 0), relearning, due tomorrow; correct while relearning stays; wrong twice drops twice; re-activate → orbit 2, due tomorrow, then 7 days; archived card can't be answered; out-of-range orbit and invalid settings throw; the full example trace from the research matches step by step | 29 | Not recorded yet |
+| `Services/Scheduling/IntervalFuzzerTests.cs` | R8: factor 0.9 / 1.0 / 1.1 on 7, 14, 30 and 90 days; 1 and 3 days untouched; rounding (27.9 → 28, 6.5 → 7) | – | Not written yet (step 10) |
+| `Services/Scheduling/DailyGoalCalculatorTests.cs` | R9 examples (0 → 10, 3 → 10, 24 → 15, 42 → 30, 140 → 50 cards in 14 days); bonus-round limit (goal 10 → 5, 20 → 10, 30 → 15, 50 → 25) | – | Not written yet (step 11) |
+| `Services/Scheduling/DailyPlannerTests.cs` | R11: due ≥ goal → no new cards; goal 30, due 12, waiting 40 → 18 new; only 5 waiting → 5 | – | Not written yet (step 12) |
+| `Services/Scheduling/ReviewQueueTests.cs` | R12–R13: priority order; remaining today; round sizes (7 → [7], 12 → [5, 7], 15 → [5, 5, 5]) | – | Not written yet (step 12) |
+| `Services/Scheduling/AnswerCheckerTests.cs` | R20: case, extra spaces, punctuation around the answer, å ≠ a; multiple choice; empty answer is rejected, not wrong | – | Not written yet (step 13) |
+| `Services/CardServiceTests.cs` | New cards go to the waiting room; search and paging; editing keeps the orbit; another user's card → not found | – | Not written yet (step 21) |
+| `Services/StudyServiceTests.cs` | Daily plan made once per day; answer updates the card and the log in one save; practice changes nothing and only serves stars; bonus limit respected | – | Not written yet (steps 25–26) |
+| `Services/DashboardServiceTests.cs` | Forecast capped at the goal; weekly summary Monday–Sunday; "good day to add cards" hint | – | Not written yet (step 30) |
+| `Services/AdminUserServiceTests.cs` | An admin can't lock, delete or remove the Admin role from themselves | – | Not written yet (steps 33–34) |
+| `Services/DemoAccountServiceTests.cs` | Demo content relative to today (due today, every orbit, stars, history this week, goal 15); cleanup after 24 h; the cap deletes the oldest demo | – | Not written yet (step 34a) |
+
+### Integration tests
+
+Run the real app in memory with `WebApplicationFactory` (package to be approved in step 36).
+
+| File | Flow | Tests | Result |
+|------|------|:-----:|--------|
+| `Integration/AccessTests.cs` | Logged out → protected pages redirect to login | – | Not written yet (step 36) |
+| | User A can't open, edit, delete or answer user B's card, through MVC or the API (404) | | |
+| | A normal user can't open `/Admin` (403) | | |
+| | A Trial user can study, but gets 403 on creating/editing cards and on the Manage pages | | |
+| | The study API without an antiforgery token → 400 | | |
+| | Five wrong passwords lock the account | | |
+| | A fourth demo start within an hour from the same visitor is refused | | |
+
+### Test results
+
+TODO: run `dotnet test` and record the result here, with the date.
+
+**<n> test files, <n> tests: <all PASS>** (`dotnet test`, run on <date>).
+
+![Test Explorer in Visual Studio with all tests passing](./readme-assets/test-result.png)
+<!-- TODO: take screenshot -->
+
+### Static checks
+
+`Directory.Build.props` turns on `TreatWarningsAsErrors` and `EnforceCodeStyleInBuild` for both
+projects, so a warning or a code-style break in `.editorconfig` fails the build.
+
+| Check | Command | What it finds | Result |
+|-------|---------|---------------|--------|
+| Build | `dotnet build` | Compiler and code-style warnings (all treated as errors) | Not recorded yet |
+| Formatting | `dotnet format --verify-no-changes` | Files that don't follow `.editorconfig` | Not recorded yet |
+| Vulnerable packages | `dotnet list package --vulnerable --include-transitive` | Packages with known security advisories | No vulnerable packages (2026-12-02, step 8). Re-run in step 38 |
+
+
+## Manual testing
+
+Tested on the deployed site (and LocalDB during development), not only in Visual Studio.
+
+### Navigation and links
+
+| Feature | Action | Expected result | Result |
+|---------|--------|-----------------|--------|
+| Navbar (visitor) | Click every link while logged out | Landing, How it works, Log in, Register open; current page marked | Not tested yet |
+| Navbar (user / admin) | Click every link while logged in | Dashboard, Study, Cards, Constellation, How it works (+ Admin for admins); current page marked | Not tested yet |
+| Logged-in landing | Open `/` while logged in | Redirected to the dashboard | Not tested yet |
+| External links | Click the source links on How it works | Open in a new tab | Not tested yet |
+| Unknown address | Type a URL that doesn't exist | Friendly 404 page with a way back | Not tested yet |
+| How it works sidebar | Scroll the page; click a sidebar link | Current section highlighted; link jumps to the section | Not tested yet |
+
+### Register, log in and log out
+
+| Action | Expected result | Result |
+|--------|-----------------|--------|
+| Register with a new placeholder email and a valid password | Logged in straight away (no email confirmation), role `User`, empty dashboard | Not tested yet |
+| Register with an email that already exists | Refused with a clear message | Not tested yet |
+| Log in with the right password | Dashboard opens | Not tested yet |
+| Log in with a wrong password 5 times | Account locked for 5 minutes, message says so | Not tested yet |
+| Log out | Back on the landing page; protected pages ask for login again | Not tested yet |
+
+### Try the demo
+
+| Action | Expected result | Result |
+|--------|-----------------|--------|
+| Click **Try the demo** | Logged in as a demo user; demo banner on every page; dashboard shows a mission of 15 and some history | Not tested yet |
+| Close the browser, open the site again within 24 h | Back in the same demo, no new account | Not tested yet |
+| Study a demo round | Works like a normal account | Not tested yet |
+| Look for New / Edit / Delete card and the account pages | Not shown; opening the URLs directly gives 403 | Not tested yet |
+| Log out of the demo | Confirm "Logging out ends your demo"; the demo account is deleted | Not tested yet |
+| Start a demo 4 times within an hour | The 4th shows "Please try again in a while" | Not tested yet |
+
+### Cards
+
+| Action | Expected result | Result |
+|--------|-----------------|--------|
+| Create a typed-answer card ("Which planet is closest to the sun?" / "Mercury") | Saved, shown in the list in the waiting room | Not tested yet |
+| Create a multiple-choice card with 3 wrong options | Saved; options shown when studying, in random order | Not tested yet |
+| Search for a word in a question | Only matching cards shown | Not tested yet |
+| More than one page of cards | Paging works and keeps the search | Not tested yet |
+| Edit a card that is in orbit 3 | Text changes, orbit and date stay the same; card type can't be changed | Not tested yet |
+| Delete a card | Confirmation first; then the card is gone | Not tested yet |
+
+### Study session
+
+| Action | Expected result | Result |
+|--------|-----------------|--------|
+| Start today's mission | A round of 5 cards (or up to 7 if that is all that is left) | Not tested yet |
+| Type the right answer with other capitals and a "!" ("mercury!") | Counted as correct | Not tested yet |
+| Type a wrong answer | Marked wrong with icon + text, the right answer shown, "Gravity pulled it back one orbit" | Not tested yet |
+| Press Enter with an empty answer field | Nothing happens; the card is not counted | Not tested yet |
+| Tap a multiple-choice option | Answered in one tap; right/wrong option marked | Not tested yet |
+| Answer a card correctly in orbit 6 (Jupiter) | "A new star in your Constellation" with the gold badge | Not tested yet |
+| Reload the page in the middle of a round | Continues where it was; no card is counted twice | Not tested yet |
+| The whole round with the keyboard only | Possible; focus is always visible | Not tested yet |
+
+### Today's mission and bonus rounds
+
+| Action | Expected result | Result |
+|--------|-----------------|--------|
+| Finish the mission | "Mission complete" with a bonus round, practise your stars (if any) or stop | Not tested yet |
+| Finish with cards still left over | Gentle nudge without any number | Not tested yet |
+| Take bonus rounds until the new-card limit | Leftover reviews first, then new cards, then "Add new cards" | Not tested yet |
+| Practise your stars | 10 random mastered cards; nothing changes afterwards | Not tested yet |
+| Open the app again after 04:00 the next day | A new mission; yesterday's wrong answers come first | Not tested yet |
+
+### Dashboard
+
+| Action | Expected result | Result |
+|--------|-----------------|--------|
+| Open the dashboard on a 375 px phone | Today's mission and Start visible without scrolling | Not tested yet |
+| Check the 7-day forecast | No day shows more than the goal | Not tested yet |
+| Check the weekly summary | Cards answered and mastered this week (Monday–Sunday) | Not tested yet |
+| Nothing waiting and quiet days ahead | Ping says it's a good day to add cards | Not tested yet |
+
+### Constellation
+
+| Action | Expected result | Result |
+|--------|-----------------|--------|
+| Open the Constellation | All mastered cards, with search | Not tested yet |
+| Re-activate a star | It leaves the Constellation and is due tomorrow in High Orbit (orbit 3) | Not tested yet |
+
+### Admin dashboard
+
+| Action | Expected result | Result |
+|--------|-----------------|--------|
+| Search for a user by email | Matching users with role, locked status and number of cards (no card content) | Not tested yet |
+| Lock and unlock a user | The user can't log in while locked | Not tested yet |
+| Give and remove the Admin role | The user sees / no longer sees the Admin page | Not tested yet |
+| Try to lock, delete or un-admin yourself | Not possible | Not tested yet |
+| Delete a user | Confirmation; the user and all their cards are gone | Not tested yet |
+| Create a password reset link | Shown once; works once for the user, then fails; not offered for demo accounts or yourself | Not tested yet |
+
+### Language and theme
+
+| Action | Expected result | Result |
+|--------|-----------------|--------|
+| Switch to Swedish, then reload | Every page in Swedish (incl. Log in / Register), still Swedish after reload | Not tested yet |
+| First visit with a Swedish browser | Swedish from the start | Not tested yet |
+| Switch theme, then reload | Theme kept | Not tested yet |
+| First visit with the system in dark mode | Dark mode from the start | Not tested yet |
+
+### Input validation
+
+Every form is tried with bad input.
+
+| Field | Input | Expected result | Result |
+|-------|-------|-----------------|--------|
+| Question | Empty, or only spaces | "Write a question (max 300 characters)", nothing saved | Not tested yet |
+| Question | 301 characters | Refused with the same message | Not tested yet |
+| Answer | Empty, or 151 characters | "Write the answer (max 150 characters)", nothing saved | Not tested yet |
+| Wrong options (MC) | None, or 6 | "Add 1–5 wrong options, all different from the answer." | Not tested yet |
+| Wrong options (MC) | Two the same ("Mars", "mars"), or one equal to the answer | Same message | Not tested yet |
+| Study answer | Only spaces | Not sent, not counted | Not tested yet |
+| Register password | 7 characters | Refused with the rule | Not tested yet |
+| Valid card | Question and answer filled in | Saved, confirmation shown | Not tested yet |
+
+
+## Responsiveness
+
+Tested with Chrome DevTools and on real devices, in both themes and both languages (Swedish words are longer).
+
+| Width / device | Layout as expected | Result |
+|----------------|--------------------|--------|
+| 320px (small phone) | One column, no horizontal scroll | Not tested yet |
+| 375–390px (phone) | Mission visible without scrolling; tap targets at least 44 px | Not tested yet |
+| 768px (tablet) | Two columns where it helps | Not tested yet |
+| 1024px (laptop) | Full navigation bar | Not tested yet |
+| 1440px+ (desktop) | Content doesn't stretch too wide | Not tested yet |
+| Real phone: <model> | Everything usable with touch | Not tested yet |
+
+![Examples of responsive behaviour](./readme-assets/screenshots/responsive.png)
+<!-- TODO: take screenshot -->
+
+
+## Browser compatibility
+
+| Browser | Result |
+|---------|--------|
+| Chrome | Not tested yet |
+| Firefox | Not tested yet |
+| Edge | Not tested yet |
+| Brave | Not tested yet |
+| Safari / mobile browser | Not tested yet |
+
+
+## Performance
+
+Checked on the deployed site in an Incognito window.
+
+| Check | Result |
+|-------|--------|
+| First visit after the app and database have been asleep (expected 30–60 s) | Not tested yet |
+| Feedback after answering a card, once awake (goal: within 1 second) | Not tested yet |
+| Study page with 4× CPU throttling in DevTools → Performance | Not tested yet |
+
+What changed because of the testing:
+- TODO
+
+
+## Validator testing
+
+### HTML
+
+[W3C Markup Validator](https://validator.w3.org/) – the rendered HTML of every page (view source on the live site) – Not tested yet
+
+![Passed without errors](./readme-assets/w3c-html-result.png)
+<!-- TODO: take screenshot -->
+
+### CSS
+
+[W3C Jigsaw CSS Validator](https://jigsaw.w3.org/css-validator/) – `site.css` – Not tested yet
+
+![Passed without errors](./readme-assets/w3c-css-result.png)
+<!-- TODO: take screenshot -->
+
+### JavaScript
+
+[JSHint](https://jshint.com/) – `study.js`, `theme.js` – Not tested yet
+
+![Lint result](./readme-assets/lint-result.png)
+<!-- TODO: take screenshot -->
+
+
+## Lighthouse
+
+Run on the deployed site in an Incognito window, logged in where needed.
+
+![Lighthouse results](./readme-assets/lighthouse-result-home.png)
+<!-- TODO: take screenshot -->
+
+| Page | Performance | Accessibility | Best Practices | SEO |
+|------|:-----------:|:-------------:|:--------------:|:---:|
+| **Landing page** | | | | |
+| Desktop | – | – | – | – |
+| Mobile | – | – | – | – |
+| **Dashboard** | | | | |
+| Desktop | – | – | – | – |
+| Mobile | – | – | – | – |
+| **Study** | | | | |
+| Desktop | – | – | – | – |
+| Mobile | – | – | – | – |
+| **Your cards** | | | | |
+| Desktop | – | – | – | – |
+| Mobile | – | – | – | – |
+| **How it works** | | | | |
+| Desktop | – | – | – | – |
+| Mobile | – | – | – | – |
+
+
+## Accessibility
+
+### WAVE
+
+[WAVE](https://wave.webaim.org/) was run on every page, in both themes. Errors must be 0. Each
+alert was checked by hand.
+
+![WAVE result](./readme-assets/wave-result.png)
+<!-- TODO: take screenshot -->
+
+| Page | Errors | Contrast errors | Alerts | AIM score |
+|------|:------:|:---------------:|:------:|:---------:|
+| Landing page | – | – | – | – |
+| Dashboard | – | – | – | – |
+| Study | – | – | – | – |
+| Your cards | – | – | – | – |
+| Card form | – | – | – | – |
+| Constellation | – | – | – | – |
+| How it works | – | – | – | – |
+| Admin | – | – | – | – |
+
+**Alerts**
+
+| Page | Alert | Count | Where | Decision |
+|------|-------|:-----:|-------|----------|
+| – | – | – | – | – |
+
+### Keyboard-only walkthrough
+
+Every page was tested with Tab, Shift+Tab, Enter, Space and Esc only.
+
+| Check | Result |
+|-------|--------|
+| Skip link appears on first Tab and jumps to main content | Not tested yet |
+| Focus order follows the visual order on all pages | Not tested yet |
+| Focus ring visible on every link, button and field, in both themes | Not tested yet |
+| No keyboard traps | Not tested yet |
+| Menus and dialogs: Enter opens, Esc closes, focus returns to the button | Not tested yet |
+| Forms: an error can be reached and is read with its field | Not tested yet |
+| Study: type + Enter answers; Tab reaches each option; the next card gets focus | Not tested yet |
+| Study feedback is read by a screen reader (`aria-live`) | Not tested yet |
+
+### Colour contrast
+
+All text colour pairs were calculated when planning (WCAG AA: 4.5:1 for text, 3:1 for input
+borders and focus rings), in both themes; the ratios are in `docs/PROJECT_CONTEXT.md` §8. Gold is
+never used as text in light mode. WAVE then confirms it: TODO.
+
+
+## Security testing
+
+Each risk in [`docs/PROJECT_CONTEXT.md` §9](docs/PROJECT_CONTEXT.md#9-security) gets a row here.
+
+| # | Check | How it was tested | Expected result | Result |
+|---|-------|-------------------|-----------------|--------|
+| X1 | A user can't reach another user's cards | Logged in as A, open `/Cards/Edit/{id}` and post to the study API with a card id that belongs to B | 404, nothing leaks | Not tested yet |
+| X2 | Admin pages and self-protection | Open `/Admin` as a normal user; as admin, try to remove your own Admin role | 403; self-action refused | Not tested yet |
+| X3 | CSRF protection | Post a form and call the study API without the antiforgery token | 400 | Not tested yet |
+| X4 | The server decides | Change the request in DevTools to claim a different answer result, orbit or user id | Ignored; the server's result is used | Not tested yet |
+| X5 | Text is never run as code | Create a card with `<img src=x onerror=alert(1)>` and `' OR 1=1 --` as question, answer and option; study it | Shown as plain text everywhere, no script runs, no database error | Not tested yet |
+| X6 | Brute-force login | 5 wrong passwords | Locked for 5 minutes | Not tested yet |
+| X7 | Weak passwords | Register with a 7-character password | Refused | Not tested yet |
+| X8 | Open redirect | `/Culture/Set?returnUrl=https://example.com` and the same on login | Stays on the site | Not tested yet |
+| X9 | No secrets in the repo | Search the repo history for passwords and connection strings | Only the LocalDB connection string (no secret) | Not tested yet |
+| X10 | Errors don't leak internals | Open a bad id; stop the database | Friendly page with only a request id; no stack trace, query or path | Not tested yet |
+| X12 | No known vulnerable dependencies | `dotnet list package --vulnerable --include-transitive` | None | Clean on 2026-12-02; re-run in step 38 |
+| X13 | No overposting | Add extra fields (`Box`, `UserId`, `NextReviewDate`) to the card form in DevTools | Ignored | Not tested yet |
+| X14 | Hosting stays free | Azure cost analysis and the free-tier checklist in `docs/DEPLOYMENT.md` | 0 kr | Not tested yet |
+| X16 | Demo abuse limits | Start 4 demos within an hour | 4th refused | Not tested yet |
+| X17 | Trial restrictions on the server | As a demo user, post directly to card create/edit/delete and the Manage pages | 403 | Not tested yet |
+| X18 | Reset link is single-use | Use an admin reset link twice; wait until it expires | Second use and expired link fail | Not tested yet |
+| – | Security headers and HTTPS | Run the live URL through [HTTP Observatory](https://developer.mozilla.org/en-US/observatory) | HTTP redirects to HTTPS; TODO: target grade | Not tested yet |
+| – | No real personal data published | Read the README, seeds, demo cards and screenshots | Only placeholders | Not tested yet |
+
+TODO: findings and what was done about them. A finding that was fixed also goes in
+[Fixed bugs](#fixed-bugs).
+
+
+## Bugs
+
+### Fixed bugs
+
+One entry per bug: what happened, why, and how it was fixed.
+
+- None yet
+
+### Unfixed bugs
+
+- None known
