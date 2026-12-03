@@ -103,14 +103,22 @@ to delete after the course if you want.
        the repo.**
    - **Behavior when free limit reached: "Auto-pause the database until next
      month"** ← important.
-4. **Networking**
-   - Connectivity method: **Public endpoint**.
-   - **Allow Azure services and resources to access this server: Yes** (lets
-     the web app reach the database).
-   - **Add current client IP address: Yes** (lets *your* PC run the migrations
-     in step 4).
-5. **Review + create**: check that the cost summary still says the free offer
-   is applied (0 cost) → **Create**. This takes a few minutes.
+4. **Review + create**: check that the cost summary still says the free offer
+   is applied (0 cost) → **Create**. This takes a few minutes. With the free
+   offer the wizard may not show a **Networking** tab. That is fine: networking
+   is set on the server afterwards, in the next step.
+5. **Networking** (after creation): open the **SQL server** (`orbit-sql-…`,
+   not the database) → **Security → Networking**.
+   - **Public network access: Selected networks**.
+   - **Allow Azure services and resources to access this server**: ticked
+     (lets the web app reach the database). It is usually on already: the
+     deployment details list a firewall rule called `AllowAllWindowsAzureIps`,
+     which is this setting. Any Azure IP can then reach the server, but it
+     still needs the SQL login. The tighter options (VNet, private endpoint)
+     are not available on F1 or cost money.
+   - **Add your client IPv4 address** (lets *your* PC run the migrations in
+     section 4). This one is **not** added automatically.
+   - **Save**.
 6. Optional but recommended: open the database → **Overview** → click the
    **free vCore seconds remaining** value → in **Metrics**, create a (free)
    **alert rule** for *Free amount remaining* below **10,000**.
