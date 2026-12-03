@@ -33,6 +33,62 @@ is mastered and becomes a star in the user's **Constellation**.
 - Background research and the simulations behind the scheduling rules are in
   `docs/science-research.md`. The info page text is in
   `docs/info-page-content.md`. The Azure guide is `docs/DEPLOYMENT.md`.
+- The Contents list below must match the headings: update it when a section
+  is added, renamed or removed.
+
+---
+
+## Contents
+
+- [1. Requirements from the brief (must have)](#1-requirements-from-the-brief-must-have)
+- [2. Agreed decisions](#2-agreed-decisions)
+- [3. Audience and goals](#3-audience-and-goals)
+- [4. Scope tiers](#4-scope-tiers)
+  - [Must](#must)
+  - [Should: if time allows](#should-if-time-allows)
+  - [Could: later phases](#could-later-phases)
+  - [Not doing](#not-doing)
+- [5. Domain rules](#5-domain-rules)
+  - [Vocabulary](#vocabulary)
+  - [Rules](#rules)
+- [6. Data model](#6-data-model)
+- [7. Structure](#7-structure)
+  - [Folder structure](#folder-structure)
+  - [Where logic lives](#where-logic-lives)
+  - [Routes / screens](#routes--screens)
+  - [Components / classes (draft)](#components--classes-draft)
+- [8. Design](#8-design)
+  - [Colours (decided 2026-12-01)](#colours-decided-2026-12-01)
+  - [Typography, spacing and shape](#typography-spacing-and-shape)
+  - [States and effects](#states-and-effects)
+- [9. Security](#9-security)
+  - [Known risks and how we prevent them](#known-risks-and-how-we-prevent-them)
+  - [Trust boundaries and data](#trust-boundaries-and-data)
+  - [Dependencies](#dependencies)
+  - [Accepted risks](#accepted-risks)
+- [10. Testing plan](#10-testing-plan)
+- [11. Packages and scaffolding](#11-packages-and-scaffolding)
+  - [New in .NET 11 that we use](#new-in-net-11-that-we-use)
+- [12. Build plan (one step = one commit)](#12-build-plan-one-step--one-commit)
+  - [Phases](#phases)
+  - [Phase 0 – Setup](#phase-0--setup)
+  - [Phase 1 – Scheduling logic (test-first, pure)](#phase-1--scheduling-logic-test-first-pure)
+  - [Phase 2 – Data and app shell](#phase-2--data-and-app-shell)
+  - [Phase 3 – Cards](#phase-3--cards)
+  - [Phase 4 – Study](#phase-4--study)
+  - [Phase 5 – Dashboard and Constellation](#phase-5--dashboard-and-constellation)
+  - [Phase 6 – Admin](#phase-6--admin)
+  - [Phase 7 – Polish and ship](#phase-7--polish-and-ship)
+  - [Should steps (only when ahead of the plan, in this order: S0, S5, S2, S1, S3, S4)](#should-steps-only-when-ahead-of-the-plan-in-this-order-s0-s5-s2-s1-s3-s4)
+  - [Needs from Niclas](#needs-from-niclas)
+- [13. Deployment](#13-deployment)
+- [14. Accessibility checklist](#14-accessibility-checklist)
+- [15. Risks](#15-risks)
+- [16. Review decisions and open questions](#16-review-decisions-and-open-questions)
+  - [Decided](#decided)
+  - [Still open – do not invent answers](#still-open--do-not-invent-answers)
+- [17. Definition of done](#17-definition-of-done)
+- [18. Later, if there is time](#18-later-if-there-is-time)
 
 ---
 
