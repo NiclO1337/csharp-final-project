@@ -759,7 +759,7 @@ dotnet add Orbit.Tests reference Orbit
   validated at startup):
   `Scheduler` (IntervalsInDays `[1,3,7,14,30,90]`, FuzzPercent 10,
   FuzzMinIntervalDays 7, MinDailyGoal 10, MaxDailyGoal 50, AddRateWindowDays 14,
-  RoundSize 5, MergeRemainderUpTo 2, ReactivateBox 2), `Time` (TimeZoneId `Europe/Stockholm`,
+  RoundSize 5, MergeRemainderUpTo 2, ReactivateBox 2, ReviewsPerNewCard 10), `Time` (TimeZoneId `Europe/Stockholm`,
   DayStartHour 4), `Demo` (LifetimeHours 24, MaxActiveAccounts 50,
   StartsPerIpPerHour 3), `Seed` (AdminEmail, AdminPassword: **user secrets / App
   Service only**).
@@ -855,7 +855,7 @@ CSRF docs.
 | 8 | ✅ (2026-12-02) `TimeOptions`, `AppDay`, `IClock`/`AppClock` + tests (04:00, DST); add `Microsoft.Extensions.TimeProvider.Testing` | Vocabulary "App day" | Tests green | `add app clock` |
 | 9 | ✅ (2026-12-02) `LeitnerScheduler` (R1–R7) + tests. Fuzz is added in step 10 | M4 | Tests green; matches the trace in `science-research.md` | `add leitner scheduler` |
 | 10 | ✅ (2026-12-03) `IntervalFuzzer` + `IRandomSource` (R8) + tests. `LeitnerScheduler.ApplyAnswer` takes the fuzz factor; the service gets it with `IntervalFuzzer.FactorFrom(IRandomSource.NextDouble())` | M4 | Tests green | `add interval fuzz` |
-| 11 | `DailyGoalCalculator` (R9, bonus limit) + tests | M5 | Tests green | `add daily goal calculator` |
+| 11 | ✅ (2026-12-03) `DailyGoalCalculator` (R9, bonus limit) + tests. The "2" in R9 is written as ReviewsPerNewCard (10) ÷ RoundSize (5), so both come from config (§16 #48) | M5 | Tests green | `add daily goal calculator` |
 | 12 | `DailyPlanner` + `ReviewQueue` (R11–R14) + tests | M5 | Tests green | `add daily planner and queue` |
 | 13 | `AnswerChecker` (R20) + tests | M6 | Tests green | `add answer checker` |
 | 14 | `SchedulerOptions` bound from `appsettings.json`, validated at startup; scheduler classes registered in DI | R1 | App starts; bad config → clear startup error | `add scheduler options` |
@@ -956,7 +956,8 @@ CSRF docs.
 
 Full click-by-click guide: **`docs/DEPLOYMENT.md`**. Summary:
 
-0. **Address:** `https://orbit.niclashugdahl.dev` (Cloudflare) → redirects to the
+0. **Address:** live at `https://orbit-h5g8baetb2dta8gq.swedencentral-01.azurewebsites.net/` (first deploy 2026-12-03).
+   Planned: `https://orbit.niclashugdahl.dev` (Cloudflare) → redirects to the
    app's `*.azurewebsites.net` address, because F1 can't bind custom domains
    (Proposed, `docs/DEPLOYMENT.md` §9).
 1. **Host:** Azure App Service, **Free F1** plan, **Windows**, runtime **.NET 11**,
@@ -1069,8 +1070,9 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 43 | 2026-12-01 | Our Register page has no email-confirmation code (no sender, no confirmation); the user is signed in directly after registering |
 | 44 | 2026-12-01 | Retries via `UseSqlServer(..., sql => sql.EnableRetryOnFailure())`, not `UseAzureSql` (EF Core 9+), so dev (LocalDB) and production run the same code |
 | 45 | 2026-12-01 | Step 7 split into 7a (code, commit) and 7b (Azure resources and first deploy, by Niclas) |
-| 46 | 2026-12-02 | **Proposed:** a mastered card gets `NextReviewDate = null` (R3), so an archived card never has a stale due date. Queries for the waiting room must also filter `IsArchived = false` |
-| 47 | 2026-12-02 | **Proposed:** no `ISpacedRepetitionScheduler` interface yet (mentioned in `science-research.md` §3). `LeitnerScheduler` is the only scheduler; add the interface when SM-2 (Could) is built, so there is no abstraction with a single implementation |
+| 46 | 2026-12-02 | (Confirmed 2026-12-03) A mastered card gets `NextReviewDate = null` (R3), so an archived card never has a stale due date. Queries for the waiting room must also filter `IsArchived = false` |
+| 47 | 2026-12-02 | (Confirmed 2026-12-03) No `ISpacedRepetitionScheduler` interface yet (mentioned in `science-research.md` §3). `LeitnerScheduler` is the only scheduler; add the interface when SM-2 (Could) is built, so there is no abstraction with a single implementation |
+| 48 | 2026-12-03 | (Confirmed 2026-12-03) R9's "5 × round(2 × addRate)" is computed as RoundSize × round(addRate × ReviewsPerNewCard ÷ RoundSize). Same result with today's values (5 and 10); `science-research.md` §4 calls the 10 configurable, so it is a `Scheduler` setting instead of a hidden constant |
 
 ### Still open – do not invent answers
 

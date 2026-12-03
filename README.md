@@ -11,8 +11,8 @@ Solo final project (3 weeks) of the C# / .NET full-stack course: an ASP.NET Core
 ![Orbit shown on a phone, a tablet and a desktop screen](readme-assets/screenshots/am-i-responsive.png)
 <!-- TODO: take an "Am I Responsive" screenshot when the site is finished -->
 
-Link to live website: [Orbit](https://orbit.niclashugdahl.dev)
-<!-- TODO: confirm the live URL after the final deploy (step 39). Planned: orbit.niclashugdahl.dev, redirecting to the azurewebsites.net address -->
+Link to live website: [Orbit](https://orbit-h5g8baetb2dta8gq.swedencentral-01.azurewebsites.net/)
+<!-- TODO: switch to orbit.niclashugdahl.dev if the Cloudflare redirect is set up (open question, PROJECT_CONTEXT §16) -->
 
 > 🚧 **Work in progress** (December 2026). Sections marked with a TODO describe the plan and are
 > updated as each feature is built. The full plan is in [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md).
@@ -475,8 +475,8 @@ Everything is on free tiers, with no paid logging. The full click-by-click guide
 
 The first visit after a quiet period can take 30–60 seconds while the app and database wake up.
 
-Link to live website: [Orbit](https://orbit.niclashugdahl.dev)
-<!-- TODO: confirm the live URL after the final deploy -->
+Link to live website: [Orbit](https://orbit-h5g8baetb2dta8gq.swedencentral-01.azurewebsites.net/)
+<!-- TODO: switch to orbit.niclashugdahl.dev if the Cloudflare redirect is set up -->
 
 ### Local development
 
