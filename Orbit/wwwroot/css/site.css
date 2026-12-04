@@ -353,6 +353,48 @@ body {
   font-weight: 400;
 }
 
+/* ---------- Round icon buttons (theme toggle, later the language flag) ---------- */
+
+.orbit-icon-button {
+  --bs-btn-color: var(--orbit-text);
+  --bs-btn-hover-color: var(--orbit-text);
+  --bs-btn-hover-bg: var(--orbit-surface-2);
+  --bs-btn-active-color: var(--orbit-text);
+  --bs-btn-active-bg: var(--orbit-surface-2);
+  --bs-btn-border-color: var(--orbit-border-strong);
+  --bs-btn-hover-border-color: var(--orbit-text);
+  --bs-btn-active-border-color: var(--orbit-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--orbit-tap-target);
+  height: var(--orbit-tap-target);
+  padding: 0;
+}
+
+.orbit-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2px;
+  stroke-linecap: round;
+}
+
+.orbit-icon-moon {
+  stroke: none;
+}
+
+/* Show the theme you can switch to: a moon in light mode, a sun in dark mode */
+[data-bs-theme="dark"] .orbit-icon-moon,
+.orbit-icon-sun {
+  display: none;
+}
+
+[data-bs-theme="dark"] .orbit-icon-sun {
+  display: block;
+}
+
 /* ---------- Ping placeholder logo (final mascot: S2a) ---------- */
 
 .orbit-logo {

@@ -241,6 +241,8 @@ Tested on the deployed site (and LocalDB during development), not only in Visual
 | First visit with a Swedish browser | Swedish from the start | Not tested yet |
 | Switch theme, then reload | Theme kept | Not tested yet |
 | First visit with the system in dark mode | Dark mode from the start | Not tested yet |
+| Dark mode chosen, then open another page or reload | No white flash before the page turns dark | Not tested yet |
+| Theme button with keyboard and screen reader | Reachable with Tab, switches with Enter/Space, announced as "Dark mode, toggle button, pressed / not pressed" | Not tested yet |
 
 ### Input validation
 

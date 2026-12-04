@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Orbit</title>
+    @* Not deferred on purpose: sets the theme before the page is drawn *@
+    <script src="~/js/theme.js" asp-append-version="true"></script>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -19,7 +21,22 @@
                     <partial name="_PingLogo" />
                     Orbit
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-menu"
+                @* Always visible (outside the collapsing menu): last in the bar on desktop, next to the Menu button on phones *@
+                <button type="button" id="theme-toggle" class="btn orbit-icon-button ms-auto order-md-last ms-md-2"
+                        aria-label="Dark mode" aria-pressed="false" hidden>
+                    <svg class="orbit-icon orbit-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <mask id="moon-cut">
+                            <rect width="24" height="24" fill="white" />
+                            <circle cx="17" cy="7" r="6.5" fill="black" />
+                        </mask>
+                        <circle cx="12" cy="12" r="8.5" mask="url(#moon-cut)" />
+                    </svg>
+                    <svg class="orbit-icon orbit-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2.5v2.5M12 19v2.5M2.5 12h2.5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" />
+                    </svg>
+                </button>
+                <button class="navbar-toggler ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#main-menu"
                         aria-controls="main-menu" aria-expanded="false" aria-label="Menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
