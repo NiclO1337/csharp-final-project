@@ -68,8 +68,9 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 
 | File | What is tested | Tests | Result |
 |------|----------------|:-----:|--------|
-| `Data/ApplicationDbContextTests.cs` | The EF model matches the data model (§6): question 300 / answer 150 / option 150 characters, all required; deleting a user deletes their cards and daily plans, deleting a card deletes its options and answer history; the answer history has no user id (only reached through the card); a card without a due date (waiting room) is allowed; indexes: "due today" on cards, card and app day on the history, one daily plan per user and day (unique) | 13 | ✅ Pass (2026-12-04) |
+| `Data/ApplicationDbContextTests.cs` | The EF model matches the data model (§6): the roles User, Admin and Trial are created by a migration; question 300 / answer 150 / option 150 characters, all required; deleting a user deletes their cards and daily plans, deleting a card deletes its options and answer history; the answer history has no user id (only reached through the card); a card without a due date (waiting room) is allowed; indexes: "due today" on cards, card and app day on the history, one daily plan per user and day (unique) | 14 | ✅ Pass (2026-12-04) |
 | `Models/ErrorViewModelTests.cs` | The error page shows the request id only when there is one (no other internals) | 3 | ✅ Pass (2026-12-03) |
+| `Options/SeedOptionsTests.cs` | The admin seed settings: both empty (or left blank) = no seeding, both set = seeding; only one of them stops the app at startup | 6 | ✅ Pass (2026-12-04) |
 | `Options/SchedulerOptionsTests.cs` | The rule values pass startup validation; a missing setting, a 0-day interval, no intervals, 100 % fuzz, round size 0, a negative merge, max goal below min goal and a re-activate orbit that doesn't exist all fail | 12 | ✅ Pass (2026-12-03) |
 | `Services/AppClockTests.cs` | `UtcNow` comes from the `TimeProvider`; "today" changes to the next app day when time passes 04:00 | 2 | ✅ Pass (2026-12-03) |
 | `Services/SchedulingServiceCollectionExtensionsTests.cs` | The real `appsettings.json` gives the rules' numbers: R1 intervals, re-activate to orbit 2 (R7), ±10 % fuzz from 7 days (R8), goals 10/15/50 (R9), rounds of up to 7 (R12); a missing setting stops with an error that names it | 9 | ✅ Pass (2026-12-03) |
@@ -80,6 +81,7 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 | `Services/Scheduling/DailyPlannerTests.cs` | R11: due ≥ goal → no new cards (the rest rolls over, R14); goal 30, due 12, waiting 40 → 18 new; only 5 waiting → 5; a fresh start fills the goal; invalid input is rejected | 9 | ✅ Pass (2026-12-03) |
 | `Services/Scheduling/ReviewQueueTests.cs` | R12–R13: priority order (relearning → lowest orbit → oldest date → lowest id) and picking the first N; remaining today (goal 15, answered 10, due 3 → 3; never negative); round sizes (7 → [7], 6 → [6], 12 → [5, 7], 15 → [5, 5, 5], 8 → [5, 3]); invalid input is rejected | 22 | ✅ Pass (2026-12-03) |
 | `Services/Scheduling/AnswerCheckerTests.cs` | R20: case (also å/ä/ö), extra spaces, tabs and line breaks, punctuation and quotes around the answer (also typographic quotes), punctuation inside counts, å ≠ a, "a" + combining ring = "å", broken Unicode is wrong without crashing; multiple choice must match exactly; empty answer or no option is rejected, not wrong | 33 | ✅ Pass (2026-12-03) |
+| `Data/Seed/IdentitySeederTests.cs` | No settings → no database call; creates the admin with User + Admin; never promotes an existing account with the seed email; `CreateWithRolesAsync` deletes the new account if its roles fail | – | Not written yet (needs the test database, step 25) |
 | `Services/CardServiceTests.cs` | New cards go to the waiting room; search and paging; editing keeps the orbit; another user's card → not found | – | Not written yet (step 21) |
 | `Services/StudyServiceTests.cs` | Daily plan made once per day; answer updates the card and the log in one save; practice changes nothing and only serves stars; bonus limit respected | – | Not written yet (steps 25–26) |
 | `Services/DashboardServiceTests.cs` | Forecast capped at the goal; weekly summary Monday–Sunday; "good day to add cards" hint | – | Not written yet (step 30) |
@@ -107,6 +109,7 @@ Run the real app in memory with `WebApplicationFactory` (package to be approved 
 | 2026-12-03 | 14 (end of phase 1) | 191 passed, 0 failed, 0 skipped |
 | 2026-12-04 | 15 | 198 passed, 0 failed, 0 skipped |
 | 2026-12-04 | 16 | 204 passed, 0 failed, 0 skipped |
+| 2026-12-04 | 17 | 211 passed, 0 failed, 0 skipped |
 
 TODO: record the final run before the presentation (step 40).
 
@@ -148,6 +151,9 @@ Tested on the deployed site (and LocalDB during development), not only in Visual
 |--------|-----------------|--------|
 | Register with a new placeholder email and a valid password | Logged in straight away (no email confirmation), role `User`, empty dashboard | Not tested yet |
 | Register with an email that already exists | Refused with a clear message | Not tested yet |
+| Start the app with `Seed:AdminEmail` + `Seed:AdminPassword` in user secrets, log in with them | Admin account exists with roles `User` and `Admin` (check `AspNetUserRoles`) | PASS |
+| Register a normal account first, then start the app with that email as `Seed:AdminEmail` | The account is **not** made admin; a warning is logged | PASS |
+| Set only `Seed:AdminEmail` (no password) and start the app | The app stops with "Set both Seed:AdminEmail and Seed:AdminPassword, or neither." | Not tested yet |
 | Log in with the right password | Dashboard opens | Not tested yet |
 | Log in with a wrong password 5 times | Account locked for 5 minutes, message says so | Not tested yet |
 | Log out | Back on the landing page; protected pages ask for login again | Not tested yet |

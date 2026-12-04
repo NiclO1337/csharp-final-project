@@ -542,7 +542,9 @@ csharp-final-project/                (repo root)
 - `Services/AdminUserService`: user list, lock/unlock, delete, role toggle.
 - `Services/DemoAccountService`: creates a demo account with content relative to today (R25–R26), cleanup and cap (R27).
 - Authorization policies: `CanEditCards` (User or Admin) and `CanManageAccount` (not Trial), applied to card actions and the Identity `Manage` folder.
-- `Data/Seed/IdentitySeeder`: creates roles and the first admin from configuration at startup.
+- `Data/Configurations/RoleConfiguration`: the three roles as `HasData` (fixed ids), so a migration creates them (§16 #51).
+- `Data/Seed/IdentitySeeder`: creates the first admin (roles `User` + `Admin`) from the `Seed` settings at startup; does nothing (no database call) when they are not set, and never promotes an account that already exists (X19).
+- `Data/UserManagerExtensions.CreateWithRolesAsync`: creates a user and adds the roles; deletes the user again if the roles fail, so no account is left without a role. Used by Register, the seeder and later the demo accounts.
 - `Controllers/Api/StudyApiController`: the two study endpoints.
 - `wwwroot/js/study.js`: fetches rounds, shows cards, posts answers, renders feedback.
 - `wwwroot/js/theme.js`: dark/light toggle + `localStorage`.
@@ -683,6 +685,13 @@ frameworks, tools and versions (CLAUDE.md, "Security"). The result goes here.
   8.0.32 / 9.0.21 / 10.0.13, 11.x not listed (11.0.0 shipped after the fix).
   Not reachable today (no email sender, confirmation code removed from our
   Register page); **re-check before S5**.
+- **Step 17 (2026-12-04):** ASP.NET Core 11 Identity: no role-related breaking
+  changes found; no new advisories for 11.0.0 (CVE-2026-70175 already covered in step 6).
+  Microsoft's guidance: Identity *users* need code (password hashing), fixed reference
+  data like roles can be `HasData`. Risks for this step: X19 (admin seed takeover), X9
+  (seed password only in user secrets / App Service settings), and role changes reaching
+  the login cookie late (roles are copied into the cookie at sign-in; the security stamp
+  check refreshes them every 30 minutes by default) → handle in steps 33–34.
 - **Step 15 (2026-12-04):** EF Core 11 "What's new" and breaking changes. Nothing
   security-related for our model. The only SQL Server item is Microsoft.Data.SqlClient 7.0, which was already
   handled in step 4. The new card tables enforce ownership in the schema: `UserId` is required
@@ -711,6 +720,7 @@ frameworks, tools and versions (CLAUDE.md, "Security"). The result goes here.
 | X16 | **Demo abuse / resource exhaustion:** a script creates thousands of demo accounts and fills the free database or burns vCore seconds | `/Demo/Start` | POST + antiforgery; built-in rate limiter per client IP (forwarded headers from App Service); cap of 50 active demo accounts; lazy 24 h cleanup; small fixed demo data set | OWASP A06 (insecure design) / A02 | 34b |
 | X17 | **Trial privilege abuse:** a demo visitor adds offensive content, edits cards, or changes the demo account | Cards CRUD, Identity Manage pages | `CanEditCards` / `CanManageAccount` policies (server-side, not just hidden buttons); demo accounts are personal and short-lived anyway; integration tests | OWASP A01 | 34c, 36 |
 | X18 | **Weak admin password reset:** a fixed default password (e.g. "Summer123!") in a public repo lets anyone log in to a reset account before its owner does | Admin reset | Reset *link* with a single-use, expiring Identity token instead of a known password (R29); shown only to the admin over HTTPS; never logged | OWASP A07 (authentication failures) | 34d |
+| X19 | **Admin seed takeover:** someone registers the admin email before the seeder runs, and the seeder then makes that account admin | `IdentitySeeder` | The seeder only **creates** a new account; if the email already exists and isn't an admin it logs a warning and does nothing. The seed password is removed from the settings once the admin exists. Error messages contain Identity error codes only, never the email or password | OWASP A01 / A07 | 17 |
 
 ### Trust boundaries and data
 
@@ -941,7 +951,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 |---|------|--------|-------------------------|------------------|
 | 15 | ✅ (2026-12-04) `Card`, `CardOption`, enums, EF configuration (`Data/Configurations/`, one `IEntityTypeConfiguration` per entity; max lengths as constants on the entities so view models can reuse them), migration `AddCards` | §6 | Migration reviewed; `database update` (Niclas) works | `add card entities` |
 | 16 | ✅ (2026-12-04) `ReviewLog`, `DailyPlan`, `ReviewSource`, EF configuration, migration `AddReviewLogsAndDailyPlans`. No navigation properties yet: add `ReviewLog.Card` when a query needs it (step 25/26). That changes no schema, so no migration | §6 | Same | `add review log and daily plan` |
-| 17 | Roles (`User`, `Admin`, `Trial`) + `IdentitySeeder` (roles, first admin from user secrets); new users get `User` | M2, X9 | Admin can log in; a new user has `User` | `add roles and admin seed` |
+| 17 | ✅ (2026-12-04) Roles (`User`, `Admin`, `Trial`) created by migration `AddRoles` (`HasData`, §16 #51) + `IdentitySeeder` (first admin from user secrets, only while the `Seed` settings are set; never promotes an existing account, X19); new users get `User`; `CreateWithRolesAsync` deletes a new account again if its roles can't be saved | M2, X9 | Admin can log in; a new user has `User` | `add roles and admin seed` |
 | 18 | Layout: navbar, footer, design tokens in `site.css`, dark/light toggle (`theme.js`), mascot placeholder | M12, M13 | Both themes; keyboard focus visible | `add layout and themes` |
 | 19 | Localization: `.resx` en/sv, culture cookie, flag toggle, `CultureController` with local redirect | M11, X3, X8 | Switch language; reload keeps it; `returnUrl=https://evil` is rejected | `add localization` |
 | 20 | Landing page + "How it works" page (English text from `info-page-content.md`, Swedish later) + privacy page | M9 | Pages readable on phone and desktop | `add landing and info pages` |
@@ -1154,6 +1164,7 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 48 | 2026-12-03 | (Confirmed 2026-12-03) R9's "5 × round(2 × addRate)" is computed as RoundSize × round(addRate × ReviewsPerNewCard ÷ RoundSize). Same result with today's values (5 and 10); `science-research.md` §4 calls the 10 configurable, so it is a `Scheduler` setting instead of a hidden constant |
 | 49 | 2026-12-03 | (Confirmed 2026-12-03) R20 composes Unicode (NFC) on both sides before comparing, so "å" typed as one character and "a" + a combining ring are the same letter. Text with broken Unicode (which `Normalize` can't handle) is compared as it is and is simply wrong, never an error |
 | 50 | 2026-12-03 | (Confirmed 2026-12-03) R20 also ignores the typographic quotes “ ” ‘ ’ at the start and end of an answer (Swedish uses ” ”, and phone keyboards often insert ’ instead of ') |
+| 51 | 2026-12-04 | Roles are created by an EF migration (`HasData`), not at startup, and the admin seeder only runs while the `Seed` settings are set (remove them after the first admin exists). Reason: a startup database call would wake the free Azure SQL database on every cold start, and would crash the whole site while the database is paused at the free limit. An admin has both `User` and `Admin`. Accounts registered before step 17 have no role and are deleted by Niclas (test accounts only) |
 
 ### Still open – do not invent answers
 

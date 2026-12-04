@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Orbit.Data;
+using Orbit.Data.Seed;
 using Orbit.Options;
 using Orbit.Services;
 
@@ -30,7 +31,16 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
         options.Lockout.MaxFailedAccessAttempts = 5;
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
     })
+    // AddDefaultIdentity has no roles by default; the roles themselves are created by a migration
+    .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
+
+// The first admin (secret: user secrets / App Service settings). Checked at startup: half a configuration stops the app
+builder.Services.AddOptions<SeedOptions>()
+    .Bind(builder.Configuration.GetSection(SeedOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddScoped<IdentitySeeder>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -58,6 +68,12 @@ builder.Services.AddSingleton<IRandomSource, RandomSource>();
 builder.Services.AddScheduling(builder.Configuration);
 
 var app = builder.Build();
+
+// Creates the first admin, but only while the Seed settings are set; otherwise no database call at startup
+using (var scope = app.Services.CreateScope())
+{
+    await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().SeedAdminAsync();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

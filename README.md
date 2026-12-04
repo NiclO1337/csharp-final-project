@@ -472,7 +472,8 @@ Everything is on free tiers, with no paid logging. The full click-by-click guide
 - Create a resource group, an App Service plan (F1) and a web app with the .NET 11 runtime
 - Create the Azure SQL Database with the free offer
 - In the web app's **Environment variables**, add the connection string `DefaultConnection` and
-  the app settings `Seed__AdminEmail` and `Seed__AdminPassword` (names only, never the values in git)
+  the app settings `Seed__AdminEmail` and `Seed__AdminPassword` (names only, never the values in git).
+  The app creates the admin on its next start; then remove both settings again
 - Publish from Visual Studio and run the EF Core migrations against the Azure database
 - My domain at Cloudflare redirects `orbit.niclashugdahl.dev` to the Azure address
 
@@ -506,7 +507,7 @@ use the terminal:
 
 ```bash
 cd Orbit
-# Optional: an admin account is created at startup if these are set (user secrets, never in git)
+# Optional: an admin account (roles User + Admin) is created at startup if both are set (user secrets, never in git)
 dotnet user-secrets set "Seed:AdminEmail" "admin@example.com"
 dotnet user-secrets set "Seed:AdminPassword" "<a password of your own>"
 

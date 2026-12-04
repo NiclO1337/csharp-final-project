@@ -70,6 +70,15 @@ public class ApplicationDbContextTests
         Assert.True(property.IsNullable);
     }
 
+    [Fact]
+    public void Roles_SeedData_AreUserAdminAndTrial()
+    {
+        var roles = Entity(BuildModel(), typeof(IdentityRole)).GetSeedData()
+            .Select(role => $"{role[nameof(IdentityRole.Name)]}/{role[nameof(IdentityRole.NormalizedName)]}");
+
+        Assert.Equal(["Admin/ADMIN", "Trial/TRIAL", "User/USER"], roles.Order());
+    }
+
     [Theory]
     [InlineData(typeof(Card), false, nameof(Card.UserId), nameof(Card.IsArchived), nameof(Card.NextReviewDate))]
     [InlineData(typeof(ReviewLog), false, nameof(ReviewLog.CardId))]

@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
 using Orbit.Data;
+using Orbit.Models;
 
 namespace Orbit.Areas.Identity.Pages.Account;
 
@@ -110,7 +111,8 @@ public class RegisterModel : PageModel
 
             await _userStore.SetUserNameAsync(user, Input.Email, cancellationToken);
             await _emailStore.SetEmailAsync(user, Input.Email, cancellationToken);
-            var result = await _userManager.CreateAsync(user, Input.Password);
+            // Every new account gets the User role (M2), saved before sign-in so the login cookie includes it
+            var result = await _userManager.CreateWithRolesAsync(user, Input.Password, [AppRoles.User]);
 
             if (result.Succeeded)
             {

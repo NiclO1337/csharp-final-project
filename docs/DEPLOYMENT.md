@@ -164,6 +164,14 @@ Open the web app:
    settings the build plan needs (for example the seeded admin's email and
    password, and later an AI API key). **Secrets only go here**, never in
    `appsettings.json`.
+   - **First admin:** add `Seed__AdminEmail` and `Seed__AdminPassword`, publish,
+     open the site once (the app creates the admin when it starts) and log in
+     as the admin. Then **delete both settings** and Apply. The admin stays,
+     the password no longer sits in the settings, and the app no longer touches
+     the database when it starts (so a cold start doesn't wake it). Set both or
+     neither: only one of them stops the app with an error. If the email is
+     already registered as a normal account, the app does **not** make it an
+     admin (Log stream shows a warning).
 3. **Settings → Configuration → General settings**: **HTTPS Only: On**,
    Minimum TLS: 1.2 (default). Leave the rest.
 4. **Monitoring → App Service logs**

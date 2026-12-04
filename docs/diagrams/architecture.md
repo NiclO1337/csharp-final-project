@@ -53,7 +53,7 @@ flowchart TB
 | Controllers | Authorize, validate the input model, call **one** service, return a view or JSON | Talk to `DbContext` directly, hold business rules |
 | Services | Load and save with EF Core, always filtered by the logged-in `UserId`; call the pure rules; use `IClock` for "now" and "today" | Accept a `UserId` from the request |
 | `Services/Scheduling` | Pure calculations (R1–R20, R24): input in, result out | Touch the database, the clock, I/O or hidden randomness |
-| Data | `ApplicationDbContext`, migrations, seeding roles/admin and demo cards | Contain business rules |
+| Data | `ApplicationDbContext`, migrations (also the three roles), seeding the first admin and demo cards | Contain business rules |
 
 Arrows only point **downwards**: a lower layer never calls a higher one. This is what
 makes the scheduling rules easy to unit-test (they need no database and no clock).
