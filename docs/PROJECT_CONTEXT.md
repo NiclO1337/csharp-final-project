@@ -683,6 +683,11 @@ frameworks, tools and versions (CLAUDE.md, "Security"). The result goes here.
   8.0.32 / 9.0.21 / 10.0.13, 11.x not listed (11.0.0 shipped after the fix).
   Not reachable today (no email sender, confirmation code removed from our
   Register page); **re-check before S5**.
+- **Step 15 (2026-12-04):** EF Core 11 "What's new" and breaking changes. Nothing
+  security-related for our model. The only SQL Server item is Microsoft.Data.SqlClient 7.0, which was already
+  handled in step 4. The new card tables enforce ownership in the schema: `UserId` is required
+  and has a cascade FK to `AspNetUsers`. The per-user filtering itself (X1) is done in
+  `CardService` (step 21).
 
 ### Known risks and how we prevent them
 
@@ -849,6 +854,8 @@ actually use, for the presentation.
 | Feature | What it is | .NET 10 way | Where we use it | Step |
 |---------|-----------|-------------|-----------------|------|
 | SqlClient 7 package split (template) | Entra ID auth moved to `Microsoft.Data.SqlClient.Extensions.Azure` | Included in `Microsoft.Data.SqlClient` | Removed from the template in step 4 (we use SQL auth) | 4 |
+| Migration class names include the migration ID (EF Core 11 changed default) | `dotnet ef migrations add AddCards` generates the class `_20261204082605_AddCards` (the file name is unchanged) | Class name was just `AddCards` | Every migration from step 15 on. Our `.editorconfig` treats `Data/Migrations` as generated code, so the underscores don't break the build | 15 |
+| SQL Server compatibility level 160 by default (EF Core 11 changed default) | `UseSqlServer` now generates SQL for SQL Server 2022 (level 160) unless you call `UseCompatibilityLevel(...)` | Default was 150 (SQL Server 2019) | No code needed: LocalDB here is SQL Server 2025 (17.0) and Azure SQL supports 160. Checked 2026-12-04 | 15 |
 | *TODO* | | | | |
 
 Phase 1 (steps 8–14) used no .NET 11 features: everything there (`TimeProvider`,
@@ -932,7 +939,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 
 | # | Step | Covers | Check before committing | Suggested commit |
 |---|------|--------|-------------------------|------------------|
-| 15 | `Card`, `CardOption`, enums, EF configuration, migration | §6 | Migration reviewed; `database update` (Niclas) works | `add card entities` |
+| 15 | ✅ (2026-12-04) `Card`, `CardOption`, enums, EF configuration (`Data/Configurations/`, one `IEntityTypeConfiguration` per entity; max lengths as constants on the entities so view models can reuse them), migration `AddCards` | §6 | Migration reviewed; `database update` (Niclas) works | `add card entities` |
 | 16 | `ReviewLog`, `DailyPlan`, migration | §6 | Same | `add review log and daily plan` |
 | 17 | Roles (`User`, `Admin`, `Trial`) + `IdentitySeeder` (roles, first admin from user secrets); new users get `User` | M2, X9 | Admin can log in; a new user has `User` | `add roles and admin seed` |
 | 18 | Layout: navbar, footer, design tokens in `site.css`, dark/light toggle (`theme.js`), mascot placeholder | M12, M13 | Both themes; keyboard focus visible | `add layout and themes` |
