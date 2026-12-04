@@ -940,7 +940,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | # | Step | Covers | Check before committing | Suggested commit |
 |---|------|--------|-------------------------|------------------|
 | 15 | ✅ (2026-12-04) `Card`, `CardOption`, enums, EF configuration (`Data/Configurations/`, one `IEntityTypeConfiguration` per entity; max lengths as constants on the entities so view models can reuse them), migration `AddCards` | §6 | Migration reviewed; `database update` (Niclas) works | `add card entities` |
-| 16 | `ReviewLog`, `DailyPlan`, migration | §6 | Same | `add review log and daily plan` |
+| 16 | ✅ (2026-12-04) `ReviewLog`, `DailyPlan`, `ReviewSource`, EF configuration, migration `AddReviewLogsAndDailyPlans`. No navigation properties yet: add `ReviewLog.Card` when a query needs it (step 25/26). That changes no schema, so no migration | §6 | Same | `add review log and daily plan` |
 | 17 | Roles (`User`, `Admin`, `Trial`) + `IdentitySeeder` (roles, first admin from user secrets); new users get `User` | M2, X9 | Admin can log in; a new user has `User` | `add roles and admin seed` |
 | 18 | Layout: navbar, footer, design tokens in `site.css`, dark/light toggle (`theme.js`), mascot placeholder | M12, M13 | Both themes; keyboard focus visible | `add layout and themes` |
 | 19 | Localization: `.resx` en/sv, culture cookie, flag toggle, `CultureController` with local redirect | M11, X3, X8 | Switch language; reload keeps it; `returnUrl=https://evil` is rejected | `add localization` |

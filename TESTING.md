@@ -68,7 +68,7 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 
 | File | What is tested | Tests | Result |
 |------|----------------|:-----:|--------|
-| `Data/ApplicationDbContextTests.cs` | The EF model matches the data model (§6): question 300 / answer 150 / option 150 characters, all required; deleting a user deletes their cards, deleting a card deletes its options; a card without a due date (waiting room) is allowed; the "due today" index on user, archived and due date | 7 | ✅ Pass (2026-12-04) |
+| `Data/ApplicationDbContextTests.cs` | The EF model matches the data model (§6): question 300 / answer 150 / option 150 characters, all required; deleting a user deletes their cards and daily plans, deleting a card deletes its options and answer history; the answer history has no user id (only reached through the card); a card without a due date (waiting room) is allowed; indexes: "due today" on cards, card and app day on the history, one daily plan per user and day (unique) | 13 | ✅ Pass (2026-12-04) |
 | `Models/ErrorViewModelTests.cs` | The error page shows the request id only when there is one (no other internals) | 3 | ✅ Pass (2026-12-03) |
 | `Options/SchedulerOptionsTests.cs` | The rule values pass startup validation; a missing setting, a 0-day interval, no intervals, 100 % fuzz, round size 0, a negative merge, max goal below min goal and a re-activate orbit that doesn't exist all fail | 12 | ✅ Pass (2026-12-03) |
 | `Services/AppClockTests.cs` | `UtcNow` comes from the `TimeProvider`; "today" changes to the next app day when time passes 04:00 | 2 | ✅ Pass (2026-12-03) |
@@ -106,6 +106,7 @@ Run the real app in memory with `WebApplicationFactory` (package to be approved 
 |------|------|--------|
 | 2026-12-03 | 14 (end of phase 1) | 191 passed, 0 failed, 0 skipped |
 | 2026-12-04 | 15 | 198 passed, 0 failed, 0 skipped |
+| 2026-12-04 | 16 | 204 passed, 0 failed, 0 skipped |
 
 TODO: record the final run before the presentation (step 40).
 

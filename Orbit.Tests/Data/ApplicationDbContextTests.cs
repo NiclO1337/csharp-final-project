@@ -20,8 +20,8 @@ public class ApplicationDbContextTests
         return context.GetService<IDesignTimeModel>().Model;
     }
 
-    private static IEntityType Entity<T>(IModel model) =>
-        model.FindEntityType(typeof(T)) ?? throw new InvalidOperationException($"{typeof(T).Name} is not in the model.");
+    private static IEntityType Entity(IModel model, Type type) =>
+        model.FindEntityType(type) ?? throw new InvalidOperationException($"{type.Name} is not in the model.");
 
     [Theory]
     [InlineData(typeof(Card), nameof(Card.Question), 300)]
@@ -29,50 +29,56 @@ public class ApplicationDbContextTests
     [InlineData(typeof(CardOption), nameof(CardOption.Text), 150)]
     public void TextColumn_Spec_IsRequiredWithMaxLength(Type entity, string propertyName, int expectedMaxLength)
     {
-        var property = BuildModel().FindEntityType(entity)?.FindProperty(propertyName);
+        var property = Entity(BuildModel(), entity).FindProperty(propertyName);
 
         Assert.NotNull(property);
         Assert.False(property.IsNullable);
         Assert.Equal(expectedMaxLength, property.GetMaxLength());
     }
 
-    [Fact]
-    public void Card_DeletingUser_DeletesCards()
+    [Theory]
+    [InlineData(typeof(Card), typeof(IdentityUser), nameof(Card.UserId))]
+    [InlineData(typeof(CardOption), typeof(Card), nameof(CardOption.CardId))]
+    [InlineData(typeof(ReviewLog), typeof(Card), nameof(ReviewLog.CardId))]
+    [InlineData(typeof(DailyPlan), typeof(IdentityUser), nameof(DailyPlan.UserId))]
+    public void ForeignKey_DeletingOwner_DeletesDependents(Type dependent, Type owner, string foreignKeyName)
     {
         var foreignKey = Assert.Single(
-            Entity<Card>(BuildModel()).GetForeignKeys(),
-            fk => fk.PrincipalEntityType.ClrType == typeof(IdentityUser));
+            Entity(BuildModel(), dependent).GetForeignKeys(),
+            fk => fk.PrincipalEntityType.ClrType == owner);
 
-        Assert.Equal([nameof(Card.UserId)], foreignKey.Properties.Select(p => p.Name));
+        Assert.Equal([foreignKeyName], foreignKey.Properties.Select(p => p.Name));
         Assert.True(foreignKey.IsRequired);
         Assert.Equal(DeleteBehavior.Cascade, foreignKey.DeleteBehavior);
     }
 
     [Fact]
-    public void CardOption_DeletingCard_DeletesOptions()
+    public void ReviewLog_Owner_IsOnlyReachedThroughTheCard()
     {
-        var foreignKey = Assert.Single(Entity<CardOption>(BuildModel()).GetForeignKeys());
+        var reviewLog = Entity(BuildModel(), typeof(ReviewLog));
 
-        Assert.Equal(typeof(Card), foreignKey.PrincipalEntityType.ClrType);
-        Assert.Equal(DeleteBehavior.Cascade, foreignKey.DeleteBehavior);
+        Assert.Single(reviewLog.GetForeignKeys());
+        Assert.Null(reviewLog.FindProperty("UserId"));
     }
 
     [Fact]
     public void Card_NextReviewDate_IsNullableForTheWaitingRoom()
     {
-        var property = Entity<Card>(BuildModel()).FindProperty(nameof(Card.NextReviewDate));
+        var property = Entity(BuildModel(), typeof(Card)).FindProperty(nameof(Card.NextReviewDate));
 
         Assert.NotNull(property);
         Assert.True(property.IsNullable);
     }
 
-    [Fact]
-    public void Card_DueCardsIndex_CoversUserArchivedAndDueDate()
+    [Theory]
+    [InlineData(typeof(Card), false, nameof(Card.UserId), nameof(Card.IsArchived), nameof(Card.NextReviewDate))]
+    [InlineData(typeof(ReviewLog), false, nameof(ReviewLog.CardId))]
+    [InlineData(typeof(ReviewLog), false, nameof(ReviewLog.AppDate))]
+    [InlineData(typeof(DailyPlan), true, nameof(DailyPlan.UserId), nameof(DailyPlan.AppDate))]
+    public void Index_Spec_Exists(Type entity, bool isUnique, params string[] columns)
     {
-        string[] expected = [nameof(Card.UserId), nameof(Card.IsArchived), nameof(Card.NextReviewDate)];
-
         Assert.Contains(
-            Entity<Card>(BuildModel()).GetIndexes(),
-            index => index.Properties.Select(p => p.Name).SequenceEqual(expected));
+            Entity(BuildModel(), entity).GetIndexes(),
+            index => index.IsUnique == isUnique && index.Properties.Select(p => p.Name).SequenceEqual(columns));
     }
 }

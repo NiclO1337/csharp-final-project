@@ -10,6 +10,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
     public DbSet<CardOption> CardOptions => Set<CardOption>();
 
+    public DbSet<ReviewLog> ReviewLogs => Set<ReviewLog>();
+
+    public DbSet<DailyPlan> DailyPlans => Set<DailyPlan>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         // Identity's tables first, then ours from Data/Configurations

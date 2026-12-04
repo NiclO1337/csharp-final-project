@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204082605_AddCards";
+    public override string LastMigrationId => "20261204091040_AddReviewLogsAndDailyPlans";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -311,6 +311,76 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("CardOptions");
             });
 
+        modelBuilder.Entity("Orbit.Models.DailyPlan", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateOnly>("AppDate")
+                    .HasColumnType("date");
+
+                b.Property<int>("ExtraNewIntroduced")
+                    .HasColumnType("int");
+
+                b.Property<int>("Goal")
+                    .HasColumnType("int");
+
+                b.Property<int>("NewCardsIntroduced")
+                    .HasColumnType("int");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(450)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId", "AppDate")
+                    .IsUnique();
+
+                b.ToTable("DailyPlans");
+            });
+
+        modelBuilder.Entity("Orbit.Models.ReviewLog", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateTime>("AnsweredAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateOnly>("AppDate")
+                    .HasColumnType("date");
+
+                b.Property<int>("BoxAfter")
+                    .HasColumnType("int");
+
+                b.Property<int>("BoxBefore")
+                    .HasColumnType("int");
+
+                b.Property<int>("CardId")
+                    .HasColumnType("int");
+
+                b.Property<int>("Source")
+                    .HasColumnType("int");
+
+                b.Property<bool>("WasCorrect")
+                    .HasColumnType("bit");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AppDate");
+
+                b.HasIndex("CardId");
+
+                b.ToTable("ReviewLogs");
+            });
+
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
             {
                 b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -375,6 +445,24 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Orbit.Models.Card", null)
                     .WithMany("Options")
+                    .HasForeignKey("CardId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Orbit.Models.DailyPlan", b =>
+            {
+                b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Orbit.Models.ReviewLog", b =>
+            {
+                b.HasOne("Orbit.Models.Card", null)
+                    .WithMany()
                     .HasForeignKey("CardId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
