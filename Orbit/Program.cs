@@ -1,5 +1,8 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Orbit;
 using Orbit.Data;
 using Orbit.Data.Seed;
 using Orbit.Options;
@@ -47,7 +50,23 @@ builder.Services.ConfigureApplicationCookie(options =>
     // The login cookie is only ever sent over HTTPS (HttpOnly and SameSite=Lax are already the defaults)
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+    // Every POST/PUT/DELETE to an MVC controller must carry the antiforgery token (X3); GET is never checked
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+
+// UI language (M11): texts from Resources/SharedResource*.resx
+builder.Services.AddLocalization(options => options.ResourcesPath = SharedResource.ResourcesPath);
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    string[] cultures = [.. AppCultures.Supported];
+    options.SetDefaultCulture(AppCultures.Default)
+        .AddSupportedCultures(cultures)
+        .AddSupportedUICultures(cultures);
+
+    // Only the culture cookie (flag button) or, on a first visit, the browser's language decide; no ?culture= in URLs
+    var queryStringProvider = options.RequestCultureProviders.OfType<QueryStringRequestCultureProvider>().Single();
+    options.RequestCultureProviders.Remove(queryStringProvider);
+});
 
 // App day settings, checked at startup so a typo in the time zone stops the app instead of failing later
 builder.Services.AddOptions<TimeOptions>()
@@ -88,6 +107,7 @@ else
 }
 
 app.UseHttpsRedirection();
+app.UseRequestLocalization();
 app.UseRouting();
 
 app.UseAuthorization();

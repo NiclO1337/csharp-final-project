@@ -68,6 +68,9 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 
 | File | What is tested | Tests | Result |
 |------|----------------|:-----:|--------|
+| `AppCulturesTests.cs` | Only exactly `en` and `sv` are accepted (not `SV`, `sv-SE`, `de`, empty); the flag switches to the other language; language names in their own language | 11 | ✅ Pass (2026-12-04) |
+| `SharedResourceTests.cs` | The English texts load through the app's localizer and none is empty; every English text has a non-empty Swedish translation, and Swedish has no extra keys | 2 | ✅ Pass (2026-12-04) |
+| `Controllers/CultureControllerTests.cs` | X8: the flag goes back to a local page (query string kept); foreign, protocol-relative, backslash, `javascript:` and missing return URLs go to the start page instead (no error); the cookie is HttpOnly, Secure, SameSite=Lax and lasts a year; an unsupported culture gives 400 and no cookie | 14 | ✅ Pass (2026-12-04) |
 | `Data/ApplicationDbContextTests.cs` | The EF model matches the data model (§6): the roles User, Admin and Trial are created by a migration; question 300 / answer 150 / option 150 characters, all required; deleting a user deletes their cards and daily plans, deleting a card deletes its options and answer history; the answer history has no user id (only reached through the card); a card without a due date (waiting room) is allowed; indexes: "due today" on cards, card and app day on the history, one daily plan per user and day (unique) | 14 | ✅ Pass (2026-12-04) |
 | `Models/ErrorViewModelTests.cs` | The error page shows the request id only when there is one (no other internals) | 3 | ✅ Pass (2026-12-03) |
 | `Options/SeedOptionsTests.cs` | The admin seed settings: both empty (or left blank) = no seeding, both set = seeding; only one of them stops the app at startup | 6 | ✅ Pass (2026-12-04) |
@@ -112,6 +115,7 @@ Run the real app in memory with `WebApplicationFactory` (package to be approved 
 | 2026-12-04 | 16 | 204 passed, 0 failed, 0 skipped |
 | 2026-12-04 | 17 | 211 passed, 0 failed, 0 skipped |
 | 2026-12-04 | 18c | 220 passed, 0 failed, 0 skipped |
+| 2026-12-04 | 19 | 247 passed, 0 failed, 0 skipped |
 
 TODO: record the final run before the presentation (step 40).
 
@@ -414,7 +418,7 @@ Each risk in [`docs/PROJECT_CONTEXT.md` §9](docs/PROJECT_CONTEXT.md#9-security)
 | X5 | Text is never run as code | Create a card with `<img src=x onerror=alert(1)>` and `' OR 1=1 --` as question, answer and option; study it | Shown as plain text everywhere, no script runs, no database error | Not tested yet |
 | X6 | Brute-force login | 5 wrong passwords | Locked for 5 minutes | Not tested yet |
 | X7 | Weak passwords | Register with a 7-character password | Refused | Not tested yet |
-| X8 | Open redirect | `/Culture/Set?returnUrl=https://example.com` and the same on login | Stays on the site | Not tested yet |
+| X8 | Open redirect | In DevTools, change the flag form's hidden `returnUrl` to `https://example.com` (also `//example.com`), then click the flag; the same with `?returnUrl=https://example.com` on login | Language changes, but you stay on the site (start page) | Not tested yet |
 | X9 | No secrets in the repo | Search the repo history for passwords and connection strings | Only the LocalDB connection string (no secret) | Not tested yet |
 | X10 | Errors don't leak internals | Open a bad id; stop the database | Friendly page with only a request id; no stack trace, query or path | Not tested yet |
 | X12 | No known vulnerable dependencies | `dotnet list package --vulnerable --include-transitive` | None | Clean on 2026-12-02; re-run in step 38 |

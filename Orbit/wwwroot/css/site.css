@@ -373,8 +373,8 @@ body {
 }
 
 .orbit-icon {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
   fill: currentColor;
   stroke: currentColor;
   stroke-width: 2px;
@@ -383,6 +383,13 @@ body {
 
 .orbit-icon-moon {
   stroke: none;
+}
+
+/* Language flag: a round crop of the flag inside the round button */
+.orbit-flag {
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 50%;
 }
 
 /* Show the theme you can switch to: a moon in light mode, a sun in dark mode */

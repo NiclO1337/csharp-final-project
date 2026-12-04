@@ -475,6 +475,7 @@ csharp-final-project/                (repo root)
   readme-assets/   wireframes/, screenshots/
   Orbit/                             ASP.NET Core MVC project
     Areas/Identity/                  Identity UI (scaffolded pages only where we customize them)
+    AppCultures.cs, SharedResource.cs  supported UI languages; marker type for the shared .resx texts
     Controllers/                     MVC controllers, thin
     Controllers/Api/                 JSON endpoints for fetch(), thin
     Services/                        application services (use DbContext, IClock)
@@ -694,6 +695,13 @@ frameworks, tools and versions (CLAUDE.md, "Security"). The result goes here.
   (seed password only in user secrets / App Service settings), and role changes reaching
   the login cookie late (roles are copied into the cookie at sign-in; the security stamp
   check refreshes them every 30 minutes by default) → handle in steps 33–34.
+- **Step 19 (2026-12-04):** no localization changes in ASP.NET Core 11. OWASP Unvalidated
+  Redirects cheat sheet + Microsoft "Prevent open redirect attacks": redirect only to local
+  URLs. Pitfall in the common culture-switch sample: `LocalRedirect(returnUrl)` **throws** on a
+  foreign URL (500), so we check `Url.IsLocalUrl` first and fall back to the start page. The
+  culture value is checked against the supported list before it goes into the cookie; the
+  cookie is HttpOnly, Secure, SameSite=Lax. The framework already limits how many
+  Accept-Language values it tries (3).
 - **Step 15 (2026-12-04):** EF Core 11 "What's new" and breaking changes. Nothing
   security-related for our model. The only SQL Server item is Microsoft.Data.SqlClient 7.0, which was already
   handled in step 4. The new card tables enforce ownership in the schema: `UserId` is required
@@ -706,12 +714,12 @@ frameworks, tools and versions (CLAUDE.md, "Security"). The result goes here.
 |---|------|-----------------------|-------------------|--------|-----------|
 | X1 | **Broken access control / IDOR:** a user reads, answers, edits or deletes another user's card by changing an id | `/Cards/*`, `/Constellation`, `/api/study/*` | Every query filters on `UserId` from the logged-in user; missing or someone else's card → 404. `[Authorize]` on all user controllers. Integration tests | OWASP A01 | 21, 26, 36 |
 | X2 | **Privilege escalation:** a non-admin reaches admin pages, or an admin removes their own admin role / deletes themselves | `/Admin` | `[Authorize(Roles = "Admin")]` on the whole controller; self-protection in `AdminUserService`; tests | OWASP A01 | 33–34, 36 |
-| X3 | **CSRF** on state-changing requests | All POST forms, `POST /api/study/answer`, `/Culture/Set` | MVC forms: antiforgery is automatic; `[ValidateAntiForgeryToken]` / `AutoValidateAntiforgeryToken`. `fetch()` sends the token in the `RequestVerificationToken` header. No state changes on GET | Microsoft Learn (anti-request-forgery) | 19, 27 |
+| X3 | **CSRF** on state-changing requests | All POST forms, `POST /api/study/answer`, `/Culture/Set` | ✅ (step 19) Global `AutoValidateAntiforgeryTokenAttribute` filter: every non-GET MVC action needs the token, so none can forget it; Razor Pages check it by default. `fetch()` sends the token in the `RequestVerificationToken` header. No state changes on GET | Microsoft Learn (anti-request-forgery) | 19, 27 |
 | X4 | **Client-side tampering:** the client claims "correct", picks its orbit, or sends someone else's `UserId` | Study API | The server checks the answer and computes orbit/date (R21). DTOs contain no `UserId`, `Box` or dates | OWASP A01/A06 | 26–27 |
 | X5 | **XSS** via card text (question, answer, options) | Cards list, study page, Constellation | Razor encodes output by default; **never `Html.Raw`** on user data; study.js uses `textContent`, **never `innerHTML`**, for card text | Microsoft Learn; OWASP A05 | 22, 28 |
 | X6 | **Brute-force login** | `/Identity/Account/Login` | ✅ (step 6) Lockout enabled. The default Identity UI login calls `PasswordSignInAsync(..., lockoutOnFailure: false)`, so the Login page is scaffolded with `true`; the default lockout options (5 attempts, 5 min, also for new users) are written out in `Program.cs` | Microsoft Learn (Identity config) | 6 |
 | X7 | **Weak passwords** | Register | ✅ (step 6) Identity's default complexity rules + minimum **8** characters (§16 #41); max 100 (`StringLength` on the Register form). The minimum lives only in `PasswordOptions`, not in the form attribute | Microsoft Learn | 6 |
-| X8 | **Open redirect** via `returnUrl` | `/Culture/Set`, login | Only redirect with `LocalRedirect` / `Url.IsLocalUrl` | OWASP | 19 |
+| X8 | **Open redirect** via `returnUrl` | `/Culture/Set`, login | ✅ (step 19, `/Culture/Set`) `Url.IsLocalUrl` first, else the start page; then `LocalRedirect` (which alone would throw a 500 on a foreign URL). Unit-tested with foreign, `//`, `/\` and `javascript:` URLs. Login: Identity's scaffolded page already uses `LocalRedirect` (check in step 36) | OWASP | 19 |
 | X9 | **Secrets in the repo** (connection string, admin password, later AI key) | Config | LocalDB string only in `appsettings.json` (no secret). Dev secrets → user secrets. Prod → App Service settings. Nothing secret in git | OWASP A02/A04 | 7, 17 |
 | X10 | **Security misconfiguration / leaking internals** | Error handling | Production uses the error page (no stack traces), HTTPS only, HSTS (template default), the developer exception page only in Development. ✅ (step 7a) Removed the template's "Development Mode" text from `Error.cshtml` (it told visitors about `ASPNETCORE_ENVIRONMENT`); only the request id is shown | OWASP A02, A10 | 7, 38 |
 | X11 | **Mishandling exceptions:** half-saved state when something fails mid-request | Answer handling | Answer + log + archive saved in **one** `SaveChangesAsync`; catch only specific exceptions; never continue with half-loaded data | OWASP A10 | 26 |
@@ -961,7 +969,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 18b | ✅ (2026-12-04) Theme styles: §8 tokens (light + dark) mapped to Bootstrap variables, typography, shape language (cards, buttons, inputs; eyebrows, notices and the other signature elements come with the screens that use them), focus styles, reduced motion; template CSS removed. Contrast of the new hover/focus pairs checked (all AA) | M12 | Pages readable; focus visible | `add theme styles` |
 | 18c | ✅ (2026-12-04) Layout: skip link, floating navbar (Ping placeholder logo, current page pill), login part, footer | M12, M13 | Keyboard: skip link + focus visible | `add layout` |
 | 18d | ✅ (2026-12-04) Theme toggle (`theme.js` + `localStorage`, no flash, follows the system setting until chosen). `theme.js` is a blocking file in `<head>`, not an inline script (keeps a future CSP simple); only `light`/`dark` are accepted from storage; the button is hidden without JavaScript and is a toggle button (`aria-pressed`) labelled "Dark mode" | M12 | Both themes; reload keeps the choice | `add theme toggle` |
-| 19 | Localization: `.resx` en/sv, culture cookie, flag toggle, `CultureController` with local redirect | M11, X3, X8 | Switch language; reload keeps it; `returnUrl=https://evil` is rejected | `add localization` |
+| 19 | ✅ (2026-12-04) Localization: `.resx` en/sv, culture cookie, flag toggle, `CultureController` with local redirect. One shared resource (`Resources/SharedResource.resx` + `.sv.resx`, named keys, a comment per key saying where it is used); views get `Localizer` from `_ViewImports`; a test fails if a Swedish text is missing. Language = culture cookie, else the browser's language; the `?culture=` query string is switched off. Layout, navbar and error page translated; landing/privacy (step 20) and Identity pages (step 35) later. Global `AutoValidateAntiforgeryTokenAttribute` for all MVC POSTs. Language and theme buttons sit **inside** the collapsing menu, before the account links (Niclas, 2026-12-04: rarely switched, so they don't need a place in the phone bar) | M11, X3, X8 | Switch language; reload keeps it; `returnUrl=https://evil` is rejected | `add localization` |
 | 20 | Landing page + "How it works" page (English text from `info-page-content.md`, Swedish later) + privacy page | M9 | Pages readable on phone and desktop | `add landing and info pages` |
 
 ### Phase 3 – Cards

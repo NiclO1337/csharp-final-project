@@ -1,0 +1,37 @@
+@using System.Globalization
+@{
+    // The button shows the language you can switch to, named in that language ("Svenska" / "English")
+    var target = AppCultures.SwitchTarget(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+    var targetName = AppCultures.NativeName(target);
+    var returnUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
+}
+@* A form, not a link: changing a setting is a POST with an antiforgery token (X3). The flag colours are the
+   official flag colours, so they are the one exception to "colours come from the design tokens". *@
+<form method="post" asp-area="" asp-controller="Culture" asp-action="Set">
+    <input type="hidden" name="culture" value="@target" />
+    <input type="hidden" name="returnUrl" value="@returnUrl" />
+    <button type="submit" class="btn orbit-icon-button" title="@targetName" lang="@target">
+        @if (target == "sv")
+        {
+            <svg class="orbit-flag" viewBox="0 0 16 10" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+                <rect width="16" height="10" fill="#006AA7" />
+                <rect x="5" width="2" height="10" fill="#FECC00" />
+                <rect y="4" width="16" height="2" fill="#FECC00" />
+            </svg>
+        }
+        else
+        {
+            <svg class="orbit-flag" viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+                <clipPath id="flag-uk-diagonals">
+                    <path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" />
+                </clipPath>
+                <rect width="60" height="30" fill="#012169" />
+                <path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6" />
+                <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#flag-uk-diagonals)" stroke="#C8102E" stroke-width="4" />
+                <path d="M30,0 v30 M0,15 h60" stroke="#FFFFFF" stroke-width="10" />
+                <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6" />
+            </svg>
+        }
+        <span class="visually-hidden">@targetName</span>
+    </button>
+</form>

@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,37 +11,39 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    @* TODO (step 19): move all text in this layout and its partials into .resx resources *@
-    <a class="visually-hidden-focusable orbit-skip-link" href="#main">Skip to main content</a>
+    <a class="visually-hidden-focusable orbit-skip-link" href="#main">@Localizer["SkipToContent"]</a>
 
     <header class="orbit-header">
-        <nav class="navbar navbar-expand-md orbit-navbar" aria-label="Main">
+        <nav class="navbar navbar-expand-md orbit-navbar" aria-label="@Localizer["MainNavigation"]">
             <div class="container-fluid">
                 <a class="navbar-brand orbit-brand" asp-area="" asp-controller="Home" asp-action="Index">
                     <partial name="_PingLogo" />
                     Orbit
                 </a>
-                @* Always visible (outside the collapsing menu): last in the bar on desktop, next to the Menu button on phones *@
-                <button type="button" id="theme-toggle" class="btn orbit-icon-button ms-auto order-md-last ms-md-2"
-                        aria-label="Dark mode" aria-pressed="false" hidden>
-                    <svg class="orbit-icon orbit-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                        <mask id="moon-cut">
-                            <rect width="24" height="24" fill="white" />
-                            <circle cx="17" cy="7" r="6.5" fill="black" />
-                        </mask>
-                        <circle cx="12" cy="12" r="8.5" mask="url(#moon-cut)" />
-                    </svg>
-                    <svg class="orbit-icon orbit-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                        <circle cx="12" cy="12" r="4" />
-                        <path d="M12 2.5v2.5M12 19v2.5M2.5 12h2.5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" />
-                    </svg>
-                </button>
-                <button class="navbar-toggler ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#main-menu"
-                        aria-controls="main-menu" aria-expanded="false" aria-label="Menu">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-menu"
+                        aria-controls="main-menu" aria-expanded="false" aria-label="@Localizer["Menu"]">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="main-menu">
                     @* Page links are added in the steps that build each page (Dashboard, Your cards, Constellation, How it works, Admin) *@
+                    @* Settings: language and theme, before the account links (wireframe order) *@
+                    <div class="d-flex gap-2 ms-md-auto me-md-2 my-2 my-md-0">
+                        <partial name="_CulturePartial" />
+                        <button type="button" id="theme-toggle" class="btn orbit-icon-button"
+                                aria-label="@Localizer["DarkMode"]" aria-pressed="false" hidden>
+                            <svg class="orbit-icon orbit-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <mask id="moon-cut">
+                                    <rect width="24" height="24" fill="white" />
+                                    <circle cx="17" cy="7" r="6.5" fill="black" />
+                                </mask>
+                                <circle cx="12" cy="12" r="8.5" mask="url(#moon-cut)" />
+                            </svg>
+                            <svg class="orbit-icon orbit-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2.5v2.5M12 19v2.5M2.5 12h2.5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" />
+                            </svg>
+                        </button>
+                    </div>
                     <partial name="_LoginPartial" />
                 </div>
             </div>
@@ -54,7 +56,7 @@
 
     <footer class="orbit-footer">
         <div class="container">
-            &copy; 2026 Orbit · <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2026 Orbit · <a asp-area="" asp-controller="Home" asp-action="Privacy">@Localizer["Privacy"]</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="SkipToContent" xml:space="preserve">
+    <value>Hoppa till huvudinnehållet</value>
+    <comment>Layout: skip link, first thing keyboard users reach</comment>
+  </data>
+  <data name="MainNavigation" xml:space="preserve">
+    <value>Huvudmeny</value>
+    <comment>Layout: aria-label of the navbar (screen readers add "navigation")</comment>
+  </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Meny</value>
+    <comment>Layout: label of the menu button on phones</comment>
+  </data>
+  <data name="DarkMode" xml:space="preserve">
+    <value>Mörkt läge</value>
+    <comment>Layout: label of the theme toggle button (on/off)</comment>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>Integritet</value>
+    <comment>Layout: footer link to the privacy page</comment>
+  </data>
+  <data name="ManageAccount" xml:space="preserve">
+    <value>Hantera ditt konto</value>
+    <comment>Navbar: tooltip on the email link</comment>
+  </data>
+  <data name="LogOut" xml:space="preserve">
+    <value>Logga ut</value>
+    <comment>Navbar: button</comment>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>Skapa konto</value>
+    <comment>Navbar: link for visitors</comment>
+  </data>
+  <data name="LogIn" xml:space="preserve">
+    <value>Logga in</value>
+    <comment>Navbar: link for visitors</comment>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>Fel</value>
+    <comment>Error page: browser tab title</comment>
+  </data>
+  <data name="ErrorHeading" xml:space="preserve">
+    <value>Något gick fel</value>
+    <comment>Error page: heading</comment>
+  </data>
+  <data name="ErrorMessage" xml:space="preserve">
+    <value>Ett fel uppstod när din begäran behandlades.</value>
+    <comment>Error page: text under the heading</comment>
+  </data>
+  <data name="ErrorRequestId" xml:space="preserve">
+    <value>Referens-id:</value>
+    <comment>Error page: label before the id that helps find the error in the logs</comment>
+  </data>
+</root>
