@@ -41,6 +41,6 @@ public sealed class IdentitySeeder(
                 "Could not seed the admin account: " + string.Join(", ", result.Errors.Select(e => e.Code)));
         }
 
-        logger.LogInformation("Seeded the first admin account. Remove the Seed settings now.");
+        logger.LogInformation("Seeded the first admin account. You can now delete the Seed:AdminEmail and Seed:AdminPassword settings (the code stays).");
     }
 }

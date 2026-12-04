@@ -149,11 +149,11 @@ Tested on the deployed site (and LocalDB during development), not only in Visual
 
 | Action | Expected result | Result |
 |--------|-----------------|--------|
-| Register with a new placeholder email and a valid password | Logged in straight away (no email confirmation), role `User`, empty dashboard | Not tested yet |
+| Register with a new placeholder email and a valid password | Logged in straight away (no email confirmation), role `User`, empty dashboard | Logged in + role `User`: PASS (2026-12-04). Empty dashboard: not built yet (step 30) |
 | Register with an email that already exists | Refused with a clear message | Not tested yet |
 | Start the app with `Seed:AdminEmail` + `Seed:AdminPassword` in user secrets, log in with them | Admin account exists with roles `User` and `Admin` (check `AspNetUserRoles`) | PASS |
 | Register a normal account first, then start the app with that email as `Seed:AdminEmail` | The account is **not** made admin; a warning is logged | PASS |
-| Set only `Seed:AdminEmail` (no password) and start the app | The app stops with "Set both Seed:AdminEmail and Seed:AdminPassword, or neither." | Not tested yet |
+| Set only `Seed:AdminEmail` (no password) and start the app | The app stops with "Set both Seed:AdminEmail and Seed:AdminPassword, or neither." | PASS |
 | Log in with the right password | Dashboard opens | Not tested yet |
 | Log in with a wrong password 5 times | Account locked for 5 minutes, message says so | Not tested yet |
 | Log out | Back on the landing page; protected pages ask for login again | Not tested yet |
