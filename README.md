@@ -510,7 +510,7 @@ cd Orbit
 dotnet user-secrets set "Seed:AdminEmail" "admin@example.com"
 dotnet user-secrets set "Seed:AdminPassword" "<a password of your own>"
 
-dotnet tool install --global dotnet-ef   # once
+dotnet tool restore                      # once: dotnet-ef 11.0.0 from Orbit/dotnet-tools.json
 dotnet ef database update                # creates the local database
 dotnet run                               # start the app
 cd ..

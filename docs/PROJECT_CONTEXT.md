@@ -1046,7 +1046,9 @@ Full click-by-click guide: **`docs/DEPLOYMENT.md`**. Summary:
 3. **Database:** Azure SQL Database **free offer**, "Auto-pause the database
    until next month", SQL authentication, firewall: Azure services + Niclas's
    IP. Tables created with `dotnet ef database update --connection "…"` from
-   Niclas's PC after each deploy that adds a migration. Development uses LocalDB
+   Niclas's PC **before** publishing code that adds a migration (decided
+   2026-12-04: our migrations only add, so the old code keeps working; the
+   other order gives 500 errors until the tables exist). Development uses LocalDB
    (separate database).
 4. **After each deploy:** open the site (first load can take 30–60 s), register
    a test user with a placeholder email, create and answer a card, check Log

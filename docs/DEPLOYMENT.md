@@ -180,7 +180,10 @@ Open the web app:
 ## 4. Create the tables in Azure SQL (run migrations from your PC)
 
 The database starts empty. Apply our EF Core migrations to it once, and again
-after every deploy that adds a migration.
+**before** publishing code that comes with a new migration (section 5). Our
+migrations only add tables and columns, which the live code ignores, so
+migrating first is safe. Publishing first would make the new code query tables
+that don't exist yet (500 errors until you migrate).
 
 1. Your PC's IP must be allowed in the SQL server firewall (added in 3.2). If
    your IP changed: SQL server → **Security → Networking** → **Add your client
@@ -190,8 +193,10 @@ after every deploy that adds a migration.
    dotnet ef database update --project Orbit --connection "<Azure SQL connection string>"
    ```
    Paste the connection string only into this command. Never save it in a
-   file in the repo. (`dotnet ef` needs the `dotnet-ef` tool:
-   `dotnet tool install --global dotnet-ef`.)
+   file in the repo. (`dotnet ef` needs the `dotnet-ef` tool, in the same
+   version as our EF Core packages:
+   `dotnet tool install --global dotnet-ef --version 11.0.0`. The repo's tool
+   manifest is in `Orbit/`, so it isn't found from the repo root.)
 3. Expected result: "Done." If it times out, the database was probably asleep:
    wait 1 minute and run it again.
 4. Close any tool that is still connected to the Azure database, so it can
@@ -286,16 +291,16 @@ wake up both the app and the database.
 
 ## 8. Keeping it free: checklist
 
-- [ ] App Service plan is **F1 (Free)**
-- [ ] SQL database shows **free offer applied** and **Auto-pause the database
+- [x] App Service plan is **F1 (Free)**
+- [x] SQL database shows **free offer applied** and **Auto-pause the database
       until next month**
-- [ ] **Application Insights not enabled**; no Log Analytics workspace in
+- [x] **Application Insights not enabled**; no Log Analytics workspace in
       `rg-orbit`
-- [ ] No **Diagnostic settings** on the web app or database
-- [ ] Blob logging **off**; filesystem logging only temporarily
-- [ ] No other Free web apps in the same region eating the 60 CPU min/day
-- [ ] No tools left connected to the Azure database
-- [ ] Budget alert set up in Cost Management
+- [x] No **Diagnostic settings** on the web app or database
+- [x] Blob logging **off**; filesystem logging only temporarily
+- [x] No other Free web apps in the same region eating the 60 CPU min/day
+- [x] No tools left connected to the Azure database
+- [x] Budget alert set up in Cost Management
 - [ ] Look in `rg-orbit` now and then: it should only contain the **SQL
       server**, the **SQL database**, the **App Service plan** and the **App
       Service**. Anything else (for example an Application Insights or Log
