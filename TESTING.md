@@ -81,6 +81,7 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 | `Services/Scheduling/DailyPlannerTests.cs` | R11: due ≥ goal → no new cards (the rest rolls over, R14); goal 30, due 12, waiting 40 → 18 new; only 5 waiting → 5; a fresh start fills the goal; invalid input is rejected | 9 | ✅ Pass (2026-12-03) |
 | `Services/Scheduling/ReviewQueueTests.cs` | R12–R13: priority order (relearning → lowest orbit → oldest date → lowest id) and picking the first N; remaining today (goal 15, answered 10, due 3 → 3; never negative); round sizes (7 → [7], 6 → [6], 12 → [5, 7], 15 → [5, 5, 5], 8 → [5, 3]); invalid input is rejected | 22 | ✅ Pass (2026-12-03) |
 | `Services/Scheduling/AnswerCheckerTests.cs` | R20: case (also å/ä/ö), extra spaces, tabs and line breaks, punctuation and quotes around the answer (also typographic quotes), punctuation inside counts, å ≠ a, "a" + combining ring = "å", broken Unicode is wrong without crashing; multiple choice must match exactly; empty answer or no option is rejected, not wrong | 33 | ✅ Pass (2026-12-03) |
+| `TagHelpers/NavLinkTagHelperTests.cs` | The navbar marks the right link as the current page: MVC links by controller (any action, any letter case), Identity pages by exact page; areas must match; a controller link is never current on a Razor Page | 9 | ✅ Pass (2026-12-04) |
 | `Data/Seed/IdentitySeederTests.cs` | No settings → no database call; creates the admin with User + Admin; never promotes an existing account with the seed email; `CreateWithRolesAsync` deletes the new account if its roles fail | – | Not written yet (needs the test database, step 25) |
 | `Services/CardServiceTests.cs` | New cards go to the waiting room; search and paging; editing keeps the orbit; another user's card → not found | – | Not written yet (step 21) |
 | `Services/StudyServiceTests.cs` | Daily plan made once per day; answer updates the card and the log in one save; practice changes nothing and only serves stars; bonus limit respected | – | Not written yet (steps 25–26) |
@@ -110,6 +111,7 @@ Run the real app in memory with `WebApplicationFactory` (package to be approved 
 | 2026-12-04 | 15 | 198 passed, 0 failed, 0 skipped |
 | 2026-12-04 | 16 | 204 passed, 0 failed, 0 skipped |
 | 2026-12-04 | 17 | 211 passed, 0 failed, 0 skipped |
+| 2026-12-04 | 18c | 220 passed, 0 failed, 0 skipped |
 
 TODO: record the final run before the presentation (step 40).
 
@@ -142,6 +144,7 @@ Tested on the deployed site (and LocalDB during development), not only in Visual
 | Navbar (user / admin) | Click every link while logged in | Dashboard, Study, Cards, Constellation, How it works (+ Admin for admins); current page marked | Not tested yet |
 | Logged-in landing | Open `/` while logged in | Redirected to the dashboard | Not tested yet |
 | External links | Click the source links on How it works | Open in a new tab | Not tested yet |
+| Skip link | Load any page and press Tab once; press Enter | "Skip to main content" appears top left; Enter moves focus past the navbar to the page content | Not tested yet |
 | Unknown address | Type a URL that doesn't exist | Friendly 404 page with a way back | Not tested yet |
 | How it works sidebar | Scroll the page; click a sidebar link | Current section highlighted; link jumps to the section | Not tested yet |
 

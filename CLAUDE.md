@@ -219,6 +219,7 @@ Orbit/                          ASP.NET Core MVC project
   Options/                      strongly typed settings bound from appsettings.json
   Views/                        Razor views (no business logic)
   Resources/                    .resx localization files (en, sv)
+  TagHelpers/                   small view helpers, no business logic
   wwwroot/                      css/, js/, img/ (satellite mascot SVGs), lib/
 Orbit.Tests/                    xUnit tests, mirroring Orbit/'s folders
 ```

@@ -48,6 +48,7 @@
   --orbit-border-width: 1.5px;
   --orbit-radius-card: 26px 26px 26px 6px; /* one tucked corner, like Ping's tilt */
   --orbit-radius-notice: 16px 16px 16px 4px;
+  --orbit-radius-navbar: 22px;
   --orbit-radius-input: 12px;
   --orbit-radius-pill: 999px;
   --orbit-shadow-card: 0 5px 0 var(--orbit-shadow);
@@ -84,6 +85,8 @@
   --orbit-focus: #2A52C2;
   --orbit-shadow: #AEBBD6;
   --orbit-button-edge: #1B2340;
+  --orbit-ping-visor: #1B2340;
+  --orbit-ping-eye: #9EBBFF;
 }
 
 [data-bs-theme="dark"] {
@@ -111,6 +114,8 @@
   --orbit-focus: #9EBBFF;
   --orbit-shadow: #0B1024;
   --orbit-button-edge: #0B1024; /* the text colour is light here, so the edge uses the dark shadow (wireframe) */
+  --orbit-ping-visor: #0B1024;
+  --orbit-ping-eye: #9EBBFF;
 }
 
 /* ---------- Bootstrap mapped to the tokens ---------- */
@@ -255,15 +260,132 @@ h1, h2, h3, h4, h5, h6, .navbar-brand {
   text-align: start;
 }
 
-/* ---------- Page structure (replaced by the new layout in step 18c) ---------- */
+/* ---------- Page layout: header, main, footer ---------- */
 
-html {
-  position: relative;
-  min-height: 100%;
+/* The footer sits at the bottom of short pages and after the content on long ones */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
 
-body {
-  margin-bottom: 60px;
+.orbit-main {
+  flex: 1 0 auto;
+  padding-block: 1.5rem;
+}
+
+/* Clicking the skip link moves focus to <main>; no outline needed on the whole page area */
+.orbit-main:focus {
+  outline: none;
+}
+
+.orbit-skip-link {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 1080;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--orbit-radius-pill);
+  background-color: var(--orbit-text);
+  color: var(--orbit-surface);
+  font-weight: 700;
+}
+
+.orbit-footer {
+  padding-block: 1.5rem;
+  color: var(--orbit-text-muted);
+}
+
+/* ---------- Navbar: a floating rounded bar (§8) ---------- */
+
+.orbit-header {
+  padding: 0.75rem 0.75rem 0;
+}
+
+.orbit-navbar {
+  --bs-navbar-color: var(--orbit-primary);
+  --bs-navbar-hover-color: var(--orbit-primary-hover);
+  --bs-navbar-active-color: var(--orbit-surface);
+  --bs-navbar-brand-color: var(--orbit-text);
+  --bs-navbar-brand-hover-color: var(--orbit-text);
+  --bs-navbar-toggler-border-color: var(--orbit-border-strong);
+  --bs-navbar-toggler-border-radius: var(--orbit-radius-pill);
+  --bs-navbar-nav-link-padding-x: 1rem;
+  background-color: var(--orbit-surface);
+  border: var(--orbit-border-width) solid var(--orbit-border);
+  border-radius: var(--orbit-radius-navbar);
+  box-shadow: var(--orbit-shadow-card);
+}
+
+.orbit-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.5rem;
+}
+
+.orbit-navbar .navbar-toggler {
+  min-width: var(--orbit-tap-target);
+  min-height: var(--orbit-tap-target);
+}
+
+.orbit-navbar .nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--orbit-tap-target);
+  border-radius: var(--orbit-radius-pill);
+  font-weight: 700;
+}
+
+/* The current page: a dark pill (set by NavLinkTagHelper) */
+.orbit-navbar .nav-link.active {
+  background-color: var(--orbit-text);
+  color: var(--orbit-surface);
+}
+
+/* The account link shows the email: normal text weight, cut off with … if it is very long */
+.orbit-account-link {
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--orbit-text-muted);
+  font-weight: 400;
+}
+
+/* ---------- Ping placeholder logo (final mascot: S2a) ---------- */
+
+.orbit-logo {
+  width: 2.5rem;
+  height: auto;
+}
+
+.ping {
+  stroke: var(--orbit-text);
+  stroke-width: 1.5px; /* in SVG, px = the viewBox's own units, so it scales with the logo */
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ping-panel {
+  fill: var(--orbit-primary);
+}
+
+.ping-body {
+  fill: var(--orbit-surface-2);
+}
+
+.ping-visor {
+  fill: var(--orbit-ping-visor);
+}
+
+.ping-eye {
+  fill: none;
+  stroke: var(--orbit-ping-eye);
+}
+
+.ping-antenna-tip {
+  fill: var(--orbit-star);
 }
 
 /* ---------- Reduced motion: transitions and animations off (§8) ---------- */
