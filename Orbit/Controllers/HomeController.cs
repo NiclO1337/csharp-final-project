@@ -1,14 +1,18 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using Orbit.Models;
+using Orbit.Options;
+using Orbit.ViewModels;
 
 namespace Orbit.Controllers;
 
-public class HomeController : Controller
+public class HomeController(IOptions<SchedulerOptions> schedulerOptions) : Controller
 {
+    // TODO (step 30): send logged-in users to the dashboard instead
     public IActionResult Index()
     {
-        return View();
+        return View(LandingViewModel.FromSettings(schedulerOptions.Value));
     }
 
     public IActionResult Privacy()

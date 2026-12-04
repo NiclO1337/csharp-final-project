@@ -849,7 +849,7 @@ dotnet add Orbit.Tests reference Orbit
   FuzzMinIntervalDays 7, MinDailyGoal 10, MaxDailyGoal 50, AddRateWindowDays 14,
   RoundSize 5, MergeRemainderUpTo 2, ReactivateBox 2, ReviewsPerNewCard 10), `Time` (TimeZoneId `Europe/Stockholm`,
   DayStartHour 4), `Demo` (LifetimeHours 24, MaxActiveAccounts 50,
-  StartsPerIpPerHour 3), `Seed` (AdminEmail, AdminPassword: **user secrets / App
+  StartsPerIpPerHour 3), `Site` (SourceCodeUrl, the footer's GitHub link), `Seed` (AdminEmail, AdminPassword: **user secrets / App
   Service only**).
 - Gotchas: the template database name is `aspnet-Orbit-<guid>`; rename to `Orbit`
   (step 4). The template sets `RequireConfirmedAccount = true` with no email
@@ -970,7 +970,10 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 18c | ✅ (2026-12-04) Layout: skip link, floating navbar (Ping placeholder logo, current page pill), login part, footer | M12, M13 | Keyboard: skip link + focus visible | `add layout` |
 | 18d | ✅ (2026-12-04) Theme toggle (`theme.js` + `localStorage`, no flash, follows the system setting until chosen). `theme.js` is a blocking file in `<head>`, not an inline script (keeps a future CSP simple); only `light`/`dark` are accepted from storage; the button is hidden without JavaScript and is a toggle button (`aria-pressed`) labelled "Dark mode" | M12 | Both themes; reload keeps the choice | `add theme toggle` |
 | 19 | ✅ (2026-12-04) Localization: `.resx` en/sv, culture cookie, flag toggle, `CultureController` with local redirect. One shared resource (`Resources/SharedResource.resx` + `.sv.resx`, named keys, a comment per key saying where it is used); views get `Localizer` from `_ViewImports`; a test fails if a Swedish text is missing. Language = culture cookie, else the browser's language; the `?culture=` query string is switched off. Layout, navbar and error page translated; landing/privacy (step 20) and Identity pages (step 35) later. Global `AutoValidateAntiforgeryTokenAttribute` for all MVC POSTs. Language and theme buttons sit **inside** the collapsing menu, before the account links (Niclas, 2026-12-04: rarely switched, so they don't need a place in the phone bar) | M11, X3, X8 | Switch language; reload keeps it; `returnUrl=https://evil` is rejected | `add localization` |
-| 20 | Landing page + "How it works" page (English text from `info-page-content.md`, Swedish later) + privacy page | M9 | Pages readable on phone and desktop | `add landing and info pages` |
+| 20 | Split into 20a–20c (agreed 2026-12-04). Numbers in page texts (intervals, round size, goal limits, day start) come from the options classes, never typed into the text. Swedish drafted with each page (§16 #53) | | | |
+| 20a | ✅ (2026-12-04) Landing page: hero, Register/Log in buttons (Try the demo in 34b), three feature cards, orbit chips (names from `.resx`, intervals from `Scheduler:IntervalsInDays` via `OrbitInterval`), Ping on its orbit; footer with Privacy + source code link (`Site:SourceCodeUrl`). Logged-in redirect comes with the dashboard (30) | M9 | Readable on phone and desktop, both themes and languages | `add landing page` |
+| 20b | How it works: localized views (§16 #52), sections from `info-page-content.md`, orbit table from settings, forgetting-curve SVG, Scrollspy sidebar / phone menu + Back to top, navbar and footer links | M9 | Sidebar highlights while scrolling; keyboard; both languages | `add how it works page` |
+| 20c | Privacy page (localized views): what we store and why (§9), every cookie (login, antiforgery, language) and the theme in `localStorage` | M9, R28 | Lists everything we store | `add privacy page` |
 
 ### Phase 3 – Cards
 
@@ -1181,6 +1184,8 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 49 | 2026-12-03 | (Confirmed 2026-12-03) R20 composes Unicode (NFC) on both sides before comparing, so "å" typed as one character and "a" + a combining ring are the same letter. Text with broken Unicode (which `Normalize` can't handle) is compared as it is and is simply wrong, never an error |
 | 50 | 2026-12-03 | (Confirmed 2026-12-03) R20 also ignores the typographic quotes “ ” ‘ ’ at the start and end of an answer (Swedish uses ” ”, and phone keyboards often insert ’ instead of ') |
 | 51 | 2026-12-04 | Roles are created by an EF migration (`HasData`), not at startup, and the admin seeder only runs while the `Seed` settings are set (remove them after the first admin exists). Reason: a startup database call would wake the free Azure SQL database on every cold start, and would crash the whole site while the database is paused at the free limit. An admin has both `User` and `Admin`. Accounts registered before step 17 have no role and are deleted by Niclas (test accounts only) |
+| 52 | 2026-12-04 | **Long-form pages** (How it works, Privacy) are **localized views** (`HowItWorks.cshtml` + `HowItWorks.sv.cshtml`), not `.resx`: whole paragraphs with normal Razor markup are easier to write, read and translate, and a missing Swedish view falls back to English. Short UI text (buttons, labels, headings in app screens, the landing page) stays in `.resx`. CLAUDE.md needs a matching exception (Niclas) |
+| 53 | 2026-12-04 | Swedish texts are drafted by Claude **with each page** (not all in step 35), so the flag works everywhere and the `.resx` translation test stays strict. Niclas reviews all Swedish in step 35 |
 
 ### Still open – do not invent answers
 

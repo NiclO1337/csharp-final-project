@@ -64,4 +64,120 @@
     <value>Request ID:</value>
     <comment>Error page: label before the id that helps find the error in the logs</comment>
   </data>
+  <data name="LandingTitle" xml:space="preserve">
+    <value>Learn it once, keep it for good</value>
+    <comment>Landing page: browser tab title</comment>
+  </data>
+  <data name="LandingEyebrow" xml:space="preserve">
+    <value>Flashcards that remember for you</value>
+    <comment>Landing page: small label above the heading</comment>
+  </data>
+  <data name="LandingHeadingLine1" xml:space="preserve">
+    <value>Learn it once.</value>
+    <comment>Landing page: heading, first line</comment>
+  </data>
+  <data name="LandingHeadingLine2" xml:space="preserve">
+    <value>Keep it for good.</value>
+    <comment>Landing page: heading, second line</comment>
+  </data>
+  <data name="LandingLead" xml:space="preserve">
+    <value>Orbit shows you each fact right before you'd forget it, so it sticks. Built on more than 100 years of memory research.</value>
+    <comment>Landing page: text under the heading</comment>
+  </data>
+  <data name="CreateAccount" xml:space="preserve">
+    <value>Create a free account</value>
+    <comment>Landing page: main button for visitors</comment>
+  </data>
+  <data name="FeatureTestTitle" xml:space="preserve">
+    <value>Test yourself</value>
+    <comment>Landing page: first feature card, heading</comment>
+  </data>
+  <data name="FeatureTestText" xml:space="preserve">
+    <value>Digging an answer out of memory makes it stronger than re-reading ever does.</value>
+    <comment>Landing page: first feature card, text</comment>
+  </data>
+  <data name="FeatureSpreadTitle" xml:space="preserve">
+    <value>Spread it out</value>
+    <comment>Landing page: second feature card, heading</comment>
+  </data>
+  <data name="FeatureSpreadText" xml:space="preserve">
+    <value>Each card comes back just as you're about to forget it, and waits longer every time.</value>
+    <comment>Landing page: second feature card, text</comment>
+  </data>
+  <data name="FeatureCalmTitle" xml:space="preserve">
+    <value>No stress</value>
+    <comment>Landing page: third feature card, heading</comment>
+  </data>
+  <data name="FeatureCalmText" xml:space="preserve">
+    <value>A small daily mission in rounds of {0}. No streaks to break, no piles of overdue cards.</value>
+    <comment>Landing page: third feature card, text. {0} = cards per round (Scheduler:RoundSize)</comment>
+  </data>
+  <data name="OrbitsEyebrow" xml:space="preserve">
+    <value>The orbits</value>
+    <comment>Landing page: small label above the orbits heading</comment>
+  </data>
+  <data name="OrbitsHeading" xml:space="preserve">
+    <value>How your Learn-atunities travel</value>
+    <comment>Landing page: orbits heading (Learn-atunities = cards, same name in both languages for now)</comment>
+  </data>
+  <data name="OrbitName0" xml:space="preserve">
+    <value>Launch Pad</value>
+    <comment>Orbit 1 of 6 (box 0)</comment>
+  </data>
+  <data name="OrbitName1" xml:space="preserve">
+    <value>Low Orbit</value>
+    <comment>Orbit 2 of 6 (box 1)</comment>
+  </data>
+  <data name="OrbitName2" xml:space="preserve">
+    <value>High Orbit</value>
+    <comment>Orbit 3 of 6 (box 2)</comment>
+  </data>
+  <data name="OrbitName3" xml:space="preserve">
+    <value>The Moon</value>
+    <comment>Orbit 4 of 6 (box 3)</comment>
+  </data>
+  <data name="OrbitName4" xml:space="preserve">
+    <value>Mars</value>
+    <comment>Orbit 5 of 6 (box 4)</comment>
+  </data>
+  <data name="OrbitName5" xml:space="preserve">
+    <value>Jupiter</value>
+    <comment>Orbit 6 of 6 (box 5)</comment>
+  </data>
+  <data name="OrbitStar" xml:space="preserve">
+    <value>A star in your Constellation</value>
+    <comment>Landing page: last chip after the orbits (a mastered card)</comment>
+  </data>
+  <data name="OrbitsSummary" xml:space="preserve">
+    <value>Remember it, and it moves out one orbit. Forget it, and gravity pulls it back one orbit until tomorrow.</value>
+    <comment>Landing page: text under the orbit chips</comment>
+  </data>
+  <data name="IntervalDay" xml:space="preserve">
+    <value>{0} day</value>
+    <comment>An orbit's interval, {0} = 1</comment>
+  </data>
+  <data name="IntervalDays" xml:space="preserve">
+    <value>{0} days</value>
+    <comment>An orbit's interval, {0} = 2 or more</comment>
+  </data>
+  <data name="IntervalWeek" xml:space="preserve">
+    <value>{0} week</value>
+    <comment>An orbit's interval, {0} = 1</comment>
+  </data>
+  <data name="IntervalWeeks" xml:space="preserve">
+    <value>{0} weeks</value>
+    <comment>An orbit's interval, {0} = 2 or more</comment>
+  </data>
+  <data name="IntervalMonth" xml:space="preserve">
+    <value>{0} month</value>
+    <comment>An orbit's interval, {0} = 1</comment>
+  </data>
+  <data name="IntervalMonths" xml:space="preserve">
+    <value>{0} months</value>
+    <comment>An orbit's interval, {0} = 2 or more</comment>
+  </data>
+  <data name="SourceCode" xml:space="preserve">
+    <value>Source code on GitHub</value>
+    <comment>Footer: link to the repository</comment>
+  </data>
 </root>

@@ -1,7 +1,10 @@
 using System.Globalization;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Orbit.Options;
+using Orbit.ViewModels;
 
 namespace Orbit.Tests;
 
@@ -50,5 +53,23 @@ public class SharedResourceTests
 
         Assert.Equal(english.Keys.Order(), translated.Keys.Order());
         Assert.All(translated, text => Assert.False(string.IsNullOrWhiteSpace(text.Value), text.Key));
+    }
+
+    // Keys that views build from data (not written out), so the compiler can't catch a typo in them
+    [Fact]
+    public void BuiltKeys_IntervalsAndOrbitNamesForAppSettings_AllExist()
+    {
+        var english = Texts(AppCultures.Default);
+        var settings = new SchedulerOptions();
+        new ConfigurationBuilder().AddJsonFile("appsettings.json").Build()
+            .GetSection(SchedulerOptions.SectionName).Bind(settings);
+
+        IEnumerable<string> intervalKeys =
+            from unit in Enum.GetValues<IntervalUnit>()
+            from count in new[] { 1, 2 }
+            select new OrbitInterval(count, unit).ResourceKey;
+        var orbitNameKeys = Enumerable.Range(0, settings.IntervalsInDays.Length).Select(box => $"OrbitName{box}");
+
+        Assert.All(intervalKeys.Concat(orbitNameKeys), key => Assert.Contains(key, english.Keys));
     }
 }

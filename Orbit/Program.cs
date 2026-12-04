@@ -45,6 +45,12 @@ builder.Services.AddOptions<SeedOptions>()
     .ValidateOnStart();
 builder.Services.AddScoped<IdentitySeeder>();
 
+// Content settings (footer links), checked at startup
+builder.Services.AddOptions<SiteOptions>()
+    .Bind(builder.Configuration.GetSection(SiteOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
 builder.Services.ConfigureApplicationCookie(options =>
 {
     // The login cookie is only ever sent over HTTPS (HttpOnly and SameSite=Lax are already the defaults)

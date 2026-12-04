@@ -69,10 +69,11 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 | File | What is tested | Tests | Result |
 |------|----------------|:-----:|--------|
 | `AppCulturesTests.cs` | Only exactly `en` and `sv` are accepted (not `SV`, `sv-SE`, `de`, empty); the flag switches to the other language; language names in their own language | 11 | ✅ Pass (2026-12-04) |
-| `SharedResourceTests.cs` | The English texts load through the app's localizer and none is empty; every English text has a non-empty Swedish translation, and Swedish has no extra keys | 2 | ✅ Pass (2026-12-04) |
+| `SharedResourceTests.cs` | The English texts load through the app's localizer and none is empty; every English text has a non-empty Swedish translation, and Swedish has no extra keys; every key a view builds from data (interval units, an orbit name for each interval in `appsettings.json`) exists | 3 | ✅ Pass (2026-12-04) |
 | `Controllers/CultureControllerTests.cs` | X8: the flag goes back to a local page (query string kept); foreign, protocol-relative, backslash, `javascript:` and missing return URLs go to the start page instead (no error); the cookie is HttpOnly, Secure, SameSite=Lax and lasts a year; an unsupported culture gives 400 and no cookie | 14 | ✅ Pass (2026-12-04) |
 | `Data/ApplicationDbContextTests.cs` | The EF model matches the data model (§6): the roles User, Admin and Trial are created by a migration; question 300 / answer 150 / option 150 characters, all required; deleting a user deletes their cards and daily plans, deleting a card deletes its options and answer history; the answer history has no user id (only reached through the card); a card without a due date (waiting room) is allowed; indexes: "due today" on cards, card and app day on the history, one daily plan per user and day (unique) | 14 | ✅ Pass (2026-12-04) |
 | `Models/ErrorViewModelTests.cs` | The error page shows the request id only when there is one (no other internals) | 3 | ✅ Pass (2026-12-03) |
+| `Options/SiteOptionsTests.cs` | The footer's source-code link in `appsettings.json` is a valid URL; a missing or invalid one stops the app at startup | 3 | ✅ Pass (2026-12-04) |
 | `Options/SeedOptionsTests.cs` | The admin seed settings: both empty (or left blank) = no seeding, both set = seeding; only one of them stops the app at startup | 6 | ✅ Pass (2026-12-04) |
 | `Options/SchedulerOptionsTests.cs` | The rule values pass startup validation; a missing setting, a 0-day interval, no intervals, 100 % fuzz, round size 0, a negative merge, max goal below min goal and a re-activate orbit that doesn't exist all fail | 12 | ✅ Pass (2026-12-03) |
 | `Services/AppClockTests.cs` | `UtcNow` comes from the `TimeProvider`; "today" changes to the next app day when time passes 04:00 | 2 | ✅ Pass (2026-12-03) |
@@ -85,6 +86,8 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 | `Services/Scheduling/ReviewQueueTests.cs` | R12–R13: priority order (relearning → lowest orbit → oldest date → lowest id) and picking the first N; remaining today (goal 15, answered 10, due 3 → 3; never negative); round sizes (7 → [7], 6 → [6], 12 → [5, 7], 15 → [5, 5, 5], 8 → [5, 3]); invalid input is rejected | 22 | ✅ Pass (2026-12-03) |
 | `Services/Scheduling/AnswerCheckerTests.cs` | R20: case (also å/ä/ö), extra spaces, tabs and line breaks, punctuation and quotes around the answer (also typographic quotes), punctuation inside counts, å ≠ a, "a" + combining ring = "å", broken Unicode is wrong without crashing; multiple choice must match exactly; empty answer or no option is rejected, not wrong | 33 | ✅ Pass (2026-12-03) |
 | `TagHelpers/NavLinkTagHelperTests.cs` | The navbar marks the right link as the current page: MVC links by controller (any action, any letter case), Identity pages by exact page; areas must match; a controller link is never current on a Razor Page | 9 | ✅ Pass (2026-12-04) |
+| `ViewModels/LandingViewModelTests.cs` | The landing page gets the R1 intervals in words and the round size from the settings; a missing round size is an error | 2 | ✅ Pass (2026-12-04) |
+| `ViewModels/OrbitIntervalTests.cs` | Days become the words people use: 1/3 days, 1/2 weeks, 1/3 months (30-day months, months win when both fit); under 1 day is rejected; singular text only for 1 | 18 | ✅ Pass (2026-12-04) |
 | `Data/Seed/IdentitySeederTests.cs` | No settings → no database call; creates the admin with User + Admin; never promotes an existing account with the seed email; `CreateWithRolesAsync` deletes the new account if its roles fail | – | Not written yet (needs the test database, step 25) |
 | `Services/CardServiceTests.cs` | New cards go to the waiting room; search and paging; editing keeps the orbit; another user's card → not found | – | Not written yet (step 21) |
 | `Services/StudyServiceTests.cs` | Daily plan made once per day; answer updates the card and the log in one save; practice changes nothing and only serves stars; bonus limit respected | – | Not written yet (steps 25–26) |
@@ -116,6 +119,7 @@ Run the real app in memory with `WebApplicationFactory` (package to be approved 
 | 2026-12-04 | 17 | 211 passed, 0 failed, 0 skipped |
 | 2026-12-04 | 18c | 220 passed, 0 failed, 0 skipped |
 | 2026-12-04 | 19 | 247 passed, 0 failed, 0 skipped |
+| 2026-12-04 | 20a | 271 passed, 0 failed, 0 skipped |
 
 TODO: record the final run before the presentation (step 40).
 
@@ -149,6 +153,7 @@ Tested on the deployed site (and LocalDB during development), not only in Visual
 | Logged-in landing | Open `/` while logged in | Redirected to the dashboard | Not tested yet |
 | External links | Click the source links on How it works | Open in a new tab | Not tested yet |
 | Skip link | Load any page and press Tab once; press Enter | "Skip to main content" appears top left; Enter moves focus past the navbar to the page content | Not tested yet |
+| Landing page | Open `/` logged out, in both languages and themes, at 375 px and 1440 px | Heading, Create a free account + Log in, three cards, six orbits with their intervals and the gold star chip; Ping on its orbit; footer with Privacy and GitHub | Not tested yet |
 | Unknown address | Type a URL that doesn't exist | Friendly 404 page with a way back | Not tested yet |
 | How it works sidebar | Scroll the page; click a sidebar link | Current section highlighted; link jumps to the section | Not tested yet |
 

@@ -1,6 +1,80 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model LandingViewModel
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@{
+    ViewData["Title"] = Localizer["LandingTitle"];
 }
 
-@* TODO: landing page content comes in step 20 (localized from step 19). *@
-<h1>Orbit</h1>
+<section class="orbit-hero" aria-labelledby="hero-heading">
+    <div class="row align-items-center g-4">
+        <div class="col-md-7">
+            <p class="orbit-eyebrow">@Localizer["LandingEyebrow"]</p>
+            <h1 id="hero-heading" class="orbit-hero-heading">
+                <span class="d-block">@Localizer["LandingHeadingLine1"]</span>
+                <span class="d-block">@Localizer["LandingHeadingLine2"]</span>
+            </h1>
+            <p class="orbit-lead">@Localizer["LandingLead"]</p>
+            @if (!SignInManager.IsSignedIn(User))
+            {
+                @* "Try the demo" comes first here once the demo exists (step 34b) *@
+                <div class="d-flex flex-wrap gap-3">
+                    <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Register">@Localizer["CreateAccount"]</a>
+                    <a class="btn btn-secondary" asp-area="Identity" asp-page="/Account/Login">@Localizer["LogIn"]</a>
+                </div>
+            }
+        </div>
+        <div class="col-md-5">
+            @* Decoration only: Ping on its orbit *@
+            <div class="orbit-hero-art" aria-hidden="true">
+                <svg class="orbit-hero-path" viewBox="0 0 340 160" focusable="false">
+                    <ellipse cx="170" cy="80" rx="165" ry="62" transform="rotate(-14 170 80)" />
+                    <circle class="orbit-hero-planet" cx="12" cy="118" r="5" />
+                    <path class="orbit-hero-star" d="M322 34 l2.4 5 5.4 .6 -4 3.7 1.1 5.4 -4.9-2.7 -4.9 2.7 1.1-5.4 -4-3.7 5.4-.6z" />
+                </svg>
+                <partial name="_PingLogo" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="orbit-section">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 orbit-feature">
+                <h2 class="h4">@Localizer["FeatureTestTitle"]</h2>
+                <p>@Localizer["FeatureTestText"]</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 orbit-feature">
+                <h2 class="h4">@Localizer["FeatureSpreadTitle"]</h2>
+                <p>@Localizer["FeatureSpreadText"]</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 orbit-feature">
+                <h2 class="h4">@Localizer["FeatureCalmTitle"]</h2>
+                <p>@Localizer["FeatureCalmText", Model.RoundSize]</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="orbit-section" aria-labelledby="orbits-heading">
+    <p class="orbit-eyebrow">@Localizer["OrbitsEyebrow"]</p>
+    <h2 id="orbits-heading">@Localizer["OrbitsHeading"]</h2>
+    <ol class="orbit-chips">
+        @for (var box = 0; box < Model.Orbits.Count; box++)
+        {
+            var interval = Model.Orbits[box];
+            <li class="orbit-chip">@Localizer[$"OrbitName{box}"] · @Localizer[interval.ResourceKey, interval.Count]</li>
+        }
+        <li class="orbit-chip orbit-chip-star">
+            <svg class="orbit-chip-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 2.8l2.8 5.8 6.4.8-4.7 4.4 1.2 6.3L12 17l-5.7 3.1 1.2-6.3-4.7-4.4 6.4-.8z" />
+            </svg>
+            @Localizer["OrbitStar"]
+        </li>
+    </ol>
+    <p class="orbit-lead">@Localizer["OrbitsSummary"]</p>
+</section>

@@ -64,4 +64,120 @@
     <value>Referens-id:</value>
     <comment>Error page: label before the id that helps find the error in the logs</comment>
   </data>
+  <data name="LandingTitle" xml:space="preserve">
+    <value>Lär dig en gång, kom ihåg för alltid</value>
+    <comment>Landing page: browser tab title</comment>
+  </data>
+  <data name="LandingEyebrow" xml:space="preserve">
+    <value>Flashkort som kommer ihåg åt dig</value>
+    <comment>Landing page: small label above the heading</comment>
+  </data>
+  <data name="LandingHeadingLine1" xml:space="preserve">
+    <value>Lär dig en gång.</value>
+    <comment>Landing page: heading, first line</comment>
+  </data>
+  <data name="LandingHeadingLine2" xml:space="preserve">
+    <value>Kom ihåg för alltid.</value>
+    <comment>Landing page: heading, second line</comment>
+  </data>
+  <data name="LandingLead" xml:space="preserve">
+    <value>Orbit visar dig varje kort precis innan du skulle glömma det, så att det fastnar. Byggt på mer än 100 års minnesforskning.</value>
+    <comment>Landing page: text under the heading</comment>
+  </data>
+  <data name="CreateAccount" xml:space="preserve">
+    <value>Skapa ett gratis konto</value>
+    <comment>Landing page: main button for visitors</comment>
+  </data>
+  <data name="FeatureTestTitle" xml:space="preserve">
+    <value>Testa dig själv</value>
+    <comment>Landing page: first feature card, heading</comment>
+  </data>
+  <data name="FeatureTestText" xml:space="preserve">
+    <value>Att plocka fram ett svar ur minnet gör det starkare än omläsning någonsin gör.</value>
+    <comment>Landing page: first feature card, text</comment>
+  </data>
+  <data name="FeatureSpreadTitle" xml:space="preserve">
+    <value>Sprid ut det</value>
+    <comment>Landing page: second feature card, heading</comment>
+  </data>
+  <data name="FeatureSpreadText" xml:space="preserve">
+    <value>Varje kort kommer tillbaka precis när du är på väg att glömma det, och väntar längre varje gång.</value>
+    <comment>Landing page: second feature card, text</comment>
+  </data>
+  <data name="FeatureCalmTitle" xml:space="preserve">
+    <value>Ingen stress</value>
+    <comment>Landing page: third feature card, heading</comment>
+  </data>
+  <data name="FeatureCalmText" xml:space="preserve">
+    <value>Ett litet dagligt uppdrag i omgångar om {0}. Inga sviter att bryta, inga högar av försenade kort.</value>
+    <comment>Landing page: third feature card, text. {0} = cards per round (Scheduler:RoundSize)</comment>
+  </data>
+  <data name="OrbitsEyebrow" xml:space="preserve">
+    <value>Omloppsbanorna</value>
+    <comment>Landing page: small label above the orbits heading</comment>
+  </data>
+  <data name="OrbitsHeading" xml:space="preserve">
+    <value>Så reser dina Learn-atunities</value>
+    <comment>Landing page: orbits heading (Learn-atunities = cards, same name in both languages for now)</comment>
+  </data>
+  <data name="OrbitName0" xml:space="preserve">
+    <value>Startrampen</value>
+    <comment>Orbit 1 of 6 (box 0)</comment>
+  </data>
+  <data name="OrbitName1" xml:space="preserve">
+    <value>Låg omloppsbana</value>
+    <comment>Orbit 2 of 6 (box 1)</comment>
+  </data>
+  <data name="OrbitName2" xml:space="preserve">
+    <value>Hög omloppsbana</value>
+    <comment>Orbit 3 of 6 (box 2)</comment>
+  </data>
+  <data name="OrbitName3" xml:space="preserve">
+    <value>Månen</value>
+    <comment>Orbit 4 of 6 (box 3)</comment>
+  </data>
+  <data name="OrbitName4" xml:space="preserve">
+    <value>Mars</value>
+    <comment>Orbit 5 of 6 (box 4)</comment>
+  </data>
+  <data name="OrbitName5" xml:space="preserve">
+    <value>Jupiter</value>
+    <comment>Orbit 6 of 6 (box 5)</comment>
+  </data>
+  <data name="OrbitStar" xml:space="preserve">
+    <value>En stjärna i din stjärnbild</value>
+    <comment>Landing page: last chip after the orbits (a mastered card)</comment>
+  </data>
+  <data name="OrbitsSummary" xml:space="preserve">
+    <value>Minns du det flyttar det ut en omloppsbana. Glömmer du det drar gravitationen tillbaka det en bana, till i morgon.</value>
+    <comment>Landing page: text under the orbit chips</comment>
+  </data>
+  <data name="IntervalDay" xml:space="preserve">
+    <value>{0} dag</value>
+    <comment>An orbit's interval, {0} = 1</comment>
+  </data>
+  <data name="IntervalDays" xml:space="preserve">
+    <value>{0} dagar</value>
+    <comment>An orbit's interval, {0} = 2 or more</comment>
+  </data>
+  <data name="IntervalWeek" xml:space="preserve">
+    <value>{0} vecka</value>
+    <comment>An orbit's interval, {0} = 1</comment>
+  </data>
+  <data name="IntervalWeeks" xml:space="preserve">
+    <value>{0} veckor</value>
+    <comment>An orbit's interval, {0} = 2 or more</comment>
+  </data>
+  <data name="IntervalMonth" xml:space="preserve">
+    <value>{0} månad</value>
+    <comment>An orbit's interval, {0} = 1</comment>
+  </data>
+  <data name="IntervalMonths" xml:space="preserve">
+    <value>{0} månader</value>
+    <comment>An orbit's interval, {0} = 2 or more</comment>
+  </data>
+  <data name="SourceCode" xml:space="preserve">
+    <value>Källkod på GitHub</value>
+    <comment>Footer: link to the repository</comment>
+  </data>
 </root>

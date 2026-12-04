@@ -1,4 +1,7 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.Extensions.Options
+@using Orbit.Options
+@inject IOptions<SiteOptions> Site
+<!DOCTYPE html>
 <html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
 <head>
     <meta charset="utf-8" />
@@ -56,7 +59,11 @@
 
     <footer class="orbit-footer">
         <div class="container">
-            &copy; 2026 Orbit · <a asp-area="" asp-controller="Home" asp-action="Privacy">@Localizer["Privacy"]</a>
+            <ul class="orbit-footer-links">
+                <li>&copy; 2026 Orbit</li>
+                <li><a asp-area="" asp-controller="Home" asp-action="Privacy">@Localizer["Privacy"]</a></li>
+                <li><a href="@Site.Value.SourceCodeUrl">@Localizer["SourceCode"]</a></li>
+            </ul>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
