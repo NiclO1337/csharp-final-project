@@ -532,7 +532,8 @@ dotnet test                              # run the tests
 #### Icons and fonts
 - Logo, favicon and the Ping mascot: original SVGs made for this project
 - Fonts: [Lexend](https://www.lexend.com/) and
-  [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/), both under the SIL Open Font License
+  [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/), both under the SIL Open Font License.
+  The `.woff2` files come from [Fontsource](https://fontsource.org/) 5.3.0; the licence texts are in `Orbit/wwwroot/fonts/`
 - TODO: icon source, if any
 
 ### Code

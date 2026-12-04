@@ -749,6 +749,7 @@ Checked on 2026-12-01 by reading the advisories (`dotnet list package
 | Microsoft.AspNetCore.* / EF Core 11 packages | 11.0.0 | Nov 2026 advisories affect previews/RCs only; fixed in 11.0.0 | None. Verify the installed runtime is GA |
 | Microsoft.Data.SqlClient.Extensions.Azure | 1.0.0 | none found | **Removed in step 4** (2026-12-01): only needed for Entra ID auth; we use SQL auth |
 | Microsoft.Extensions.Logging.AzureAppServices | 11.0.0 | none found (2026-12-01); adds no Azure Storage packages | Added in step 7a |
+| Fonts Lexend 400/500 + Atkinson Hyperlegible 400/700 (Fontsource 5.3.0, Latin `.woff2`) | 5.3.0 | none (static font files, no code); SIL OFL 1.1, licence files shipped next to them | Added in step 18a (2026-12-04), downloaded from jsDelivr and checked (woff2 signature, 14–17 KB each) |
 | Microsoft.Extensions.TimeProvider.Testing (tests only) | 11.0.1 | none found (2026-12-02); `dotnet list package --vulnerable --include-transitive`: clean | Added in step 8 |
 | xunit 2.9.3, xunit.runner.visualstudio 3.1.5, Microsoft.NET.Test.Sdk 17.14.1, coverlet.collector 6.0.4 | template versions | none found (2026-12-01) | Kept on purpose (decided step 5): newer majors exist (runner 4, Test.Sdk 18, coverlet 10) but upgrading risks xunit 2 compatibility for no security gain. Re-check in step 38 |
 
@@ -819,6 +820,7 @@ Exactly these. Ask before adding anything else.
 | Microsoft.AspNetCore.Mvc.Testing | 11.0.x | `WebApplicationFactory` integration tests | **Proposed**, ask in step 36 |
 | Microsoft.EntityFrameworkCore.Sqlite | 11.0.x | In-memory test database for service/integration tests | **Proposed**, ask in step 25 |
 | Microsoft.Extensions.Logging.AzureAppServices | 11.0.0 | App logs in Log stream on Windows (`AddAzureWebAppDiagnostics()`); not in the shared framework | **Approved and added** 2026-12-01 (step 7a) |
+| Fonts: Lexend, Atkinson Hyperlegible (Fontsource) | 5.3.0 | Self-hosted `.woff2` in `wwwroot/fonts/` (§8); not NuGet, files copied from `cdn.jsdelivr.net/npm/@fontsource/...@5.3.0/files/` | **Approved and added** 2026-12-04 (step 18a) |
 
 ```
 # Already done (2026-11-30):
@@ -952,7 +954,11 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 15 | ✅ (2026-12-04) `Card`, `CardOption`, enums, EF configuration (`Data/Configurations/`, one `IEntityTypeConfiguration` per entity; max lengths as constants on the entities so view models can reuse them), migration `AddCards` | §6 | Migration reviewed; `database update` (Niclas) works | `add card entities` |
 | 16 | ✅ (2026-12-04) `ReviewLog`, `DailyPlan`, `ReviewSource`, EF configuration, migration `AddReviewLogsAndDailyPlans`. No navigation properties yet: add `ReviewLog.Card` when a query needs it (step 25/26). That changes no schema, so no migration | §6 | Same | `add review log and daily plan` |
 | 17 | ✅ (2026-12-04) Roles (`User`, `Admin`, `Trial`) created by migration `AddRoles` (`HasData`, §16 #51) + `IdentitySeeder` (first admin from user secrets, only while the `Seed` settings are set; never promotes an existing account, X19); new users get `User`; `CreateWithRolesAsync` deletes a new account again if its roles can't be saved | M2, X9 | Admin can log in; a new user has `User` | `add roles and admin seed` |
-| 18 | Layout: navbar, footer, design tokens in `site.css`, dark/light toggle (`theme.js`), mascot placeholder | M12, M13 | Both themes; keyboard focus visible | `add layout and themes` |
+| 18 | Split into 18a–18d (agreed 2026-12-04); UI text stays English until step 19 moves it to `.resx`; navbar links are added in the step that builds each page | | | |
+| 18a | ✅ (2026-12-04) Self-hosted fonts (Lexend 400/500, Atkinson Hyperlegible 400/700, Latin) + licences + `@font-face` | M12 | Text uses the new fonts | `add self-hosted fonts` |
+| 18b | Theme styles: §8 tokens (light + dark) mapped to Bootstrap variables, typography, shape language, focus styles, reduced motion; template CSS removed | M12 | Pages readable; focus visible | `add theme styles` |
+| 18c | Layout: skip link, floating navbar (Ping placeholder logo, current page pill), login part, footer | M12, M13 | Keyboard: skip link + focus visible | `add layout` |
+| 18d | Theme toggle (`theme.js` + `localStorage`, no flash, follows the system setting until chosen) | M12 | Both themes; reload keeps the choice | `add theme toggle` |
 | 19 | Localization: `.resx` en/sv, culture cookie, flag toggle, `CultureController` with local redirect | M11, X3, X8 | Switch language; reload keeps it; `returnUrl=https://evil` is rejected | `add localization` |
 | 20 | Landing page + "How it works" page (English text from `info-page-content.md`, Swedish later) + privacy page | M9 | Pages readable on phone and desktop | `add landing and info pages` |
 
