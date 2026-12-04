@@ -1,4 +1,9 @@
-/* Fonts (§8): self-hosted from Fontsource 5.3.0, Latin subset (includes å ä ö), SIL Open Font License (see wwwroot/fonts/*-OFL.txt).
+/* Orbit styles. Design tokens (--orbit-*) are the single source of truth for colours, fonts and shapes (§8).
+   Bootstrap is themed by pointing its own variables at our tokens, in light and dark mode (data-bs-theme). */
+
+/* ---------- Fonts ---------- */
+
+/* Self-hosted from Fontsource 5.3.0, Latin subset (includes å ä ö), SIL Open Font License (see wwwroot/fonts/*-OFL.txt).
    swap = show the fallback font straight away and switch when the file has loaded, so text is never invisible. */
 @font-face {
   font-family: "Lexend";
@@ -32,37 +37,225 @@
   src: url("../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
 }
 
+/* ---------- Design tokens ---------- */
+
+/* Shared by both themes */
 :root {
   --orbit-font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --orbit-font-heading: "Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --bs-body-font-family: var(--orbit-font-body);
+  --orbit-heading-letter-spacing: -0.02em;
+
+  --orbit-border-width: 1.5px;
+  --orbit-radius-card: 26px 26px 26px 6px; /* one tucked corner, like Ping's tilt */
+  --orbit-radius-notice: 16px 16px 16px 4px;
+  --orbit-radius-input: 12px;
+  --orbit-radius-pill: 999px;
+  --orbit-shadow-card: 0 5px 0 var(--orbit-shadow);
+  --orbit-shadow-button: 0 4px 0 var(--orbit-button-edge);
+  --orbit-focus-width: 3px;
+  --orbit-focus-offset: 2px;
+  --orbit-tap-target: 44px;
 }
+
+/* Light theme (also the default when no theme is set). Contrast checked in §8 */
+:root,
+[data-bs-theme="light"] {
+  --orbit-bg: #D8E1F0;
+  --orbit-surface: #E8EEF8;
+  --orbit-surface-2: #CCD7EA;
+  --orbit-text: #1B2340;
+  --orbit-text-rgb: 27, 35, 64;
+  --orbit-text-muted: #465170;
+  --orbit-border: #BCC8DE;
+  --orbit-border-strong: #6B7899;
+  --orbit-primary: #2A52C2;
+  --orbit-primary-rgb: 42, 82, 194;
+  --orbit-primary-hover: #2246A8;
+  --orbit-primary-hover-rgb: 34, 70, 168;
+  --orbit-on-primary: #FFFFFF;
+  --orbit-accent: #6243CC;
+  --orbit-star: #E0A93A; /* light mode: icon/fill only, never text (gold rule) */
+  --orbit-star-badge-bg: #F6D47A;
+  --orbit-star-badge-text: #4A2E00;
+  --orbit-success: #18703F;
+  --orbit-success-rgb: 24, 112, 63;
+  --orbit-danger: #B02E2E;
+  --orbit-danger-rgb: 176, 46, 46;
+  --orbit-focus: #2A52C2;
+  --orbit-shadow: #AEBBD6;
+  --orbit-button-edge: #1B2340;
+}
+
+[data-bs-theme="dark"] {
+  --orbit-bg: #161C33;
+  --orbit-surface: #1F2746;
+  --orbit-surface-2: #29335C;
+  --orbit-text: #E9EDF8;
+  --orbit-text-rgb: 233, 237, 248;
+  --orbit-text-muted: #AEB8D6;
+  --orbit-border: #36416C;
+  --orbit-border-strong: #7A86B4;
+  --orbit-primary: #86A9FF;
+  --orbit-primary-rgb: 134, 169, 255;
+  --orbit-primary-hover: #A4BEFF;
+  --orbit-primary-hover-rgb: 164, 190, 255;
+  --orbit-on-primary: #0F1530;
+  --orbit-accent: #B6A4FF;
+  --orbit-star: #F5C95C;
+  --orbit-star-badge-bg: #F5C95C;
+  --orbit-star-badge-text: #3A2600;
+  --orbit-success: #62D39D;
+  --orbit-success-rgb: 98, 211, 157;
+  --orbit-danger: #FF8F8F;
+  --orbit-danger-rgb: 255, 143, 143;
+  --orbit-focus: #9EBBFF;
+  --orbit-shadow: #0B1024;
+  --orbit-button-edge: #0B1024; /* the text colour is light here, so the edge uses the dark shadow (wireframe) */
+}
+
+/* ---------- Bootstrap mapped to the tokens ---------- */
+
+/* Same selectors as Bootstrap's own, and loaded after it, so these win in both themes */
+:root,
+[data-bs-theme="light"],
+[data-bs-theme="dark"] {
+  --bs-body-font-family: var(--orbit-font-body);
+  --bs-body-bg: var(--orbit-bg);
+  --bs-body-color: var(--orbit-text);
+  --bs-body-color-rgb: var(--orbit-text-rgb);
+  --bs-emphasis-color: var(--orbit-text);
+  --bs-emphasis-color-rgb: var(--orbit-text-rgb);
+  --bs-heading-color: var(--orbit-text);
+  --bs-secondary-color: var(--orbit-text-muted);
+  --bs-secondary-bg: var(--orbit-surface-2);
+  --bs-tertiary-bg: var(--orbit-surface);
+  --bs-border-color: var(--orbit-border);
+  --bs-border-color-translucent: var(--orbit-border);
+  --bs-primary: var(--orbit-primary);
+  --bs-primary-rgb: var(--orbit-primary-rgb);
+  --bs-success: var(--orbit-success);
+  --bs-success-rgb: var(--orbit-success-rgb);
+  --bs-danger: var(--orbit-danger);
+  --bs-danger-rgb: var(--orbit-danger-rgb);
+  --bs-danger-text-emphasis: var(--orbit-danger);
+  --bs-success-text-emphasis: var(--orbit-success);
+  --bs-link-color: var(--orbit-primary);
+  --bs-link-color-rgb: var(--orbit-primary-rgb);
+  --bs-link-hover-color: var(--orbit-primary-hover);
+  --bs-link-hover-color-rgb: var(--orbit-primary-hover-rgb);
+  --bs-focus-ring-color: var(--orbit-focus);
+  --bs-form-valid-color: var(--orbit-success);
+  --bs-form-valid-border-color: var(--orbit-success);
+  --bs-form-invalid-color: var(--orbit-danger);
+  --bs-form-invalid-border-color: var(--orbit-danger);
+}
+
+/* ---------- Typography ---------- */
 
 h1, h2, h3, h4, h5, h6, .navbar-brand {
   font-family: var(--orbit-font-heading);
   font-weight: 500;
+  letter-spacing: var(--orbit-heading-letter-spacing);
 }
 
-html {
-  font-size: 14px;
+/* ---------- Focus: one visible style for everything (§8, WCAG 2.4.7) ---------- */
+
+:focus-visible {
+  outline: var(--orbit-focus-width) solid var(--orbit-focus);
+  outline-offset: var(--orbit-focus-offset);
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-.navbar-light .navbar-brand:focus-visible, .navbar-light .navbar-nav .nav-link:focus-visible {
-  outline: 2px solid #212529;
-  outline-offset: 2px;
-  border-radius: 2px;
+/* Bootstrap draws focus as a box-shadow in its own blue; use our outline instead */
+.btn:focus-visible,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  outline: var(--orbit-focus-width) solid var(--orbit-focus);
+  outline-offset: var(--orbit-focus-offset);
   box-shadow: none;
 }
+
+/* ---------- Cards and panels ---------- */
+
+.card {
+  --bs-card-bg: var(--orbit-surface);
+  --bs-card-border-color: var(--orbit-border);
+  --bs-card-border-width: var(--orbit-border-width);
+  border-radius: var(--orbit-radius-card);
+  box-shadow: var(--orbit-shadow-card);
+}
+
+/* ---------- Buttons: pill-shaped ---------- */
+
+.btn {
+  --bs-btn-border-radius: var(--orbit-radius-pill);
+  --bs-btn-border-width: var(--orbit-border-width);
+  --bs-btn-font-weight: 700;
+  min-height: var(--orbit-tap-target);
+}
+
+/* Primary: filled, with a "pressed-down" edge below */
+.btn-primary {
+  --bs-btn-color: var(--orbit-on-primary);
+  --bs-btn-bg: var(--orbit-primary);
+  --bs-btn-border-color: var(--orbit-primary);
+  --bs-btn-hover-color: var(--orbit-on-primary);
+  --bs-btn-hover-bg: var(--orbit-primary-hover);
+  --bs-btn-hover-border-color: var(--orbit-primary-hover);
+  --bs-btn-active-color: var(--orbit-on-primary);
+  --bs-btn-active-bg: var(--orbit-primary-hover);
+  --bs-btn-active-border-color: var(--orbit-primary-hover);
+  --bs-btn-disabled-color: var(--orbit-on-primary);
+  --bs-btn-disabled-bg: var(--orbit-primary);
+  --bs-btn-disabled-border-color: var(--orbit-primary);
+  box-shadow: var(--orbit-shadow-button);
+}
+
+/* Secondary: transparent with a text-coloured outline */
+.btn-secondary,
+.btn-outline-secondary {
+  --bs-btn-color: var(--orbit-text);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--orbit-text);
+  --bs-btn-hover-color: var(--orbit-text);
+  --bs-btn-hover-bg: var(--orbit-surface-2);
+  --bs-btn-hover-border-color: var(--orbit-text);
+  --bs-btn-active-color: var(--orbit-text);
+  --bs-btn-active-bg: var(--orbit-surface-2);
+  --bs-btn-active-border-color: var(--orbit-text);
+  --bs-btn-disabled-color: var(--orbit-text-muted);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: var(--orbit-text-muted);
+}
+
+/* ---------- Form inputs ---------- */
+
+.form-control,
+.form-select {
+  background-color: var(--orbit-surface);
+  border: var(--orbit-border-width) solid var(--orbit-border-strong);
+  border-radius: var(--orbit-radius-input);
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--orbit-surface);
+  border-color: var(--orbit-border-strong);
+}
+
+/* Floating labels (Identity pages): placeholder text sits at the end, moves to the start on focus */
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+/* ---------- Page structure (replaced by the new layout in step 18c) ---------- */
 
 html {
   position: relative;
@@ -73,11 +266,15 @@ body {
   margin-bottom: 60px;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
-}
+/* ---------- Reduced motion: transitions and animations off (§8) ---------- */
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

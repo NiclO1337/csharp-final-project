@@ -627,7 +627,8 @@ Bootstrap is themed by mapping its variables (`--bs-body-bg`,
     Ping's tilt), 1.5 px border `--orbit-border`, solid bottom shadow
     `0 5px 0` (light `#AEBBD6`, dark `#0B1024`), no blurred shadows.
   - **Buttons:** pill-shaped (`999px`). Primary: `--orbit-primary` with a
-    pressed-down edge `0 4px 0 --orbit-text`; secondary: transparent with a
+    pressed-down edge `0 4px 0 --orbit-button-edge` (light: `--orbit-text`; dark: `#0B1024`, because the
+    dark-mode text colour is light and the wireframe shows a dark edge; decided 2026-12-04, step 18b); secondary: transparent with a
     1.5 px `--orbit-text` outline.
   - **Navigation:** a floating rounded bar (radius 22 px, same bottom shadow)
     inset from the page edges; the current page is a dark pill
@@ -956,7 +957,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 17 | ✅ (2026-12-04) Roles (`User`, `Admin`, `Trial`) created by migration `AddRoles` (`HasData`, §16 #51) + `IdentitySeeder` (first admin from user secrets, only while the `Seed` settings are set; never promotes an existing account, X19); new users get `User`; `CreateWithRolesAsync` deletes a new account again if its roles can't be saved | M2, X9 | Admin can log in; a new user has `User` | `add roles and admin seed` |
 | 18 | Split into 18a–18d (agreed 2026-12-04); UI text stays English until step 19 moves it to `.resx`; navbar links are added in the step that builds each page | | | |
 | 18a | ✅ (2026-12-04) Self-hosted fonts (Lexend 400/500, Atkinson Hyperlegible 400/700, Latin) + licences + `@font-face` | M12 | Text uses the new fonts | `add self-hosted fonts` |
-| 18b | Theme styles: §8 tokens (light + dark) mapped to Bootstrap variables, typography, shape language, focus styles, reduced motion; template CSS removed | M12 | Pages readable; focus visible | `add theme styles` |
+| 18b | ✅ (2026-12-04) Theme styles: §8 tokens (light + dark) mapped to Bootstrap variables, typography, shape language (cards, buttons, inputs; eyebrows, notices and the other signature elements come with the screens that use them), focus styles, reduced motion; template CSS removed. Contrast of the new hover/focus pairs checked (all AA) | M12 | Pages readable; focus visible | `add theme styles` |
 | 18c | Layout: skip link, floating navbar (Ping placeholder logo, current page pill), login part, footer | M12, M13 | Keyboard: skip link + focus visible | `add layout` |
 | 18d | Theme toggle (`theme.js` + `localStorage`, no flash, follows the system setting until chosen) | M12 | Both themes; reload keeps the choice | `add theme toggle` |
 | 19 | Localization: `.resx` en/sv, culture cookie, flag toggle, `CultureController` with local redirect | M11, X3, X8 | Switch language; reload keeps it; `returnUrl=https://evil` is rejected | `add localization` |
