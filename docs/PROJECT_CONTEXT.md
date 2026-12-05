@@ -5,12 +5,24 @@ Proposal.pdf`, kept outside the repo) and the planning notes: everything that
 matters is summarised here. Read this before writing code. `CLAUDE.md` is the
 short rulebook for *how* we work. This file is *what* we build and *why*.
 
-> **Status (2026-12-03):** Phase 0 is done (first deploy live, §13) and **phase 1 is
-> done**: all scheduling rules (R1–R13, R15 bonus limit, R20) are pure, unit-tested
-> classes, configured from `appsettings.json` and registered in DI (191 tests green).
-> Next: **phase 2, step 15** (`Card`/`CardOption` entities and the first migration;
-> security research on EF Core 11 / SQL Server first, ask before `migrations add`).
-> Last review: 2026-12-03.
+> **Status (2026-12-05):**
+>
+> - **Phase 0 done** (2026-12-03): docs, design, scaffold, Identity security,
+>   first deploy live (§13).
+> - **Phase 1 done** (2026-12-03): all scheduling rules (R1–R13, R15 bonus
+>   limit, R20) are pure, unit-tested classes, configured from
+>   `appsettings.json` and registered in DI.
+> - **Phase 2 done** (2026-12-05, a day ahead of plan): entities and migrations
+>   (`AddCards`, `AddReviewLogsAndDailyPlans`, `AddRoles`), roles and admin seed,
+>   self-hosted fonts, theme styles, layout, theme toggle, localization (en/sv),
+>   Landing, How it works and Privacy pages. 285 tests green.
+> - **Next: phase 3, step 21**: `CardService` (create into the waiting room,
+>   list with search/paging, get/edit/delete own cards only). Every query is
+>   filtered by the current user's id (X1), tested with "other user's card →
+>   not found".
+> - **Waiting on Niclas:** the contact section of the Privacy page (step 20c).
+>
+> Last review: 2026-12-05.
 
 **From the brief:** "Focus on quality instead of too many features. Build a
 working and stable MVP. Plan realistic functionality for a 3-week period.
