@@ -46,6 +46,7 @@ Link to live website: [Orbit](https://orbit-h5g8baetb2dta8gq.swedencentral-01.az
     * [Your cards](#your-cards)
     * [The Constellation](#the-constellation)
     * [How it works](#how-it-works)
+    * [Privacy](#privacy)
     * [Admin dashboard](#admin-dashboard)
     * [English and Swedish, dark and light](#english-and-swedish-dark-and-light)
     * [The footer](#the-footer)
@@ -265,7 +266,9 @@ TODO: rewrite as what was done after the accessibility pass (step 37).
 
 A floating rounded bar with the logo, the main pages, the language and theme toggles and the
 account menu. The current page is marked with a dark pill. Visitors, users and admins see
-different links. TODO: describe the mobile menu.
+different links. On phones the bar shows only the logo and a Menu button; the links, the
+language and theme buttons and the account menu fold out below it. A "Skip to main content"
+link appears for keyboard users.
 
 ![Navigation bar with the logo, links to the main pages and the current page marked](readme-assets/screenshots/navbar.png)
 <!-- TODO: take screenshot -->
@@ -334,6 +337,16 @@ are on the page.
 ![The How it works page with the On this page sidebar](readme-assets/screenshots/how-it-works.png)
 <!-- TODO: take screenshot -->
 
+### Privacy
+
+A plain-language page about what Orbit stores (email, password hash, your cards and answers)
+and why, who can see it, how to delete your account, and every cookie with how long it lasts.
+There are no tracking or advertising cookies and no analytics, so there is no cookie banner.
+On phones the cookie list turns into one small card per cookie.
+
+![The privacy page with the cookie list](readme-assets/screenshots/privacy.png)
+<!-- TODO: take screenshot -->
+
 ### Admin dashboard
 
 Admins can search users, see each user's role, lock status and number of cards (never their
@@ -345,15 +358,17 @@ one-time **password reset link** for a user who has forgotten their password.
 
 ### English and Swedish, dark and light
 
-The whole app is available in English and Swedish (flag toggle, remembered in a cookie) and in
-dark and light mode (follows your system setting the first time).
+The whole app is available in English and Swedish (flag toggle, remembered in a cookie; the
+first visit follows your browser's language) and in dark and light mode (follows your system
+setting until you choose). The six orbit names (Launch Pad … Jupiter) stay in English in both
+languages, like names of places in space.
 
 ![The dashboard in Swedish and dark mode](readme-assets/screenshots/swedish-dark.png)
 <!-- TODO: take screenshot -->
 
 ### The footer
 
-TODO: describe the footer once built.
+On every page: © 2026 Orbit and links to How it works, Privacy and the source code on GitHub.
 
 ![The footer](readme-assets/screenshots/footer.png)
 <!-- TODO: take screenshot -->
@@ -403,7 +418,7 @@ Orbit/
   Services/             database, Identity and orchestration
   Services/Scheduling/  the pure scheduling rules
   Data/                 DbContext, migrations, seed data
-  Models/  ViewModels/  Views/  Resources/ (en, sv)  wwwroot/
+  Models/  ViewModels/  Options/  TagHelpers/  Views/  Resources/ (en, sv)  wwwroot/
 Orbit.Tests/            xUnit, mirrors the Orbit folders
 ```
 
@@ -441,7 +456,7 @@ TODO: update at the end (move built features out of this list).
 - .NET 11 and ASP.NET Core MVC 11
 - Entity Framework Core 11: database access and migrations
 - ASP.NET Core Identity: accounts, roles, lockout and password reset
-- ASP.NET Core localization (`.resx`): English and Swedish
+- ASP.NET Core localization: `.resx` texts and localized views (long pages) in English and Swedish
 - Bootstrap 5.3: grid and components, restyled with our own design tokens
 - xUnit with `Microsoft.Extensions.TimeProvider.Testing`: unit tests with a fake clock
 

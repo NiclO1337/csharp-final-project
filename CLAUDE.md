@@ -254,6 +254,9 @@ No Repository/Unit of Work layer: `DbContext` already is the unit of work and
     and time zone → `appsettings.json`, bound to options classes.
   - **All user-facing text** → `.resx` resources via `IStringLocalizer` /
     `IViewLocalizer`, in English and Swedish. No hard-coded UI strings.
+    **Exception:** long-form pages (How it works, Privacy) are localized views
+    (for example `Privacy.cshtml` + `Privacy.sv.cshtml`), see `docs/PROJECT_CONTEXT.md` §16 #52.
+    Numbers in them that are settings still come from the view model.
 - Derived values are calculated, not stored (for example the daily goal and
   "can archive").
 - Catch specific errors, never everything. Never continue with silently empty

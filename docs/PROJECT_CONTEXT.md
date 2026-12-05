@@ -500,6 +500,9 @@ csharp-final-project/                (repo root)
   clock (`IClock` on `TimeProvider`).
 - `Views/`, `wwwroot/js/`: show data and collect input. **No business logic.**
   The browser never decides orbits, dates, correctness or goals (R21).
+- *Accepted shortcut (step 20b):* `HowItWorksController` reads `DailyGoalCalculator`
+  (Services/Scheduling) directly to compute the bonus example on the info page. It only
+  reads a pure rule, nothing points backwards, and the alternative would copy the formula.
 - `Controllers/`: authorize, validate the input model, call one service, return
   a view or JSON. Thin.
 
@@ -533,6 +536,9 @@ csharp-final-project/                (repo root)
 - `Services/Scheduling/ReviewQueue`: R12 remaining count and round size, R13 ordering (on `DueCard`: id, box, relearning, due date; the service loads these few columns and picks a round in memory).
 - `Services/Scheduling/AnswerChecker`: R20 (with §16 #49–50). `IsCorrectTyped` normalizes; `IsCorrectChoice` compares exactly. An empty answer **throws** (`ArgumentException`), so the API must reject it with 400 first (model validation) and never pass it on. S0 (R24) will change the `bool` result to Correct / Almost / Wrong.
 - `Services/Scheduling/AppDay`: converts a UTC instant to an app day (time zone + 04:00).
+- `AppCultures`: the supported UI languages, the flag's target language, the language cookie's lifetime.
+- `TagHelpers/NavLinkTagHelper`: `orbit-nav-link` on a navbar link adds `aria-current="page"` + the dark pill on the current page.
+- `ViewModels/OrbitInterval`: a number of days in words (1 day, 2 weeks, 3 months, 1 year); `LandingViewModel`, `HowItWorksViewModel`, `PrivacyViewModel` give the public pages every number from the settings.
 - `Services/IClock` / `AppClock`: `UtcNow` and `Today` (app day) from `TimeProvider` + `TimeOptions`.
 - `Services/IRandomSource`: a random number in [0, 1) (`Random.Shared`); `IntervalFuzzer.FactorFrom` turns it into the fuzz factor. A fake in tests.
 - `Services/SchedulingServiceCollectionExtensions.AddScheduling`: binds and validates `SchedulerOptions` at startup and registers `IntervalFuzzer`, `LeitnerScheduler`, `DailyGoalCalculator` and `ReviewQueue` as singletons built from the settings (the pure classes never see `IOptions`).
@@ -623,6 +629,12 @@ Bootstrap is themed by mapping its variables (`--bs-body-bg`,
     inputs. Made by the Braille Institute to keep similar characters apart
     (l / I / 1, O / 0), which matters when people read and type short answers.
   - Fallback: `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`.
+- Body text is **16 px on all screens** (the template's 14 px on phones was removed in
+  step 18b: too small for children and against the point of Atkinson Hyperlegible).
+- `<code>` uses `--orbit-accent` (Bootstrap's pink was only 3.4–3.9:1 on our light
+  backgrounds, step 20c). The **flag colours** on the language button are the official
+  flag colours: the one deliberate exception to "colours come from tokens".
+- The language and theme buttons sit **inside** the collapsing menu (§12 step 19).
 - Spacing: Bootstrap's scale. **Shape language (style v2, approved
   2026-12-01), so it doesn't look like default Bootstrap:**
   - **Cards/panels:** radius `26px 26px 26px 6px` (one tucked corner, echoing
@@ -882,6 +894,9 @@ actually use, for the presentation.
 
 Phase 1 (steps 8–14) used no .NET 11 features: everything there (`TimeProvider`,
 `DateOnly`, records, options validation, collection expressions) existed in .NET 10.
+Phase 2 (steps 15–20) used no new .NET 11 features either; the only .NET 11 effects were
+EF Core 11's changed defaults above. Entities, `HasData`, roles, localization, view
+localization, tag helpers and the antiforgery filter all work as in .NET 10.
 
 Candidates to check when relevant (verify in the docs first): C# 15 union
 types / closed hierarchies (e.g. Correct | Almost | Wrong for the answer result, R24), ASP.NET Core 11 async
@@ -972,7 +987,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 19 | ✅ (2026-12-04) Localization: `.resx` en/sv, culture cookie, flag toggle, `CultureController` with local redirect. One shared resource (`Resources/SharedResource.resx` + `.sv.resx`, named keys, a comment per key saying where it is used); views get `Localizer` from `_ViewImports`; a test fails if a Swedish text is missing. Language = culture cookie, else the browser's language; the `?culture=` query string is switched off. Layout, navbar and error page translated; landing/privacy (step 20) and Identity pages (step 35) later. Global `AutoValidateAntiforgeryTokenAttribute` for all MVC POSTs. Language and theme buttons sit **inside** the collapsing menu, before the account links (Niclas, 2026-12-04: rarely switched, so they don't need a place in the phone bar) | M11, X3, X8 | Switch language; reload keeps it; `returnUrl=https://evil` is rejected | `add localization` |
 | 20 | Split into 20a–20c (agreed 2026-12-04). Numbers in page texts (intervals, round size, goal limits, day start) come from the options classes, never typed into the text. Swedish drafted with each page (§16 #53) | | | |
 | 20a | ✅ (2026-12-04) Landing page: hero, Register/Log in buttons (Try the demo in 34b), three feature cards, orbit chips (names from `.resx`, intervals from `Scheduler:IntervalsInDays` via `OrbitInterval`), Ping on its orbit; footer with Privacy + source code link (`Site:SourceCodeUrl`). Logged-in redirect comes with the dashboard (30) | M9 | Readable on phone and desktop, both themes and languages | `add landing page` |
-| 20b | ✅ (2026-12-04) How it works: localized views (§16 #52), sections from `info-page-content.md`, orbit table from settings, forgetting-curve SVG, Scrollspy sidebar / phone menu + Back to top, navbar and footer links | M9 | Sidebar highlights while scrolling; keyboard; both languages | `add how it works page` |
+| 20b | ✅ (2026-12-05) How it works: localized views (§16 #52), sections from `info-page-content.md`, orbit table from settings, forgetting-curve SVG, Scrollspy sidebar / phone menu + Back to top, navbar and footer links. Scrollspy uses `data-bs-root-margin="-20% 0px -70% 0px"` (a section is "being read" in a band 20–30 % down the screen) and the sections are siblings, never nested, so exactly one is active. The last section (Sources) may not light up on tall screens; accepted (fix if needed: `min-height` on the last section) | M9 | Sidebar highlights while scrolling; keyboard; both languages | `add how it works page` |
 | 20c | ✅ (2026-12-05) Privacy page (localized views): what we store and why (§9), every cookie (login, antiforgery, language, TempData message) and the theme in `localStorage`; cookie lifetimes come from the code (`AppCultures.CookieLifetime`, Identity's cookie options), never typed in. The cookie list is a table from 768 px and one card per cookie on phones, both from one list per language (`_CookieList` partial). The antiforgery cookie has a fixed name, `Orbit.Antiforgery`, so the page can list it exactly. Where-it's-stored and contact sections wait for Niclas | M9, R28 | Lists everything we store | `add privacy page` |
 
 ### Phase 3 – Cards
@@ -1017,7 +1032,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 
 | # | Step | Covers | Check before committing | Suggested commit |
 |---|------|--------|-------------------------|------------------|
-| 35 | All Swedish texts (incl. info page) + Identity pages per Q2 | M11 | Every page in both languages | `add swedish translations` |
+| 35 | All Swedish texts (incl. info page) + Identity pages per Q2. Also: the Swedish privacy page quotes the Login checkbox as "Remember me" and says the Personal-data pages are in English; update both when Identity is translated. Review all Swedish drafted in steps 19–20 (§16 #53) | M11 | Every page in both languages | `add swedish translations` |
 | 36 | Integration tests: access rules (incl. Trial), antiforgery, lockout, demo rate limit (approve the Mvc.Testing package) | X1–X4, X6, X16, X17 | Tests green | `add access tests` |
 | 37 | Accessibility + responsive pass (§14), fixes | M13 | Lighthouse/WAVE clean, keyboard only | `fix accessibility issues` |
 | 38 | Security check: walk through §9, `dotnet list package --vulnerable`, runtime patch level, accepted risks agreed | §9 | Table complete | `complete security review` |
@@ -1085,6 +1100,13 @@ Full click-by-click guide: **`docs/DEPLOYMENT.md`**. Summary:
    stream if anything fails, check free vCore seconds remaining.
 5. **Before the presentation:** open the site ~5 minutes early to wake the app and
    the database.
+6. **Production status (2026-12-05):** the live site still runs the step-7b code. The
+   Azure database has only the Identity tables and **no users** (checked with the
+   Query editor 2026-12-05). Not applied there yet: `AddCards`,
+   `AddReviewLogsAndDailyPlans`, `AddRoles`. **Next deploy:** apply the migrations
+   first (`docs/DEPLOYMENT.md` §4), then publish, then seed the first admin with
+   `Seed__AdminEmail` / `Seed__AdminPassword`, log in once, and delete both settings
+   (`docs/DEPLOYMENT.md` 3.4).
 
 The repo is **public** (MIT license). It may be made private later if the project
 goes commercial. Never commit connection strings or
@@ -1199,6 +1221,16 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 3. **Swedish name for "Learn-atunities":** revisit before the deadline (C8).
 4. **Demo limits** (R27: 3 starts per IP per hour, 50 active accounts, 24 h):
    *Proposed* values, adjustable in config.
+5. **UTC on read:** EF Core reads `datetime2` back as `DateTimeKind.Unspecified`, not
+   `Utc`. Harmless while we only store timestamps; decide how to handle it (for example
+   a value converter that marks them as UTC) before the first timestamp is shown or sent
+   as JSON (step 26 or 30).
+6. **`wwwroot/js/site.js`:** the template's empty script is still loaded on every page.
+   *Proposed:* delete it and its `<script>` tag in a small commit (Niclas approves deleting).
+7. **`OrbitInterval` name:** since step 20c it also turns cookie lifetimes into words.
+   *Optional:* rename it (e.g. `DurationInWords`) in a separate refactor commit.
+8. ~~**CLAUDE.md vs §16 #52**~~ ✅ Resolved 2026-12-05: CLAUDE.md now has the exception for
+   long-form pages (localized views).
 
 ---
 

@@ -54,6 +54,9 @@ The tests are **deterministic**: no real clock, no real randomness, no network.
   `IRandomSource`, which is replaced by a fake in their tests.
 - Expected values come from the rules in `docs/PROJECT_CONTEXT.md` §5 and the example trace in
   `docs/science-research.md`, not from the implementation.
+- Only logic is tested: calculations, conversions, caps, rounding, rules and edge cases. A value
+  the code just copies through (set 5, check that 5 comes out) is not tested: such a test can't
+  catch a bug and only fails when a value is changed on purpose (decided 2026-12-05).
 
 ```bash
 dotnet test                                   # run all tests
@@ -453,8 +456,32 @@ TODO: findings and what was done about them. A finding that was fixed also goes 
 
 One entry per bug: what happened, why, and how it was fixed.
 
-- None yet
+- **An empty seed setting stopped the app** (step 17, found by a test before commit).
+  `[EmailAddress]` on `Seed:AdminEmail` rejects an empty string, so an App Service setting left
+  blank would have crashed startup instead of meaning "not set". Fixed by removing the attribute;
+  Identity already rejects a badly formatted email when it creates the account.
+- **Button text sat at the top of link buttons** (step 20a). `.btn` got `min-height: 44px` (tap
+  target), but Bootstrap's `.btn` is `inline-block`, which keeps the text at the top when the box
+  is taller than the text; `<button>` centres by itself, `<a class="btn">` doesn't. Fixed with
+  `display: inline-flex` + centring on `.btn`.
+- **"On this page" highlighted the wrong section** (step 20b). Scrollspy's default counts a
+  section as visible in the top 75 % of the screen, so the next section lit up while the one above
+  was still being read, and a section's last line at the top edge lit it up when scrolling up.
+  Sub-sections nested inside sections also left nothing highlighted after scrolling up past them.
+  Fixed with `data-bs-root-margin="-20% 0px -70% 0px"` (a reading band 20–30 % down) and sibling
+  sections instead of nested ones.
+- **The star in the orbit table sat too low** (step 20b). Bootstrap's Reboot gives inline SVGs
+  `vertical-align: middle`, which centres on the lower-case letters. Fixed with
+  `vertical-align: -0.175em`.
+- **The cookie table was unreadable on phones** (step 20c). The long cookie names don't wrap, so
+  the first column took the whole width and the others got a few words per line (or were cut off).
+  Fixed with two layouts from one list: the table from 768 px, one card per cookie below.
+- **`<code>` text failed contrast in light mode** (step 20c). Bootstrap's pink code colour was
+  3.4–3.9:1 on our light backgrounds (AA needs 4.5:1). Fixed by mapping `--bs-code-color` to
+  `--orbit-accent` (5.0–6.8:1 in both themes).
 
 ### Unfixed bugs
 
-- None known
+- **"Sources" may never light up in the "On this page" menu** on tall screens (step 20b): at the
+  bottom of the page its heading can't scroll up into Scrollspy's reading band. Accepted for now;
+  a `min-height` on the last section would fix it at the cost of empty space.
