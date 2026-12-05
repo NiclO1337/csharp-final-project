@@ -492,6 +492,130 @@ body {
   font-weight: 400;
 }
 
+/* ---------- How it works: "On this page" menu, sections, tables, chart ---------- */
+
+.orbit-toc .nav-link {
+  border-radius: var(--orbit-radius-pill);
+  color: var(--orbit-primary);
+  padding: 0.5rem 0.875rem;
+}
+
+/* The section you are reading (set by Bootstrap Scrollspy) */
+.orbit-toc .nav-link.active {
+  background-color: var(--orbit-surface-2);
+  color: var(--orbit-text);
+  font-weight: 700;
+}
+
+.orbit-toc-label {
+  margin: 0 0 0.5rem 0.875rem;
+  font-weight: 700;
+}
+
+#toc-list {
+  margin-top: 0.75rem;
+}
+
+/* Desktop: the menu is a card that stays in view while you scroll */
+@media (min-width: 768px) {
+  .orbit-toc {
+    position: sticky;
+    top: 1rem;
+    padding: 1.25rem 0.75rem;
+    background-color: var(--orbit-surface);
+    border: var(--orbit-border-width) solid var(--orbit-border);
+    border-radius: var(--orbit-radius-card);
+    box-shadow: var(--orbit-shadow-card);
+  }
+
+  #toc-list {
+    margin-top: 0;
+  }
+}
+
+.orbit-info {
+  max-width: 48rem;
+}
+
+/* Jumping to a section from the menu leaves a little space above its heading */
+.orbit-info section {
+  scroll-margin-top: 1rem;
+}
+
+.orbit-info-section {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: var(--orbit-border-width) solid var(--orbit-border);
+}
+
+.orbit-info h3 {
+  margin-top: 2rem;
+}
+
+.orbit-cite {
+  color: var(--orbit-text-muted);
+}
+
+.orbit-sources li {
+  margin-bottom: 0.5rem;
+}
+
+.orbit-table-wrap {
+  margin-block: 1rem;
+  overflow: hidden;
+  border: var(--orbit-border-width) solid var(--orbit-border);
+  border-radius: var(--orbit-radius-card);
+  box-shadow: var(--orbit-shadow-card);
+}
+
+.orbit-table {
+  --bs-table-bg: var(--orbit-surface);
+  --bs-table-color: var(--orbit-text);
+  margin-bottom: 0;
+}
+
+.orbit-table th[scope="row"] {
+  font-weight: 400;
+}
+
+.orbit-star-icon {
+  color: var(--orbit-star);
+  fill: currentColor;
+  /* Bootstrap's Reboot sets svg { vertical-align: middle }, which centres on the lower-case letters and looks low
+     next to "Constellation"; a negative em value lines the icon up with capitals and digits and scales with the font
+     (-0.175em looked best in both English and Swedish) */
+  vertical-align: -0.175em;
+}
+
+.orbit-chart {
+  margin-block: 1rem;
+  padding: 1rem;
+}
+
+.orbit-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.orbit-chart-axis {
+  fill: none;
+  stroke: var(--orbit-border-strong);
+  stroke-width: 1.5px;
+}
+
+.orbit-chart-line {
+  fill: none;
+  stroke: var(--orbit-primary);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.orbit-chart-label {
+  fill: var(--orbit-text-muted);
+  font-size: 12px;
+}
+
 /* ---------- Round icon buttons (theme toggle, later the language flag) ---------- */
 
 .orbit-icon-button {

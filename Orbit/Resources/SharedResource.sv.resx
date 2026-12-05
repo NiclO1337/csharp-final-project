@@ -121,28 +121,28 @@
     <comment>Landing page: orbits heading (Learn-atunities = cards, same name in both languages for now)</comment>
   </data>
   <data name="OrbitName0" xml:space="preserve">
-    <value>Startrampen</value>
-    <comment>Orbit 1 of 6 (box 0)</comment>
+    <value>Launch Pad</value>
+    <comment>Orbit 1 of 6 (box 0). Kept in English on purpose: the orbit names are space names (§16 #54)</comment>
   </data>
   <data name="OrbitName1" xml:space="preserve">
-    <value>Låg omloppsbana</value>
-    <comment>Orbit 2 of 6 (box 1)</comment>
+    <value>Low Orbit</value>
+    <comment>Orbit 2 of 6 (box 1). Kept in English on purpose: the orbit names are space names (§16 #54)</comment>
   </data>
   <data name="OrbitName2" xml:space="preserve">
-    <value>Hög omloppsbana</value>
-    <comment>Orbit 3 of 6 (box 2)</comment>
+    <value>High Orbit</value>
+    <comment>Orbit 3 of 6 (box 2). Kept in English on purpose: the orbit names are space names (§16 #54)</comment>
   </data>
   <data name="OrbitName3" xml:space="preserve">
-    <value>Månen</value>
-    <comment>Orbit 4 of 6 (box 3)</comment>
+    <value>The Moon</value>
+    <comment>Orbit 4 of 6 (box 3). Kept in English on purpose: the orbit names are space names (§16 #54)</comment>
   </data>
   <data name="OrbitName4" xml:space="preserve">
     <value>Mars</value>
-    <comment>Orbit 5 of 6 (box 4)</comment>
+    <comment>Orbit 5 of 6 (box 4). Kept in English on purpose: the orbit names are space names (§16 #54)</comment>
   </data>
   <data name="OrbitName5" xml:space="preserve">
     <value>Jupiter</value>
-    <comment>Orbit 6 of 6 (box 5)</comment>
+    <comment>Orbit 6 of 6 (box 5). Kept in English on purpose: the orbit names are space names (§16 #54)</comment>
   </data>
   <data name="OrbitStar" xml:space="preserve">
     <value>En stjärna i din stjärnbild</value>
@@ -179,5 +179,33 @@
   <data name="SourceCode" xml:space="preserve">
     <value>Källkod på GitHub</value>
     <comment>Footer: link to the repository</comment>
+  </data>
+  <data name="HowItWorks" xml:space="preserve">
+    <value>Så funkar det</value>
+    <comment>Navbar, footer and landing page: link to the info page</comment>
+  </data>
+  <data name="OrbitTableOrbit" xml:space="preserve">
+    <value>Omloppsbana</value>
+    <comment>Info page: orbit table, first column heading</comment>
+  </data>
+  <data name="OrbitTableBackIn" xml:space="preserve">
+    <value>Du ser kortet igen om…</value>
+    <comment>Info page: orbit table, second column heading</comment>
+  </data>
+  <data name="OrbitTableStar" xml:space="preserve">
+    <value>Stjärnbilden</value>
+    <comment>Info page: orbit table, last row (after the last orbit)</comment>
+  </data>
+  <data name="OrbitTableStarText" xml:space="preserve">
+    <value>Klart! Rätt efter {0} så blir kortet en stjärna.</value>
+    <comment>Info page: orbit table, last row. {0} = the last orbit's interval, e.g. "3 months"</comment>
+  </data>
+  <data name="ForgettingCurveDescription" xml:space="preserve">
+    <value>Diagram: minnet sjunker snabbt efter att du lärt dig något. Varje repetition lyfter det igen, och efter varje repetition sjunker det långsammare.</value>
+    <comment>Info page: what the forgetting-curve chart shows, read by screen readers</comment>
+  </data>
+  <data name="ForgettingCurveLearned" xml:space="preserve">
+    <value>Inlärt</value>
+    <comment>Info page: forgetting-curve chart, first label on the time axis</comment>
   </data>
 </root>

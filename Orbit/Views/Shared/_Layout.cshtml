@@ -28,7 +28,12 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="main-menu">
-                    @* Page links are added in the steps that build each page (Dashboard, Your cards, Constellation, How it works, Admin) *@
+                    @* More page links come with their pages (Dashboard, Your cards, Constellation, Admin) *@
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link" orbit-nav-link asp-area="" asp-controller="HowItWorks" asp-action="Index">@Localizer["HowItWorks"]</a>
+                        </li>
+                    </ul>
                     @* Settings: language and theme, before the account links (wireframe order) *@
                     <div class="d-flex gap-2 ms-md-auto me-md-2 my-2 my-md-0">
                         <partial name="_CulturePartial" />
@@ -61,6 +66,7 @@
         <div class="container">
             <ul class="orbit-footer-links">
                 <li>&copy; 2026 Orbit</li>
+                <li><a asp-area="" asp-controller="HowItWorks" asp-action="Index">@Localizer["HowItWorks"]</a></li>
                 <li><a asp-area="" asp-controller="Home" asp-action="Privacy">@Localizer["Privacy"]</a></li>
                 <li><a href="@Site.Value.SourceCodeUrl">@Localizer["SourceCode"]</a></li>
             </ul>

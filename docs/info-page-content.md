@@ -1,7 +1,7 @@
 # Info Page ("How it works") — Draft Content (English)
 
-> Draft for the public "How it works" page (M9). Tone: friendly, slightly playful, works for both kids and adults. The Swedish version gets translated from this once the text is final (build step 35).
-> Numbers come from our simulations at about 85% correct answers (see `docs/science-research.md`). Orbit names follow the names in `docs/PROJECT_CONTEXT.md` §5 (confirmed, §16 #24); update this file if they change. All text goes into `.resx` resources, never hard-coded in the view.
+> Draft for the public "How it works" page (M9). Tone: friendly, slightly playful, works for both kids and adults. **Built in step 20b (2026-12-04)** as localized views (§16 #52): `Orbit/Views/HowItWorks/Index.cshtml` (English) and `Index.sv.cshtml` (Swedish draft, reviewed in step 35). Text changes now go into those two views; keep them in step.
+> Numbers come from our simulations at about 85% correct answers (see `docs/science-research.md`). Orbit names follow the names in `docs/PROJECT_CONTEXT.md` §5 (confirmed, §16 #24); update this file if they change. In the views, every number that is a setting (intervals, goal limits, round size, day start, reviews per card) comes from `HowItWorksViewModel`, never typed in.
 
 ---
 

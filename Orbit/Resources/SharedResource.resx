@@ -180,4 +180,32 @@
     <value>Source code on GitHub</value>
     <comment>Footer: link to the repository</comment>
   </data>
+  <data name="HowItWorks" xml:space="preserve">
+    <value>How it works</value>
+    <comment>Navbar, footer and landing page: link to the info page</comment>
+  </data>
+  <data name="OrbitTableOrbit" xml:space="preserve">
+    <value>Orbit</value>
+    <comment>Info page: orbit table, first column heading</comment>
+  </data>
+  <data name="OrbitTableBackIn" xml:space="preserve">
+    <value>You'll see the card again in…</value>
+    <comment>Info page: orbit table, second column heading</comment>
+  </data>
+  <data name="OrbitTableStar" xml:space="preserve">
+    <value>Constellation</value>
+    <comment>Info page: orbit table, last row (after the last orbit)</comment>
+  </data>
+  <data name="OrbitTableStarText" xml:space="preserve">
+    <value>Mastered! Correct after {0} and the card becomes a star.</value>
+    <comment>Info page: orbit table, last row. {0} = the last orbit's interval, e.g. "3 months"</comment>
+  </data>
+  <data name="ForgettingCurveDescription" xml:space="preserve">
+    <value>Chart: memory drops quickly after you learn something. Each review lifts it back up, and after every review it drops more slowly.</value>
+    <comment>Info page: what the forgetting-curve chart shows, read by screen readers</comment>
+  </data>
+  <data name="ForgettingCurveLearned" xml:space="preserve">
+    <value>Learned</value>
+    <comment>Info page: forgetting-curve chart, first label on the time axis</comment>
+  </data>
 </root>

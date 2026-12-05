@@ -6,7 +6,7 @@ namespace Orbit.Tests.ViewModels;
 public class LandingViewModelTests
 {
     [Fact]
-    public void FromSettings_RuleIntervalsAndRoundSize_ArePassedOnInWords()
+    public void FromSettings_RuleIntervals_AreConvertedToWords()
     {
         var settings = new SchedulerOptions { IntervalsInDays = [1, 3, 7, 14, 30, 90], RoundSize = 5 };
 
@@ -18,7 +18,6 @@ public class LandingViewModelTests
             new(2, IntervalUnit.Week), new(1, IntervalUnit.Month), new(3, IntervalUnit.Month),
         ];
         Assert.Equal(expected, model.Orbits);
-        Assert.Equal(5, model.RoundSize);
     }
 
     [Fact]

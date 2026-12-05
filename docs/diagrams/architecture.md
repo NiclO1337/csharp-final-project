@@ -15,7 +15,7 @@ flowchart TB
         direction TB
         MW["Middleware<br/>HTTPS · localization (en/sv cookie) · auth cookie<br/>rate limiter (demo) · antiforgery"]
         subgraph Web["Controllers (thin: authorize, validate, call one service)"]
-            MVC["MVC controllers<br/>Home · Dashboard · Study · Cards<br/>Constellation · Admin · Demo · Culture"]
+            MVC["MVC controllers<br/>Home · HowItWorks · Dashboard · Study · Cards<br/>Constellation · Admin · Demo · Culture"]
             API["Api/StudyApiController<br/>GET /api/study/round · POST /api/study/answer"]
             IdUI["Areas/Identity<br/>Login · Register · Logout · Reset · Manage"]
         end
@@ -37,6 +37,7 @@ flowchart TB
     JS -- "JSON" --> MW
     MW --> MVC & API & IdUI
     MVC --> S1
+    MVC -. "rule numbers for the info page" .-> Pure
     API --> S1
     IdUI --> Data
     S1 --> Pure

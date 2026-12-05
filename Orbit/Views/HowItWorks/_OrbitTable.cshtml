@@ -1,0 +1,31 @@
+@model HowItWorksViewModel
+@* Shared by the English and Swedish page: names from .resx, intervals from the settings *@
+<div class="orbit-table-wrap">
+    <table class="table orbit-table">
+        <thead>
+            <tr>
+                <th scope="col">@Localizer["OrbitTableOrbit"]</th>
+                <th scope="col">@Localizer["OrbitTableBackIn"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (var box = 0; box < Model.Orbits.Count; box++)
+            {
+                var interval = Model.Orbits[box];
+                <tr>
+                    <th scope="row">@Localizer[$"OrbitName{box}"]</th>
+                    <td>@Localizer[interval.ResourceKey, interval.Count]</td>
+                </tr>
+            }
+            <tr>
+                <th scope="row">
+                    <svg class="orbit-chip-icon orbit-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M12 2.8l2.8 5.8 6.4.8-4.7 4.4 1.2 6.3L12 17l-5.7 3.1 1.2-6.3-4.7-4.4 6.4-.8z" />
+                    </svg>
+                    @Localizer["OrbitTableStar"]
+                </th>
+                <td>@Localizer["OrbitTableStarText", Localizer[Model.Orbits[^1].ResourceKey, Model.Orbits[^1].Count]]</td>
+            </tr>
+        </tbody>
+    </table>
+</div>

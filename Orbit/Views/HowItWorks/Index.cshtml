@@ -1,0 +1,322 @@
+@model HowItWorksViewModel
+@* English text of the info page (M9), from docs/info-page-content.md. The Swedish page is Index.sv.cshtml:
+   keep the two in step. Every number that is a setting comes from the model, never typed in. *@
+@{
+    ViewData["Title"] = "How Orbit works";
+    var lastOrbit = Model.Orbits[^1];
+    var restartOrbit = Model.Orbits[Model.ReactivateBox];
+}
+
+<div class="row g-4">
+    <div class="col-md-4 col-lg-3">
+        <nav class="orbit-toc" aria-labelledby="toc-label">
+            <p id="toc-label" class="orbit-toc-label d-none d-md-block">On this page</p>
+            <button class="btn btn-secondary d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#toc-list"
+                    aria-expanded="false" aria-controls="toc-list">
+                On this page
+            </button>
+            <ul id="toc-list" class="nav flex-column collapse d-md-block">
+                <li class="nav-item"><a class="nav-link" href="#why-this-works">Why this works</a></li>
+                <li class="nav-item"><a class="nav-link" href="#forgetting-curve">The forgetting curve</a></li>
+                <li class="nav-item"><a class="nav-link" href="#how-cards-travel">How your cards travel</a></li>
+                <li class="nav-item"><a class="nav-link" href="#constellation">Your Constellation</a></li>
+                <li class="nav-item"><a class="nav-link" href="#todays-mission">Today's mission</a></li>
+                <li class="nav-item"><a class="nav-link" href="#waiting-room">The waiting room</a></li>
+                <li class="nav-item"><a class="nav-link" href="#missed-a-day">Missed a day?</a></li>
+                <li class="nav-item"><a class="nav-link" href="#do-more">Want to do more?</a></li>
+                <li class="nav-item"><a class="nav-link" href="#tips">Tips</a></li>
+                <li class="nav-item"><a class="nav-link" href="#pros-and-cons">Pros and cons</a></li>
+                <li class="nav-item"><a class="nav-link" href="#sources">Sources</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    @* Scrollspy: Bootstrap marks the sidebar link of the section you are reading. A section counts as "being read"
+       when it is in a band 20–30 % down the screen (root margin), and the sections are siblings, never nested,
+       so exactly one of them is in that band. *@
+    <div class="col-md-8 col-lg-9 orbit-info" data-bs-spy="scroll" data-bs-target="#toc-list" data-bs-root-margin="-20% 0px -70% 0px">
+        <p class="orbit-eyebrow">The science</p>
+        <h1>How Orbit works</h1>
+
+        <section id="why-this-works" class="orbit-info-section">
+            <h2>Why this works</h2>
+            <p>
+                Your brain is great at forgetting. That's a feature, not a bug: it throws away what it doesn't think
+                you need. The trick is to convince it that a fact <em>matters</em>. Science has found two ways that
+                work better than anything else:
+            </p>
+            <ol>
+                <li>
+                    <strong>Testing yourself</strong> beats re-reading. Every time you dig a fact out of your memory,
+                    the path to it gets stronger. <span class="orbit-cite">(Roediger &amp; Karpicke, 2006)</span>
+                </li>
+                <li>
+                    <strong>Spreading it out</strong> beats cramming. Reviewing something just as you're about to
+                    forget it makes the memory last longer each time. <span class="orbit-cite">(Cepeda et al., 2008)</span>
+                </li>
+            </ol>
+            <p>
+                A big 2013 review of ten popular study techniques found that these two were the only ones rated
+                "high utility". Highlighting and re-reading didn't make the cut.
+                <span class="orbit-cite">(Dunlosky et al., 2013)</span>
+            </p>
+            <p>Orbit does both for you, automatically.</p>
+        </section>
+
+        <section id="forgetting-curve">
+            <h3>The forgetting curve</h3>
+            <partial name="_ForgettingCurve" model="Model" />
+            <p>
+                In the 1880s Hermann Ebbinghaus memorised lists of nonsense syllables and measured how fast he
+                forgot them. Most forgetting happens within the first day. That's why your first review comes
+                after @Localizer[Model.Orbits[0].ResourceKey, Model.Orbits[0].Count]. In 2015, researchers repeated
+                his experiment and got the same result. <span class="orbit-cite">(Murre &amp; Dros, 2015)</span>
+            </p>
+        </section>
+
+        <section id="how-cards-travel" class="orbit-info-section">
+            <h2>How your Learn-atunities travel</h2>
+            <p>
+                Every card orbits you. Each time you remember it, it moves to a wider orbit and takes longer to come
+                back. This idea comes from the <strong>Leitner system</strong>, invented by Sebastian Leitner in 1972
+                with real cardboard boxes.
+            </p>
+            <partial name="_OrbitTable" model="Model" />
+            <ul>
+                <li><strong>Got it right?</strong> The card moves out one orbit and waits longer next time.</li>
+                <li>
+                    <strong>Got it wrong?</strong> No drama. You'll see the right answer, gravity pulls the card back
+                    <strong>one</strong> orbit, and it visits you again <strong>tomorrow</strong>. Get it right then
+                    and it's back on track.
+                </li>
+                <li>
+                    <strong>Why not straight back to the @Localizer["OrbitName0"]?</strong> You already knew it once,
+                    and relearning is much faster than learning from scratch. Ebbinghaus called this "savings".
+                </li>
+                <li>
+                    <strong>Small random shuffle:</strong> longer trips get nudged a day or so earlier or later. That
+                    way, 30 cards you made on the same evening don't all come back on the same day.
+                </li>
+            </ul>
+        </section>
+
+        <section id="constellation">
+            <h3>Your Constellation</h3>
+            <p>
+                When you get a card right after a @Localizer[lastOrbit.ResourceKey, lastOrbit.Count] trip, you've
+                truly learned it. It becomes a star in your Constellation, so your daily time goes to things
+                you're still learning. You can practise your stars whenever you like, and if one has faded, you
+                can send it back into orbit. It restarts at @Localizer[$"OrbitName{Model.ReactivateBox}"]
+                (@Localizer[restartOrbit.ResourceKey, restartOrbit.Count]), not from the @Localizer["OrbitName0"].
+            </p>
+        </section>
+
+        <section id="todays-mission" class="orbit-info-section">
+            <h2>Today's mission</h2>
+            <p>You don't have to decide how many cards to do. Your daily mission adjusts itself to how you use Orbit:</p>
+            <ul>
+                <li>
+                    It looks at <strong>how many cards you've added over the last
+                    @Localizer[Model.AddRateWindow.ResourceKey, Model.AddRateWindow.Count]</strong>.
+                </li>
+                <li>
+                    Every new card means roughly <strong>@Model.ReviewsPerNewCard short reviews</strong> over the
+                    following months, so your mission grows as you add more.
+                </li>
+                <li>
+                    Your mission is always <strong>between @Model.MinDailyGoal and @Model.MaxDailyGoal cards</strong>,
+                    in steps of @Model.RoundSize. Fewer than @Model.MinDailyGoal and there's barely anything to
+                    practise. More than @Model.MaxDailyGoal a day becomes hard to actually learn.
+                </li>
+                <li>
+                    You play in <strong>rounds of @Model.RoundSize cards</strong>. Stop after any round; whatever is
+                    left waits for you tomorrow.
+                </li>
+                <li>
+                    A new day starts at <strong>@Model.DayStart.ToString("HH:mm")</strong>, so a late-night session
+                    still counts as the same day.
+                </li>
+            </ul>
+        </section>
+
+        <section id="waiting-room">
+            <h3>The waiting room</h3>
+            <p>
+                New cards don't jump into your day straight away. They wait in a waiting room and launch when
+                there's space in your mission.
+            </p>
+            <ul>
+                <li>
+                    <strong>Lots of reviews today?</strong> New cards wait a little longer. Reviews come first,
+                    because those are memories you've already started building.
+                </li>
+                <li><strong>A calm day?</strong> New cards launch.</li>
+                <li>
+                    <strong>Created 50 cards in one evening?</strong> Great! They'll launch gradually, so you never
+                    wake up to a mountain.
+                </li>
+            </ul>
+        </section>
+
+        <section id="missed-a-day">
+            <h3>Missed a day? No problem.</h3>
+            <p>
+                Nothing piles up in your face. Cards that didn't fit simply move to the next day. The cards that
+                need you most come first (recent mistakes and newer cards), and long-term cards can easily wait a
+                few days without you forgetting them. There are no streaks to break and no guilt.
+            </p>
+        </section>
+
+        <section id="do-more">
+            <h3>Want to do more?</h3>
+            <p>Mission complete and still have energy? Choose:</p>
+            <ul>
+                <li>
+                    <strong>Bonus round:</strong> @Model.RoundSize more cards: first any reviews that didn't fit
+                    today, then new cards from your waiting room. New cards come back tomorrow and in the following
+                    days, so you can launch <strong>up to half your daily mission in extra new cards per
+                    day</strong> (for example @Model.ExampleBonusNewCards extra if your mission is
+                    @HowItWorksViewModel.ExampleMission). It keeps tomorrow-you happy.
+                </li>
+                <li>
+                    <strong>Practise your stars:</strong> 10 random cards from your Constellation, just for fun.
+                    They don't change anything.
+                </li>
+            </ul>
+            <p>
+                <strong>Why can't I practise cards that are still in orbit?</strong> Because the waiting is part of
+                the magic. Remembering a card <em>right</em> when it's starting to fade is what makes the memory
+                stronger. Practising it early makes the next real review too easy, and an easy review teaches your
+                brain less. Want to do more? Take a bonus round instead.
+            </p>
+        </section>
+
+        <section id="tips" class="orbit-info-section">
+            <h2>Tips for the best experience</h2>
+            <h3>How many cards should I add?</h3>
+            <div class="orbit-table-wrap">
+                <table class="table orbit-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">If you add about…</th>
+                            <th scope="col">After a few months you'll review about…</th>
+                            <th scope="col">Good for</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">1 card a day</th>
+                            <td>~@Model.ReviewsPerDayFor(1) cards a day (about 5 minutes)</td>
+                            <td>A relaxed habit</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">2 cards a day</th>
+                            <td>~@Model.ReviewsPerDayFor(2) cards a day</td>
+                            <td>Steady progress</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">3 cards a day</th>
+                            <td>~@Model.ReviewsPerDayFor(3) cards a day</td>
+                            <td>Studying for something specific</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">@Model.CardsPerDayAtMaximum cards a day</th>
+                            <td>~@Model.ReviewsPerDayFor(Model.CardsPerDayAtMaximum) cards a day (the maximum)</td>
+                            <td>Exam season, intense language learning</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">More than @Model.CardsPerDayAtMaximum a day</th>
+                            <td>Still @Model.MaxDailyGoal; extra cards wait their turn</td>
+                            <td>Building a stock of cards for later</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>The first few weeks are always lighter, because the outer orbits haven't filled up yet.</p>
+
+            <h3>Do's</h3>
+            <ul>
+                <li>
+                    <strong>One fact per card.</strong> "Capital of Australia?" is a better card than "Tell me
+                    everything about Australia".
+                </li>
+                <li>
+                    <strong>Choose typed answers when you can.</strong> Writing the answer yourself makes memories
+                    stronger than picking from a list. Multiple choice is still great for getting started.
+                    <span class="orbit-cite">(Kang, McDermott &amp; Roediger, 2007)</span>
+                </li>
+                <li>
+                    <strong>Read the right answer when you miss.</strong> Seeing the correct answer right away is part
+                    of how learning works.
+                </li>
+                <li>
+                    <strong>Come back most days.</strong> Even one round of @Model.RoundSize is better than one long
+                    session a week.
+                </li>
+                <li>
+                    <strong>Add cards little and often.</strong> A few cards a day gives you a smoother ride than 100
+                    cards once a month.
+                </li>
+            </ul>
+
+            <h3>Don'ts</h3>
+            <ul>
+                <li>
+                    <strong>Don't cram.</strong> Doing a whole week in one night feels productive, but spreading it out
+                    beats it every time.
+                </li>
+                <li>
+                    <strong>Don't add more than you can handle.</strong> Every new card is a small promise to review it
+                    about @Model.ReviewsPerNewCard more times over the next months.
+                </li>
+            </ul>
+        </section>
+
+        <section id="pros-and-cons" class="orbit-info-section">
+            <h2>Honest pros and cons</h2>
+            <div class="orbit-table-wrap">
+                <table class="table orbit-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Pros</th>
+                            <th scope="col">Cons</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Backed by more than 100 years of memory research</td>
+                            <td>Works best with a regular habit (most days)</td>
+                        </tr>
+                        <tr>
+                            <td>You only review what you're about to forget, so no wasted time</td>
+                            <td>Great for facts, words and definitions; less suited to deep understanding of big topics</td>
+                        </tr>
+                        <tr>
+                            <td>Adapts to how much you add</td>
+                            <td>New cards come back often during their first week, so adding many at once makes the next days busier</td>
+                        </tr>
+                        <tr>
+                            <td>Mistakes are part of the plan, not a failure</td>
+                            <td>Mastery takes time: a card needs about @Model.MonthsToMastery months of correct reviews to become a star</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="sources" class="orbit-info-section">
+            <h2>Sources</h2>
+            <ul class="orbit-sources">
+                <li>Ebbinghaus, H. (1885). <em>Über das Gedächtnis.</em></li>
+                <li>Murre &amp; Dros (2015). Replication and Analysis of Ebbinghaus' Forgetting Curve. <em>PLOS ONE.</em></li>
+                <li>Leitner, S. (1972). <em>So lernt man lernen.</em></li>
+                <li>Roediger &amp; Karpicke (2006). Test-Enhanced Learning. <em>Psychological Science.</em></li>
+                <li>Cepeda et al. (2008). Spacing effects in learning. <em>Psychological Science.</em></li>
+                <li>Karpicke &amp; Roediger (2007). Expanding retrieval practice… <em>JEP: LMC.</em></li>
+                <li>Kang, McDermott &amp; Roediger (2007). Test format and corrective feedback… <em>European Journal of Cognitive Psychology.</em></li>
+                <li>Dunlosky et al. (2013). Improving Students' Learning With Effective Learning Techniques. <em>PSPI.</em></li>
+            </ul>
+            <p class="d-md-none"><a href="#main">Back to top</a></p>
+        </section>
+    </div>
+</div>

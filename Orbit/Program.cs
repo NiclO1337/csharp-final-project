@@ -57,8 +57,10 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });
 builder.Services.AddControllersWithViews(options =>
-    // Every POST/PUT/DELETE to an MVC controller must carry the antiforgery token (X3); GET is never checked
-    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+        // Every POST/PUT/DELETE to an MVC controller must carry the antiforgery token (X3); GET is never checked
+        options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()))
+    // Long text pages are localized views: for Swedish, Index.sv.cshtml is used when it exists, else Index.cshtml (§16 #52)
+    .AddViewLocalization();
 
 // UI language (M11): texts from Resources/SharedResource*.resx
 builder.Services.AddLocalization(options => options.ResourcesPath = SharedResource.ResourcesPath);

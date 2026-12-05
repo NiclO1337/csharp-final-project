@@ -1,0 +1,14 @@
+@model HowItWorksViewModel
+@* An illustration, not data: memory drops fast after learning, and each review lifts it back up and makes
+   the next drop slower. role="img" + aria-label give screen readers the same message in one sentence. *@
+<figure class="card orbit-chart">
+    <svg viewBox="0 0 560 165" role="img" aria-label="@Localizer["ForgettingCurveDescription"]">
+        <path class="orbit-chart-axis" d="M40 10 V140 H540" />
+        <path class="orbit-chart-line"
+              d="M40 20 C60 80 90 115 130 120 L130 20 C165 75 210 103 250 108 L250 20 C320 60 380 82 430 88 L430 20 C470 38 510 50 540 56" />
+        <text class="orbit-chart-label" x="40" y="158">@Localizer["ForgettingCurveLearned"]</text>
+        <text class="orbit-chart-label" x="130" y="158">@Localizer[Model.Orbits[0].ResourceKey, Model.Orbits[0].Count]</text>
+        <text class="orbit-chart-label" x="250" y="158">@Localizer[Model.Orbits[1].ResourceKey, Model.Orbits[1].Count]</text>
+        <text class="orbit-chart-label" x="430" y="158">@Localizer[Model.Orbits[2].ResourceKey, Model.Orbits[2].Count]</text>
+    </svg>
+</figure>

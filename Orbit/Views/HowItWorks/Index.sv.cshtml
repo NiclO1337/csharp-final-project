@@ -1,0 +1,324 @@
+@model HowItWorksViewModel
+@* Swedish text of the info page (M9), translated from Index.cshtml: keep the two in step (same sections and ids).
+   Draft by Claude, reviewed by Niclas in step 35. Every number that is a setting comes from the model. *@
+@{
+    ViewData["Title"] = "Så fungerar Orbit";
+    var lastOrbit = Model.Orbits[^1];
+    var restartOrbit = Model.Orbits[Model.ReactivateBox];
+}
+
+<div class="row g-4">
+    <div class="col-md-4 col-lg-3">
+        <nav class="orbit-toc" aria-labelledby="toc-label">
+            <p id="toc-label" class="orbit-toc-label d-none d-md-block">På den här sidan</p>
+            <button class="btn btn-secondary d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#toc-list"
+                    aria-expanded="false" aria-controls="toc-list">
+                På den här sidan
+            </button>
+            <ul id="toc-list" class="nav flex-column collapse d-md-block">
+                <li class="nav-item"><a class="nav-link" href="#why-this-works">Varför det fungerar</a></li>
+                <li class="nav-item"><a class="nav-link" href="#forgetting-curve">Glömskekurvan</a></li>
+                <li class="nav-item"><a class="nav-link" href="#how-cards-travel">Så reser dina kort</a></li>
+                <li class="nav-item"><a class="nav-link" href="#constellation">Din stjärnbild</a></li>
+                <li class="nav-item"><a class="nav-link" href="#todays-mission">Dagens uppdrag</a></li>
+                <li class="nav-item"><a class="nav-link" href="#waiting-room">Väntrummet</a></li>
+                <li class="nav-item"><a class="nav-link" href="#missed-a-day">Missat en dag?</a></li>
+                <li class="nav-item"><a class="nav-link" href="#do-more">Vill du göra mer?</a></li>
+                <li class="nav-item"><a class="nav-link" href="#tips">Tips</a></li>
+                <li class="nav-item"><a class="nav-link" href="#pros-and-cons">För- och nackdelar</a></li>
+                <li class="nav-item"><a class="nav-link" href="#sources">Källor</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    @* Scrollspy: Bootstrap marks the sidebar link of the section you are reading. A section counts as "being read"
+       when it is in a band 20–30 % down the screen (root margin), and the sections are siblings, never nested,
+       so exactly one of them is in that band. *@
+    <div class="col-md-8 col-lg-9 orbit-info" data-bs-spy="scroll" data-bs-target="#toc-list" data-bs-root-margin="-20% 0px -70% 0px">
+        <p class="orbit-eyebrow">Vetenskapen</p>
+        <h1>Så fungerar Orbit</h1>
+
+        <section id="why-this-works" class="orbit-info-section">
+            <h2>Varför det fungerar</h2>
+            <p>
+                Din hjärna är riktigt bra på att glömma. Det är en funktion, inte ett fel: den slänger det den inte
+                tror att du behöver. Tricket är att övertyga den om att en sak <em>spelar roll</em>. Forskningen har
+                hittat två sätt som fungerar bättre än allt annat:
+            </p>
+            <ol>
+                <li>
+                    <strong>Att testa dig själv</strong> slår omläsning. Varje gång du plockar fram något ur minnet blir
+                    vägen dit starkare. <span class="orbit-cite">(Roediger &amp; Karpicke, 2006)</span>
+                </li>
+                <li>
+                    <strong>Att sprida ut det</strong> slår plugg i sista minuten. När du repeterar något precis när du
+                    är på väg att glömma det håller minnet längre varje gång. <span class="orbit-cite">(Cepeda m.fl., 2008)</span>
+                </li>
+            </ol>
+            <p>
+                En stor genomgång från 2013 av tio populära studietekniker kom fram till att bara de här två fick
+                betyget "hög nytta". Att stryka under och läsa om kom inte med.
+                <span class="orbit-cite">(Dunlosky m.fl., 2013)</span>
+            </p>
+            <p>Orbit gör båda åt dig, automatiskt.</p>
+        </section>
+
+        <section id="forgetting-curve">
+            <h3>Glömskekurvan</h3>
+            <partial name="_ForgettingCurve" model="Model" />
+            <p>
+                På 1880-talet lärde sig Hermann Ebbinghaus listor med nonsensstavelser utantill och mätte hur
+                snabbt han glömde dem. Det mesta glöms bort under det första dygnet. Därför kommer din första
+                repetition efter @Localizer[Model.Orbits[0].ResourceKey, Model.Orbits[0].Count]. År 2015 gjorde
+                forskare om hans experiment och fick samma resultat. <span class="orbit-cite">(Murre &amp; Dros, 2015)</span>
+            </p>
+        </section>
+
+        <section id="how-cards-travel" class="orbit-info-section">
+            <h2>Så reser dina Learn-atunities</h2>
+            <p>
+                Varje kort kretsar runt dig. Varje gång du minns det flyttar det ut till en vidare omloppsbana och
+                tar längre tid på sig att komma tillbaka. Idén kommer från <strong>Leitnersystemet</strong>, som
+                Sebastian Leitner uppfann 1972 med riktiga kartonglådor.
+            </p>
+            <partial name="_OrbitTable" model="Model" />
+            <ul>
+                <li><strong>Rätt svar?</strong> Kortet flyttar ut en omloppsbana och väntar längre nästa gång.</li>
+                <li>
+                    <strong>Fel svar?</strong> Ingen fara. Du får se rätt svar, gravitationen drar tillbaka kortet
+                    <strong>en</strong> omloppsbana, och det hälsar på igen <strong>i morgon</strong>. Svarar du rätt
+                    då är det tillbaka på banan.
+                </li>
+                <li>
+                    <strong>Varför inte direkt tillbaka till @Localizer["OrbitName0"]?</strong> Du kunde det ju en gång,
+                    och att lära sig om går mycket snabbare än att lära sig från början. Ebbinghaus kallade det
+                    "besparing".
+                </li>
+                <li>
+                    <strong>Lite slumpmässig blandning:</strong> längre resor flyttas en dag eller så tidigare eller
+                    senare. Då kommer inte 30 kort som du gjorde samma kväll tillbaka på samma dag.
+                </li>
+            </ul>
+        </section>
+
+        <section id="constellation">
+            <h3>Din stjärnbild</h3>
+            <p>
+                När du svarar rätt på ett kort efter en resa på @Localizer[lastOrbit.ResourceKey, lastOrbit.Count]
+                har du verkligen lärt dig det. Det blir en stjärna i din stjärnbild, så att din dagliga tid går
+                till sådant du fortfarande lär dig. Du kan öva på dina stjärnor när du vill, och om en har bleknat
+                kan du skicka ut den i omloppsbana igen. Den börjar om på @Localizer[$"OrbitName{Model.ReactivateBox}"]
+                (@Localizer[restartOrbit.ResourceKey, restartOrbit.Count]), inte på @Localizer["OrbitName0"].
+            </p>
+        </section>
+
+        <section id="todays-mission" class="orbit-info-section">
+            <h2>Dagens uppdrag</h2>
+            <p>Du behöver inte bestämma hur många kort du ska göra. Ditt dagliga uppdrag anpassar sig efter hur du använder Orbit:</p>
+            <ul>
+                <li>
+                    Det tittar på <strong>hur många kort du har lagt till de senaste
+                    @Localizer[Model.AddRateWindow.ResourceKey, Model.AddRateWindow.Count]</strong>.
+                </li>
+                <li>
+                    Varje nytt kort betyder ungefär <strong>@Model.ReviewsPerNewCard korta repetitioner</strong> under
+                    de kommande månaderna, så ditt uppdrag växer när du lägger till fler.
+                </li>
+                <li>
+                    Ditt uppdrag är alltid <strong>mellan @Model.MinDailyGoal och @Model.MaxDailyGoal kort</strong>, i
+                    steg om @Model.RoundSize. Färre än @Model.MinDailyGoal och det finns knappt något att öva på. Fler
+                    än @Model.MaxDailyGoal om dagen blir svårt att verkligen lära sig.
+                </li>
+                <li>
+                    Du spelar i <strong>omgångar om @Model.RoundSize kort</strong>. Sluta efter vilken omgång du vill;
+                    det som är kvar väntar på dig i morgon.
+                </li>
+                <li>
+                    En ny dag börjar <strong>@Model.DayStart.ToString("HH:mm")</strong>, så ett pass sent på kvällen
+                    räknas fortfarande till samma dag.
+                </li>
+            </ul>
+        </section>
+
+        <section id="waiting-room">
+            <h3>Väntrummet</h3>
+            <p>
+                Nya kort hoppar inte in i din dag direkt. De väntar i ett väntrum och lyfter när det finns plats
+                i ditt uppdrag.
+            </p>
+            <ul>
+                <li>
+                    <strong>Många repetitioner i dag?</strong> Nya kort väntar lite längre. Repetitioner kommer
+                    först, eftersom det är minnen du redan har börjat bygga.
+                </li>
+                <li><strong>En lugn dag?</strong> Nya kort lyfter.</li>
+                <li>
+                    <strong>Gjort 50 kort på en kväll?</strong> Toppen! De lyfter efter hand, så du vaknar
+                    aldrig upp till ett berg.
+                </li>
+            </ul>
+        </section>
+
+        <section id="missed-a-day">
+            <h3>Missat en dag? Inga problem.</h3>
+            <p>
+                Inget hopar sig framför dig. Kort som inte fick plats flyttas helt enkelt till nästa dag. De kort
+                som behöver dig mest kommer först (nya misstag och nyare kort), och kort som du har kunnat länge
+                klarar sig gott några dagar utan att du glömmer dem. Det finns inga sviter att bryta och inget
+                dåligt samvete.
+            </p>
+        </section>
+
+        <section id="do-more">
+            <h3>Vill du göra mer?</h3>
+            <p>Uppdraget klart och fortfarande energi kvar? Välj:</p>
+            <ul>
+                <li>
+                    <strong>Bonusomgång:</strong> @Model.RoundSize kort till: först repetitioner som inte fick plats
+                    i dag, sedan nya kort från ditt väntrum. Nya kort kommer tillbaka i morgon och de följande
+                    dagarna, så du kan låta <strong>upp till hälften av ditt dagliga uppdrag lyfta som extra nya kort
+                    per dag</strong> (till exempel @Model.ExampleBonusNewCards extra om ditt uppdrag är
+                    @HowItWorksViewModel.ExampleMission). Det gör morgondagens du glad.
+                </li>
+                <li>
+                    <strong>Öva på dina stjärnor:</strong> 10 slumpade kort från din stjärnbild, bara för skojs
+                    skull. De ändrar ingenting.
+                </li>
+            </ul>
+            <p>
+                <strong>Varför kan jag inte öva på kort som fortfarande är i omloppsbana?</strong> För att väntan är
+                en del av magin. Att minnas ett kort <em>precis</em> när det börjar blekna är det som gör minnet
+                starkare. Övar du på det för tidigt blir nästa riktiga repetition för lätt, och en lätt repetition
+                lär din hjärna mindre. Vill du göra mer? Ta en bonusomgång i stället.
+            </p>
+        </section>
+
+        <section id="tips" class="orbit-info-section">
+            <h2>Tips för bästa upplevelse</h2>
+            <h3>Hur många kort ska jag lägga till?</h3>
+            <div class="orbit-table-wrap">
+                <table class="table orbit-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Om du lägger till ungefär…</th>
+                            <th scope="col">Efter några månader repeterar du ungefär…</th>
+                            <th scope="col">Passar för</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">1 kort om dagen</th>
+                            <td>~@Model.ReviewsPerDayFor(1) kort om dagen (ungefär 5 minuter)</td>
+                            <td>En avslappnad vana</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">2 kort om dagen</th>
+                            <td>~@Model.ReviewsPerDayFor(2) kort om dagen</td>
+                            <td>Stadiga framsteg</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">3 kort om dagen</th>
+                            <td>~@Model.ReviewsPerDayFor(3) kort om dagen</td>
+                            <td>Plugg inför något särskilt</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">@Model.CardsPerDayAtMaximum kort om dagen</th>
+                            <td>~@Model.ReviewsPerDayFor(Model.CardsPerDayAtMaximum) kort om dagen (max)</td>
+                            <td>Tentaperiod, intensiva språkstudier</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Fler än @Model.CardsPerDayAtMaximum om dagen</th>
+                            <td>Fortfarande @Model.MaxDailyGoal; extra kort väntar på sin tur</td>
+                            <td>Bygga upp ett lager av kort till senare</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>De första veckorna är alltid lättare, eftersom de yttre omloppsbanorna inte har fyllts på än.</p>
+
+            <h3>Gör så här</h3>
+            <ul>
+                <li>
+                    <strong>En sak per kort.</strong> "Australiens huvudstad?" är ett bättre kort än "Berätta allt om
+                    Australien".
+                </li>
+                <li>
+                    <strong>Välj skrivna svar när du kan.</strong> Att skriva svaret själv ger starkare minnen än att
+                    välja från en lista. Flerval är ändå jättebra för att komma igång.
+                    <span class="orbit-cite">(Kang, McDermott &amp; Roediger, 2007)</span>
+                </li>
+                <li>
+                    <strong>Läs rätt svar när du missar.</strong> Att se rätt svar direkt är en del av hur inlärning
+                    fungerar.
+                </li>
+                <li>
+                    <strong>Kom tillbaka de flesta dagar.</strong> Även en omgång om @Model.RoundSize är bättre än ett
+                    långt pass i veckan.
+                </li>
+                <li>
+                    <strong>Lägg till kort lite i taget och ofta.</strong> Några kort om dagen ger en jämnare resa än
+                    100 kort en gång i månaden.
+                </li>
+            </ul>
+
+            <h3>Undvik det här</h3>
+            <ul>
+                <li>
+                    <strong>Plugga inte allt på en gång.</strong> Att göra en hel vecka på en kväll känns effektivt,
+                    men att sprida ut det vinner varje gång.
+                </li>
+                <li>
+                    <strong>Lägg inte till mer än du hinner med.</strong> Varje nytt kort är ett litet löfte att
+                    repetera det ungefär @Model.ReviewsPerNewCard gånger till under de kommande månaderna.
+                </li>
+            </ul>
+        </section>
+
+        <section id="pros-and-cons" class="orbit-info-section">
+            <h2>Ärliga för- och nackdelar</h2>
+            <div class="orbit-table-wrap">
+                <table class="table orbit-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Fördelar</th>
+                            <th scope="col">Nackdelar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Bygger på mer än 100 års minnesforskning</td>
+                            <td>Fungerar bäst som en vana (de flesta dagar)</td>
+                        </tr>
+                        <tr>
+                            <td>Du repeterar bara det du är på väg att glömma, så ingen tid går till spillo</td>
+                            <td>Perfekt för fakta, ord och definitioner; sämre för djup förståelse av stora ämnen</td>
+                        </tr>
+                        <tr>
+                            <td>Anpassar sig efter hur mycket du lägger till</td>
+                            <td>Nya kort kommer tillbaka ofta under sin första vecka, så många nya kort på en gång gör de närmaste dagarna fullare</td>
+                        </tr>
+                        <tr>
+                            <td>Misstag är en del av planen, inte ett misslyckande</td>
+                            <td>Det tar tid att bemästra: ett kort behöver ungefär @Model.MonthsToMastery månader av rätta svar för att bli en stjärna</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="sources" class="orbit-info-section">
+            <h2>Källor</h2>
+            <ul class="orbit-sources">
+                <li>Ebbinghaus, H. (1885). <em>Über das Gedächtnis.</em></li>
+                <li>Murre &amp; Dros (2015). Replication and Analysis of Ebbinghaus' Forgetting Curve. <em>PLOS ONE.</em></li>
+                <li>Leitner, S. (1972). <em>So lernt man lernen.</em></li>
+                <li>Roediger &amp; Karpicke (2006). Test-Enhanced Learning. <em>Psychological Science.</em></li>
+                <li>Cepeda m.fl. (2008). Spacing effects in learning. <em>Psychological Science.</em></li>
+                <li>Karpicke &amp; Roediger (2007). Expanding retrieval practice… <em>JEP: LMC.</em></li>
+                <li>Kang, McDermott &amp; Roediger (2007). Test format and corrective feedback… <em>European Journal of Cognitive Psychology.</em></li>
+                <li>Dunlosky m.fl. (2013). Improving Students' Learning With Effective Learning Techniques. <em>PSPI.</em></li>
+            </ul>
+            <p class="d-md-none"><a href="#main">Tillbaka till toppen</a></p>
+        </section>
+    </div>
+</div>
