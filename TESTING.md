@@ -161,7 +161,7 @@ Tested on the deployed site (and LocalDB during development), not only in Visual
 | External links | Click "Source code on GitHub" in the footer (the sources on How it works are plain citations, no links) | The repository opens | Not tested yet |
 | Skip link | Load any page and press Tab once; press Enter | "Skip to main content" appears top left; Enter moves focus past the navbar to the page content | Not tested yet |
 | Landing page | Open `/` logged out, in both languages and themes, at 375 px and 1440 px | Heading, Create a free account + Log in, three cards, six orbits with their intervals and the gold star chip; Ping on its orbit; footer with Privacy and GitHub | Not tested yet |
-| Privacy page | Open Privacy from the footer, in both languages | What we store, who can see it, how to delete it (the Personal data link works when logged in), and the cookie table with "2 weeks" and "1 year" | Not tested yet |
+| Privacy page | Open Privacy from the footer, in both languages | What we store, who can see it, how to delete it (the Personal data link works when logged in), where it's stored (Sweden Central), and the cookie list with "2 weeks" and "1 year" | Not tested yet |
 | Unknown address | Type a URL that doesn't exist | Friendly 404 page with a way back | Not tested yet |
 | How it works sidebar | Scroll the page; click a sidebar link | Current section highlighted; link jumps to the section | Not tested yet |
 | How it works on a phone | At 375 px: open "On this page", pick a section; at the end, "Back to top" | The menu folds open; the link jumps; Back to top returns to the start of the page | Not tested yet |

@@ -988,7 +988,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 20 | Split into 20a–20c (agreed 2026-12-04). Numbers in page texts (intervals, round size, goal limits, day start) come from the options classes, never typed into the text. Swedish drafted with each page (§16 #53) | | | |
 | 20a | ✅ (2026-12-04) Landing page: hero, Register/Log in buttons (Try the demo in 34b), three feature cards, orbit chips (names from `.resx`, intervals from `Scheduler:IntervalsInDays` via `OrbitInterval`), Ping on its orbit; footer with Privacy + source code link (`Site:SourceCodeUrl`). Logged-in redirect comes with the dashboard (30) | M9 | Readable on phone and desktop, both themes and languages | `add landing page` |
 | 20b | ✅ (2026-12-05) How it works: localized views (§16 #52), sections from `info-page-content.md`, orbit table from settings, forgetting-curve SVG, Scrollspy sidebar / phone menu + Back to top, navbar and footer links. Scrollspy uses `data-bs-root-margin="-20% 0px -70% 0px"` (a section is "being read" in a band 20–30 % down the screen) and the sections are siblings, never nested, so exactly one is active. The last section (Sources) may not light up on tall screens; accepted (fix if needed: `min-height` on the last section) | M9 | Sidebar highlights while scrolling; keyboard; both languages | `add how it works page` |
-| 20c | ✅ (2026-12-05) Privacy page (localized views): what we store and why (§9), every cookie (login, antiforgery, language, TempData message) and the theme in `localStorage`; cookie lifetimes come from the code (`AppCultures.CookieLifetime`, Identity's cookie options), never typed in. The cookie list is a table from 768 px and one card per cookie on phones, both from one list per language (`_CookieList` partial). The antiforgery cookie has a fixed name, `Orbit.Antiforgery`, so the page can list it exactly. Where-it's-stored and contact sections wait for Niclas | M9, R28 | Lists everything we store | `add privacy page` |
+| 20c | ✅ (2026-12-05) Privacy page (localized views): what we store and why (§9), every cookie (login, antiforgery, language, TempData message) and the theme in `localStorage`; cookie lifetimes come from the code (`AppCultures.CookieLifetime`, Identity's cookie options), never typed in. The cookie list is a table from 768 px and one card per cookie on phones, both from one list per language (`_CookieList` partial). The antiforgery cookie has a fixed name, `Orbit.Antiforgery`, so the page can list it exactly. "Where it's stored" added 2026-12-05 (app and database in Azure Sweden Central); the contact section waits for Niclas | M9, R28 | Lists everything we store | `add privacy page` |
 
 ### Phase 3 – Cards
 
@@ -1063,7 +1063,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 5 | ✅ Approved `Microsoft.Extensions.TimeProvider.Testing` (2026-12-01) |
 | 7 | Azure account signed in; follow `docs/DEPLOYMENT.md` to create resources (Claude guides) |
 | 17 | Admin email + password in user secrets (dev) and App Service settings (prod) |
-| 20c | Privacy page: the Azure region of the app and database, and how people can contact you about their data |
+| 20c | Privacy page: how people can contact you about their data (✅ region: app and database both in Sweden Central, confirmed 2026-12-05) |
 | 25 | Approve `Microsoft.EntityFrameworkCore.Sqlite` for tests |
 | 34a | Review the demo card texts (English + Swedish) |
 | 35 | Check the Swedish texts |
@@ -1081,7 +1081,7 @@ Full click-by-click guide: **`docs/DEPLOYMENT.md`**. Summary:
    app's `*.azurewebsites.net` address, because F1 can't bind custom domains
    (Proposed, `docs/DEPLOYMENT.md` §9).
 1. **Host:** Azure App Service, **Free F1** plan, **Windows**, runtime **.NET 11**,
-   resource group `rg-orbit`, region Sweden Central (or North Europe). HTTPS
+   resource group `rg-orbit`, region **Sweden Central** for both the app and the database (confirmed 2026-12-05; the privacy page says so). HTTPS
    only. **Application Insights off.**
 2. **Settings (names only):** connection string `DefaultConnection` (type
    SQLAzure); app settings `Seed__AdminEmail`, `Seed__AdminPassword` (later
