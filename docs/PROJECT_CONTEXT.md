@@ -714,7 +714,7 @@ frameworks, tools and versions (CLAUDE.md, "Security"). The result goes here.
 |---|------|-----------------------|-------------------|--------|-----------|
 | X1 | **Broken access control / IDOR:** a user reads, answers, edits or deletes another user's card by changing an id | `/Cards/*`, `/Constellation`, `/api/study/*` | Every query filters on `UserId` from the logged-in user; missing or someone else's card → 404. `[Authorize]` on all user controllers. Integration tests | OWASP A01 | 21, 26, 36 |
 | X2 | **Privilege escalation:** a non-admin reaches admin pages, or an admin removes their own admin role / deletes themselves | `/Admin` | `[Authorize(Roles = "Admin")]` on the whole controller; self-protection in `AdminUserService`; tests | OWASP A01 | 33–34, 36 |
-| X3 | **CSRF** on state-changing requests | All POST forms, `POST /api/study/answer`, `/Culture/Set` | ✅ (step 19) Global `AutoValidateAntiforgeryTokenAttribute` filter: every non-GET MVC action needs the token, so none can forget it; Razor Pages check it by default. `fetch()` sends the token in the `RequestVerificationToken` header. No state changes on GET | Microsoft Learn (anti-request-forgery) | 19, 27 |
+| X3 | **CSRF** on state-changing requests | All POST forms, `POST /api/study/answer`, `/Culture/Set` | ✅ (step 19) Global `AutoValidateAntiforgeryTokenAttribute` filter (cookie named `Orbit.Antiforgery` since step 20c; the name doesn't change the protection): every non-GET MVC action needs the token, so none can forget it; Razor Pages check it by default. `fetch()` sends the token in the `RequestVerificationToken` header. No state changes on GET | Microsoft Learn (anti-request-forgery) | 19, 27 |
 | X4 | **Client-side tampering:** the client claims "correct", picks its orbit, or sends someone else's `UserId` | Study API | The server checks the answer and computes orbit/date (R21). DTOs contain no `UserId`, `Box` or dates | OWASP A01/A06 | 26–27 |
 | X5 | **XSS** via card text (question, answer, options) | Cards list, study page, Constellation | Razor encodes output by default; **never `Html.Raw`** on user data; study.js uses `textContent`, **never `innerHTML`**, for card text | Microsoft Learn; OWASP A05 | 22, 28 |
 | X6 | **Brute-force login** | `/Identity/Account/Login` | ✅ (step 6) Lockout enabled. The default Identity UI login calls `PasswordSignInAsync(..., lockoutOnFailure: false)`, so the Login page is scaffolded with `true`; the default lockout options (5 attempts, 5 min, also for new users) are written out in `Program.cs` | Microsoft Learn (Identity config) | 6 |
@@ -973,7 +973,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 20 | Split into 20a–20c (agreed 2026-12-04). Numbers in page texts (intervals, round size, goal limits, day start) come from the options classes, never typed into the text. Swedish drafted with each page (§16 #53) | | | |
 | 20a | ✅ (2026-12-04) Landing page: hero, Register/Log in buttons (Try the demo in 34b), three feature cards, orbit chips (names from `.resx`, intervals from `Scheduler:IntervalsInDays` via `OrbitInterval`), Ping on its orbit; footer with Privacy + source code link (`Site:SourceCodeUrl`). Logged-in redirect comes with the dashboard (30) | M9 | Readable on phone and desktop, both themes and languages | `add landing page` |
 | 20b | ✅ (2026-12-04) How it works: localized views (§16 #52), sections from `info-page-content.md`, orbit table from settings, forgetting-curve SVG, Scrollspy sidebar / phone menu + Back to top, navbar and footer links | M9 | Sidebar highlights while scrolling; keyboard; both languages | `add how it works page` |
-| 20c | Privacy page (localized views): what we store and why (§9), every cookie (login, antiforgery, language) and the theme in `localStorage` | M9, R28 | Lists everything we store | `add privacy page` |
+| 20c | ✅ (2026-12-05) Privacy page (localized views): what we store and why (§9), every cookie (login, antiforgery, language, TempData message) and the theme in `localStorage`; cookie lifetimes come from the code (`AppCultures.CookieLifetime`, Identity's cookie options), never typed in. The cookie list is a table from 768 px and one card per cookie on phones, both from one list per language (`_CookieList` partial). The antiforgery cookie has a fixed name, `Orbit.Antiforgery`, so the page can list it exactly. Where-it's-stored and contact sections wait for Niclas | M9, R28 | Lists everything we store | `add privacy page` |
 
 ### Phase 3 – Cards
 
@@ -1009,7 +1009,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 33 | `AdminUserService` + admin list with search (email, role, locked, card count) + tests | M10, X2 | Only admins can open it | `add admin user list` |
 | 34 | Lock/unlock, delete user (with cards), give/remove Admin; never on yourself + tests | M10, X2 | Self-actions blocked | `add admin user actions` |
 | 34a | Demo content files (en/sv) + `DemoAccount` entity/migration + `DemoAccountService` creating a demo user with content relative to today (R25–R26) + tests | M16 | Tests green; content reviewed by Niclas | `add demo account seeding` |
-| 34b | "Try the demo" button + `/Demo/Start`: rate limiter, cap, lazy cleanup, logout deletes, demo banner (R25, R27) | M16, X16 | Click → logged in with a full dashboard; 4th start within an hour → friendly page | `add try the demo` |
+| 34b | "Try the demo" button + `/Demo/Start`: rate limiter, cap, lazy cleanup, logout deletes, demo banner (R25, R27) **Update the privacy page** (demo accounts, the 24 h demo cookie, IP-based rate limit). | M16, X16 | Click → logged in with a full dashboard; 4th start within an hour → friendly page | `add try the demo` |
 | 34c | Trial restrictions: `CanEditCards` + `CanManageAccount` policies, read-only card list, Manage pages blocked + tests | M16, X17 | Trial can study but gets 403 on card create/edit and Manage | `restrict trial role` |
 | 34d | Admin "Create reset link" (R29) + scaffold/translate the Reset password page + tests | M10, X18 | Link works once, then fails; not offered for demo/self | `add admin password reset link` |
 
@@ -1030,7 +1030,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | # | Step | Covers | Suggested commit |
 |---|------|--------|------------------|
 | S0 | `ExactSpelling` column + migration, typo-tolerant `AnswerChecker` (R24) + table-driven tests, "Almost!" feedback, setting on the card form | S0 | `add typo-tolerant answer check` |
-| S5a | Sign up for a free SMTP provider (Niclas), `IEmailSender` via SMTP, settings in user secrets / App Service | S5 | `add email sender` |
+| S5a | Sign up for a free SMTP provider (Niclas), `IEmailSender` via SMTP, settings in user secrets / App Service **Update the privacy page** (emails are sent). | S5 | `add email sender` |
 | S5b | Scaffold + translate Forgot password; "Forgot password?" link on Login; test on the live site | S5 | `add forgot password` |
 | S2a | Mascot SVG with three expressions + reduced-motion handling | S2 | `add satellite mascot` |
 | S2b | Celebrations per correct answer, round and goal | S2 | `add celebrations` |
@@ -1048,6 +1048,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 5 | ✅ Approved `Microsoft.Extensions.TimeProvider.Testing` (2026-12-01) |
 | 7 | Azure account signed in; follow `docs/DEPLOYMENT.md` to create resources (Claude guides) |
 | 17 | Admin email + password in user secrets (dev) and App Service settings (prod) |
+| 20c | Privacy page: the Azure region of the app and database, and how people can contact you about their data |
 | 25 | Approve `Microsoft.EntityFrameworkCore.Sqlite` for tests |
 | 34a | Review the demo card texts (English + Swedish) |
 | 35 | Check the Swedish texts |

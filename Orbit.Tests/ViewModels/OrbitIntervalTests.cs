@@ -17,6 +17,9 @@ public class OrbitIntervalTests
     [InlineData(21, 3, IntervalUnit.Week)]
     [InlineData(60, 2, IntervalUnit.Month)]
     [InlineData(210, 7, IntervalUnit.Month)]   // divisible by both 7 and 30: months win
+    // Cookie lifetimes on the privacy page
+    [InlineData(365, 1, IntervalUnit.Year)]
+    [InlineData(730, 2, IntervalUnit.Year)]
     public void FromDays_Days_ReturnsLargestWholeUnit(int days, int expectedCount, IntervalUnit expectedUnit)
     {
         Assert.Equal(new OrbitInterval(expectedCount, expectedUnit), OrbitInterval.FromDays(days));
@@ -37,6 +40,8 @@ public class OrbitIntervalTests
     [InlineData(2, IntervalUnit.Week, "IntervalWeeks")]
     [InlineData(1, IntervalUnit.Month, "IntervalMonth")]
     [InlineData(3, IntervalUnit.Month, "IntervalMonths")]
+    [InlineData(1, IntervalUnit.Year, "IntervalYear")]
+    [InlineData(2, IntervalUnit.Year, "IntervalYears")]
     public void ResourceKey_CountAndUnit_IsSingularOnlyForOne(int count, IntervalUnit unit, string expected)
     {
         Assert.Equal(expected, new OrbitInterval(count, unit).ResourceKey);

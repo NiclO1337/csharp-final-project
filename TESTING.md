@@ -88,7 +88,8 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 | `TagHelpers/NavLinkTagHelperTests.cs` | The navbar marks the right link as the current page: MVC links by controller (any action, any letter case), Identity pages by exact page; areas must match; a controller link is never current on a Razor Page | 9 | ✅ Pass (2026-12-04) |
 | `ViewModels/HowItWorksViewModelTests.cs` | The numbers the info page converts or calculates: intervals in words (ending at 3 months), "the last 2 weeks", 04:00; about 5 months to a star (145 days); reviews per day for 1/2/3/5/8 cards a day, never above 50; 5 cards a day fill the largest mission. Values only copied from the settings are not tested | 8 | ✅ Pass (2026-12-05) |
 | `ViewModels/LandingViewModelTests.cs` | The landing page gets the R1 intervals in words; a missing round size is an error | 2 | ✅ Pass (2026-12-05) |
-| `ViewModels/OrbitIntervalTests.cs` | Days become the words people use: 1/3 days, 1/2 weeks, 1/3 months (30-day months, months win when both fit); under 1 day is rejected; singular text only for 1 | 18 | ✅ Pass (2026-12-04) |
+| `ViewModels/PrivacyViewModelTests.cs` | The privacy page shows the real cookie lifetimes in words (14 days → 2 weeks, 365 days → 1 year); a lifetime that isn't whole days is refused instead of rounded | 2 | ✅ Pass (2026-12-05) |
+| `ViewModels/OrbitIntervalTests.cs` | Days become the words people use: 1/3 days, 1/2 weeks, 1/3 months (30-day months, months win when both fit), 1/2 years (365 days); under 1 day is rejected; singular text only for 1 | 22 | ✅ Pass (2026-12-05) |
 | `Data/Seed/IdentitySeederTests.cs` | No settings → no database call; creates the admin with User + Admin; never promotes an existing account with the seed email; `CreateWithRolesAsync` deletes the new account if its roles fail | – | Not written yet (needs the test database, step 25) |
 | `Services/CardServiceTests.cs` | New cards go to the waiting room; search and paging; editing keeps the orbit; another user's card → not found | – | Not written yet (step 21) |
 | `Services/StudyServiceTests.cs` | Daily plan made once per day; answer updates the card and the log in one save; practice changes nothing and only serves stars; bonus limit respected | – | Not written yet (steps 25–26) |
@@ -122,6 +123,7 @@ Run the real app in memory with `WebApplicationFactory` (package to be approved 
 | 2026-12-04 | 19 | 247 passed, 0 failed, 0 skipped |
 | 2026-12-04 | 20a | 271 passed, 0 failed, 0 skipped |
 | 2026-12-05 | 20b | 279 passed, 0 failed, 0 skipped |
+| 2026-12-05 | 20c | 285 passed, 0 failed, 0 skipped |
 
 TODO: record the final run before the presentation (step 40).
 
@@ -156,6 +158,7 @@ Tested on the deployed site (and LocalDB during development), not only in Visual
 | External links | Click "Source code on GitHub" in the footer (the sources on How it works are plain citations, no links) | The repository opens | Not tested yet |
 | Skip link | Load any page and press Tab once; press Enter | "Skip to main content" appears top left; Enter moves focus past the navbar to the page content | Not tested yet |
 | Landing page | Open `/` logged out, in both languages and themes, at 375 px and 1440 px | Heading, Create a free account + Log in, three cards, six orbits with their intervals and the gold star chip; Ping on its orbit; footer with Privacy and GitHub | Not tested yet |
+| Privacy page | Open Privacy from the footer, in both languages | What we store, who can see it, how to delete it (the Personal data link works when logged in), and the cookie table with "2 weeks" and "1 year" | Not tested yet |
 | Unknown address | Type a URL that doesn't exist | Friendly 404 page with a way back | Not tested yet |
 | How it works sidebar | Scroll the page; click a sidebar link | Current section highlighted; link jumps to the section | Not tested yet |
 | How it works on a phone | At 375 px: open "On this page", pick a section; at the end, "Back to top" | The menu folds open; the link jumps; Back to top returns to the start of the page | Not tested yet |
@@ -384,6 +387,7 @@ alert was checked by hand.
 | Card form | – | – | – | – |
 | Constellation | – | – | – | – |
 | How it works | – | – | – | – |
+| Privacy | – | – | – | – |
 | Admin | – | – | – | – |
 
 **Alerts**

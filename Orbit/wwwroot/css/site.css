@@ -149,6 +149,7 @@
   --bs-link-hover-color: var(--orbit-primary-hover);
   --bs-link-hover-color-rgb: var(--orbit-primary-hover-rgb);
   --bs-focus-ring-color: var(--orbit-focus);
+  --bs-code-color: var(--orbit-accent); /* Bootstrap's pink is only 3.4–3.9:1 on our light backgrounds */
   --bs-form-valid-color: var(--orbit-success);
   --bs-form-valid-border-color: var(--orbit-success);
   --bs-form-invalid-color: var(--orbit-danger);
@@ -576,6 +577,44 @@ body {
 
 .orbit-table th[scope="row"] {
   font-weight: 400;
+}
+
+/* More room between the text and the rounded edge: the first and last cell of every row (header row included).
+   Padding on the cells, not the wrapper, so the table's background and row lines still reach the border */
+.orbit-table tr > :first-child {
+  padding-left: 0.8rem;
+}
+
+.orbit-table tr > :last-child {
+  padding-right: 0.8rem;
+}
+
+.orbit-cookie-cards {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.orbit-cookie-card {
+  padding: 1rem 1.25rem;
+}
+
+/* Long cookie names may break anywhere on a narrow screen instead of pushing the card wider */
+.orbit-cookie-name {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.orbit-cookie-card dt {
+  color: var(--orbit-text-muted);
+  font-size: 0.875rem;
+}
+
+.orbit-cookie-card dd:last-child {
+  margin-bottom: 0;
 }
 
 .orbit-star-icon {

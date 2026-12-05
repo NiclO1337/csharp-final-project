@@ -208,4 +208,24 @@
     <value>Learned</value>
     <comment>Info page: forgetting-curve chart, first label on the time axis</comment>
   </data>
+  <data name="IntervalYear" xml:space="preserve">
+    <value>{0} year</value>
+    <comment>A duration, {0} = 1 (e.g. the language cookie on the privacy page)</comment>
+  </data>
+  <data name="IntervalYears" xml:space="preserve">
+    <value>{0} years</value>
+    <comment>A duration, {0} = 2 or more</comment>
+  </data>
+  <data name="CookieName" xml:space="preserve">
+    <value>Name</value>
+    <comment>Privacy page: cookie list, the cookie's name</comment>
+  </data>
+  <data name="CookiePurpose" xml:space="preserve">
+    <value>What it's for</value>
+    <comment>Privacy page: cookie list, what the cookie does</comment>
+  </data>
+  <data name="CookieLifetime" xml:space="preserve">
+    <value>How long it lasts</value>
+    <comment>Privacy page: cookie list, how long the cookie is kept</comment>
+  </data>
 </root>

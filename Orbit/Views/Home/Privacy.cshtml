@@ -1,6 +1,89 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
-}
-<h1>@ViewData["Title"]</h1>
+﻿@model PrivacyViewModel
+@* English privacy text (§9 "Trust boundaries and data"). The Swedish page is Privacy.sv.cshtml: keep the two in step.
+   Update both when we store something new (demo accounts in step 34, emails in S5). Cookie lifetimes come from
+   the model (the real settings), never typed in. *@
+@{
+    ViewData["Title"] = "Privacy";
 
-@* TODO: privacy text (what we store and why, §9) comes in step 20. *@
+    var loginLifetime = Localizer[Model.LoginCookieLifetime.ResourceKey, Model.LoginCookieLifetime.Count];
+    var languageLifetime = Localizer[Model.LanguageCookieLifetime.ResourceKey, Model.LanguageCookieLifetime.Count];
+    CookieInfo[] cookies =
+    [
+        new(".AspNetCore.Identity.Application", "Keeps you logged in.",
+            $"Until you close the browser, or {loginLifetime} after your last visit if you tick \"Remember me\"."),
+        new("Orbit.Antiforgery", "Protects forms from being sent by other websites pretending to be you.",
+            "Until you close the browser."),
+        new(".AspNetCore.Culture", "Remembers your language. Only set when you click the flag.", $"{languageLifetime}."),
+        new(".AspNetCore.Mvc.CookieTempDataProvider", "Carries a short message to the next page, for example after a failed login.",
+            "Removed as soon as the message is shown."),
+        new("orbit-theme", "Browser storage, not a cookie: remembers dark or light mode. Only set when you click the button, and never sent to our server.",
+            "Until you clear your browser data."),
+    ];
+}
+
+<div class="orbit-info">
+    <p class="orbit-eyebrow">Your data</p>
+    <h1>Privacy</h1>
+    <p class="orbit-lead">
+        Orbit stores as little about you as possible: what it needs to log you in and to show you your own cards.
+        Nothing is sold, shared or used for advertising.
+    </p>
+
+    <section class="orbit-info-section" aria-labelledby="what-we-store">
+        <h2 id="what-we-store">What we store and why</h2>
+        <ul>
+            <li>
+                <strong>Your email address</strong>, to log you in and so an admin can help you with your account.
+                Orbit doesn't send you any emails.
+            </li>
+            <li>
+                <strong>Your password</strong>, only as a secure hash: a scrambled version that can't be turned back
+                into the password. Nobody, not even an admin, can read it.
+            </li>
+            <li>
+                <strong>Login safety data</strong>: how many wrong passwords were typed in a row, and a short lock after
+                too many. This stops people from guessing passwords.
+            </li>
+            <li><strong>Your cards</strong>: questions, answers and options, so you can study them.</li>
+            <li>
+                <strong>Your answer history and daily missions</strong>: when you answered a card and whether it was
+                right. Orbit uses it to plan your reviews and to show your progress.
+            </li>
+        </ul>
+        <p>We don't ask for your name, age, address or phone number, and we don't track where you are or what you do on other sites.</p>
+    </section>
+
+    <section class="orbit-info-section" aria-labelledby="who-can-see">
+        <h2 id="who-can-see">Who can see it</h2>
+        <p>
+            Only you can see your cards and your history. An admin can see your email address and how many cards you
+            have, never what they say. Admins can lock or delete accounts, for example to stop abuse.
+        </p>
+    </section>
+
+    <section class="orbit-info-section" aria-labelledby="how-long">
+        <h2 id="how-long">How long we keep it, and how to delete it</h2>
+        <p>
+            We keep your data until you delete your account (or an admin does). Deleting your account removes your
+            cards and your history for good.
+        </p>
+        <p>
+            Click your email address in the menu, then
+            <a asp-area="Identity" asp-page="/Account/Manage/PersonalData">Personal data</a>. There you can delete your
+            account, or download the account details we store about you.
+        </p>
+    </section>
+
+    <section class="orbit-info-section" aria-labelledby="cookies">
+        <h2 id="cookies">Cookies and browser storage</h2>
+        <p>
+            Orbit only uses what it needs to work, plus the settings you choose yourself. There are no tracking or
+            advertising cookies, no analytics and no scripts from other companies; even the fonts come from our own
+            server. That's why there is no cookie banner.
+        </p>
+        <partial name="_CookieList" model="cookies" />
+    </section>
+
+    @* TODO (Niclas): a section "Where it's stored" (the Azure region of the app and database) and "Questions?"
+       (how to contact you about your data). Not written yet so nothing is invented. *@
+</div>

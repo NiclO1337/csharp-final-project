@@ -1,0 +1,39 @@
+@model IReadOnlyList<CookieInfo>
+@* Tablet and desktop: a table. Phones: one small card per cookie, because the long cookie names leave no room for
+   three columns. Both come from the same list; display:none hides the other layout from screen readers too. *@
+<div class="orbit-table-wrap d-none d-md-block">
+    <table class="table orbit-table">
+        <thead>
+            <tr>
+                <th scope="col">@Localizer["CookieName"]</th>
+                <th scope="col">@Localizer["CookiePurpose"]</th>
+                <th scope="col">@Localizer["CookieLifetime"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var cookie in Model)
+            {
+                <tr>
+                    <th scope="row"><code>@cookie.Name</code></th>
+                    <td>@cookie.Purpose</td>
+                    <td>@cookie.Lifetime</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<ul class="orbit-cookie-cards d-md-none">
+    @foreach (var cookie in Model)
+    {
+        <li class="card orbit-cookie-card">
+            <p class="orbit-cookie-name"><code>@cookie.Name</code></p>
+            <dl>
+                <dt>@Localizer["CookiePurpose"]</dt>
+                <dd>@cookie.Purpose</dd>
+                <dt>@Localizer["CookieLifetime"]</dt>
+                <dd>@cookie.Lifetime</dd>
+            </dl>
+        </li>
+    }
+</ul>

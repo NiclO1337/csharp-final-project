@@ -9,6 +9,9 @@ public static class AppCultures
 
     public static readonly IReadOnlyList<string> Supported = ["en", "sv"];
 
+    /// <summary>How long the language cookie lasts after the flag is clicked (the privacy page shows this).</summary>
+    public static readonly TimeSpan CookieLifetime = TimeSpan.FromDays(365);
+
     /// <summary>Exact match only: the culture comes from our own form, anything else is rejected.</summary>
     public static bool IsSupported([NotNullWhen(true)] string? culture) => culture is not null && Supported.Contains(culture);
 

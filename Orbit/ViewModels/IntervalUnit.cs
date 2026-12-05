@@ -6,4 +6,5 @@ public enum IntervalUnit
     Day,
     Week,
     Month,
+    Year,
 }

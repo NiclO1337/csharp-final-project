@@ -1,0 +1,88 @@
+@model PrivacyViewModel
+@* Swedish privacy text, translated from Privacy.cshtml: keep the two in step. Draft by Claude, reviewed by Niclas
+   in step 35. Cookie lifetimes come from the model (the real settings), never typed in. *@
+@{
+    ViewData["Title"] = "Integritet";
+
+    var loginLifetime = Localizer[Model.LoginCookieLifetime.ResourceKey, Model.LoginCookieLifetime.Count];
+    var languageLifetime = Localizer[Model.LanguageCookieLifetime.ResourceKey, Model.LanguageCookieLifetime.Count];
+    CookieInfo[] cookies =
+    [
+        new(".AspNetCore.Identity.Application", "Håller dig inloggad.",
+            $"Tills du stänger webbläsaren, eller {loginLifetime} efter ditt senaste besök om du kryssar i \"Remember me\"."),
+        new("Orbit.Antiforgery", "Skyddar formulär från att skickas av andra webbplatser som låtsas vara du.",
+            "Tills du stänger webbläsaren."),
+        new(".AspNetCore.Culture", "Kommer ihåg ditt språk. Sätts bara när du klickar på flaggan.", $"{languageLifetime}."),
+        new(".AspNetCore.Mvc.CookieTempDataProvider", "Bär ett kort meddelande till nästa sida, till exempel efter en misslyckad inloggning.",
+            "Tas bort så fort meddelandet har visats."),
+        new("orbit-theme", "Webbläsarlagring, inte en kaka: kommer ihåg mörkt eller ljust läge. Sätts bara när du klickar på knappen, och skickas aldrig till vår server.",
+            "Tills du rensar webbläsarens data."),
+    ];
+}
+
+<div class="orbit-info">
+    <p class="orbit-eyebrow">Dina uppgifter</p>
+    <h1>Integritet</h1>
+    <p class="orbit-lead">
+        Orbit sparar så lite om dig som möjligt: det som behövs för att du ska kunna logga in och se dina egna kort.
+        Inget säljs, delas eller används för reklam.
+    </p>
+
+    <section class="orbit-info-section" aria-labelledby="what-we-store">
+        <h2 id="what-we-store">Vad vi sparar och varför</h2>
+        <ul>
+            <li>
+                <strong>Din e-postadress</strong>, för att du ska kunna logga in och för att en administratör ska kunna
+                hjälpa dig med ditt konto. Orbit skickar inga e-postmeddelanden till dig.
+            </li>
+            <li>
+                <strong>Ditt lösenord</strong>, bara som en säker hash: en förvrängd version som inte kan göras om till
+                lösenordet igen. Ingen, inte ens en administratör, kan läsa det.
+            </li>
+            <li>
+                <strong>Inloggningsskydd</strong>: hur många felaktiga lösenord som har skrivits i rad, och ett kort lås
+                efter för många. Det hindrar andra från att gissa lösenord.
+            </li>
+            <li><strong>Dina kort</strong>: frågor, svar och svarsalternativ, så att du kan plugga på dem.</li>
+            <li>
+                <strong>Din svarshistorik och dina dagliga uppdrag</strong>: när du svarade på ett kort och om svaret
+                var rätt. Orbit använder det för att planera dina repetitioner och visa hur det går för dig.
+            </li>
+        </ul>
+        <p>Vi frågar inte efter ditt namn, din ålder, adress eller ditt telefonnummer, och vi följer inte var du är eller vad du gör på andra webbplatser.</p>
+    </section>
+
+    <section class="orbit-info-section" aria-labelledby="who-can-see">
+        <h2 id="who-can-see">Vem som kan se det</h2>
+        <p>
+            Bara du kan se dina kort och din historik. En administratör kan se din e-postadress och hur många kort du
+            har, aldrig vad de innehåller. Administratörer kan låsa eller ta bort konton, till exempel för att stoppa
+            missbruk.
+        </p>
+    </section>
+
+    <section class="orbit-info-section" aria-labelledby="how-long">
+        <h2 id="how-long">Hur länge vi sparar det, och hur du tar bort det</h2>
+        <p>
+            Vi sparar dina uppgifter tills du tar bort ditt konto (eller en administratör gör det). När kontot tas
+            bort försvinner dina kort och din historik för alltid.
+        </p>
+        <p>
+            Klicka på din e-postadress i menyn och sedan på
+            <a asp-area="Identity" asp-page="/Account/Manage/PersonalData">Personal data</a>. Där kan du ta bort ditt
+            konto eller ladda ner de kontouppgifter vi har sparat om dig. (De sidorna är än så länge på engelska.)
+        </p>
+    </section>
+
+    <section class="orbit-info-section" aria-labelledby="cookies">
+        <h2 id="cookies">Kakor och webbläsarlagring</h2>
+        <p>
+            Orbit använder bara det som behövs för att sidan ska fungera, plus de inställningar du själv väljer. Det
+            finns inga kakor för spårning eller reklam, ingen statistik och inga skript från andra företag; även
+            typsnitten kommer från vår egen server. Därför finns det ingen kakbanner.
+        </p>
+        <partial name="_CookieList" model="cookies" />
+    </section>
+
+    @* TODO (Niclas): a section "Var det lagras" (Azure-region) and "Frågor?" (contact), same as in Privacy.cshtml. *@
+</div>

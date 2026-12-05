@@ -62,6 +62,11 @@ builder.Services.AddControllersWithViews(options =>
     // Long text pages are localized views: for Swedish, Index.sv.cshtml is used when it exists, else Index.cshtml (§16 #52)
     .AddViewLocalization();
 
+// A fixed, app-specific name instead of ".AspNetCore.Antiforgery.<code>": the code only keeps several apps on one
+// host apart (on localhost cookies ignore the port), and a fixed name can be listed exactly on the privacy page.
+// The protection itself is unchanged.
+builder.Services.AddAntiforgery(options => options.Cookie.Name = "Orbit.Antiforgery");
+
 // UI language (M11): texts from Resources/SharedResource*.resx
 builder.Services.AddLocalization(options => options.ResourcesPath = SharedResource.ResourcesPath);
 builder.Services.Configure<RequestLocalizationOptions>(options =>

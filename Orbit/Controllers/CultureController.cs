@@ -6,8 +6,6 @@ namespace Orbit.Controllers;
 /// <summary>The flag button: saves the chosen language in a cookie and goes back to the same page.</summary>
 public class CultureController : Controller
 {
-    private static readonly TimeSpan _cookieLifetime = TimeSpan.FromDays(365);
-
     // POST only, antiforgery checked by the global filter (X3)
     [HttpPost]
     public IActionResult Set(string? culture, string? returnUrl)
@@ -22,7 +20,7 @@ public class CultureController : Controller
             CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
             new CookieOptions
             {
-                MaxAge = _cookieLifetime,
+                MaxAge = AppCultures.CookieLifetime,
                 HttpOnly = true,                 // only the server reads it
                 Secure = true,
                 SameSite = SameSiteMode.Lax,
