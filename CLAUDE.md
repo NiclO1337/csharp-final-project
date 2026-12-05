@@ -124,6 +124,47 @@ failures. Warnings count as failures.
   dependencies behind.
 - Do not invent content, test results or data. Ask me, or leave a `TODO`.
 
+## End of a phase: hand off to a new chat
+
+I start a **new chat for every phase**, to keep the context small and save
+usage. The next chat only knows what is written in the repo, so **nothing
+important may live only in the chat.**
+
+**At the start of a chat:** read this file, then the Status line at the top of
+`docs/PROJECT_CONTEXT.md` and the current phase in §12. Do not assume anything
+from earlier chats that is not written down. If something seems to be missing,
+ask me instead of guessing.
+
+**When the last step of a phase is done**, do a handoff pass as its own chunk
+(suggested commit: `update docs after phase <N>`). Do the same in the middle of
+a phase if I say I am about to start a new chat.
+
+1. **Status line** (top of `docs/PROJECT_CONTEXT.md`): today's date, what is
+   done, the test count, and the **exact next step** (number and what to do
+   first, including any research or "ask before" it needs).
+2. **Build plan (§12):** every finished step is ✅ with its date and the
+   details that were decided while building it (splits, names, gotchas,
+   accepted limitations). Re-plan the dates of the remaining phases if we are
+   ahead or behind.
+3. **Decisions (§16):** every decision made in the chat is logged with its date
+   **and** worked into the sections it changes. New open questions go to
+   "Still open"; answered ones move to "Decided".
+4. **.NET 11:** every new feature or changed default we used in the phase is in
+   "New in .NET 11 that we use" (§11).
+5. **Other docs match the code:** `README.md`, `TESTING.md` (test count,
+   results, manual checks), `docs/diagrams/`, `docs/DEPLOYMENT.md`,
+   `docs/info-page-content.md`, the Contents list and the Docs map below.
+6. **Loose ends:** TODOs, things I said I would check or provide, workarounds,
+   known bugs and "fix later" notes are written where they belong ("Still
+   open", "Needs from Niclas", "Accepted risks", `TESTING.md`), not only
+   mentioned in the chat.
+7. **Report and stop:** a short list of what you updated, plus anything from
+   the chat you were unsure where to put. The next phase starts in a new chat.
+
+**The test:** if this chat were deleted now, could a new chat continue with the
+next step without asking me anything we already settled? If not, something is
+still missing from the docs.
+
 ## Git and commits
 
 - **I do all commits myself. Always.** Never run `git add`, `git commit`,

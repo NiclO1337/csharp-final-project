@@ -24,6 +24,8 @@ is mastered and becomes a star in the user's **Constellation**.
 
 **How this file is kept up to date**
 
+- The **Status line** above is the handoff to the next chat: it always names
+  the exact next step. Update it at the end of every phase (§12).
 - Everything here is agreed with Niclas. A new or changed decision goes in as
   **Proposed** until he confirms it.
 - A decision made while building is added to §16 with a date **and** worked into
@@ -924,6 +926,10 @@ not verified in detail). Read it before we parse dates from user input or the UR
   comes after the logic it shows.
 - The *Covers* column points to the features (§4), rules (§5) and risks (§9) a
   step delivers. "—" in *Commit* means a checkpoint, not a commit.
+- **Every phase ends with a docs handoff** (CLAUDE.md, "End of a phase"): the
+  Status line, the ✅ steps, §16 and the other docs are brought up to date in
+  their own commit (`update docs after phase <N>`). The next phase starts in a
+  new chat that only has the repo, so nothing may live only in the chat.
 - Dates are targets. **Feature freeze Wed 16 Dec evening**; Thu 17 Dec is for
   finishing touches only; presentation 17 or 18 Dec.
   If we fall behind, Should features are dropped first, then polish, never
