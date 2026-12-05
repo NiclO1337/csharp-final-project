@@ -1225,8 +1225,8 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
    `Utc`. Harmless while we only store timestamps; decide how to handle it (for example
    a value converter that marks them as UTC) before the first timestamp is shown or sent
    as JSON (step 26 or 30).
-6. **`wwwroot/js/site.js`:** the template's empty script is still loaded on every page.
-   *Proposed:* delete it and its `<script>` tag in a small commit (Niclas approves deleting).
+6. ~~**`wwwroot/js/site.js`**~~ ✅ Resolved 2026-12-05: the template's empty script and its `<script>` tag
+   were removed.
 7. **`OrbitInterval` name:** since step 20c it also turns cookie lifetimes into words.
    *Optional:* rename it (e.g. `DurationInWords`) in a separate refactor commit.
 8. ~~**CLAUDE.md vs §16 #52**~~ ✅ Resolved 2026-12-05: CLAUDE.md now has the exception for
