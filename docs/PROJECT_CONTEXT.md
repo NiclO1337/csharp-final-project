@@ -18,10 +18,10 @@ short rulebook for *how* we work. This file is *what* we build and *why*.
 >   Landing, How it works and Privacy pages. 285 tests green.
 > - **Phase 3 in progress:** step 21 `CardService` ✅ (2026-12-06), step 22 card
 >   list ✅ (2026-12-07), 328 tests green.
-> - **Next: phase 3, step 23**: Create/Edit form for both card types (view models
->   with the §6 validation rules, mapped to `CardInput`; X13), plus the "New card"
->   and Edit buttons on the card list. Research first: ASP.NET Core 11 async
->   validation (§11 candidates).
+> - Step 23a (new card form) ✅ (2026-12-07), 350 tests green.
+> - **Next: phase 3, step 23b**: Edit page (`Edit` GET/POST with the card id; the
+>   type can't change, R22; 404 for a missing or foreign card, X1), Edit buttons on
+>   the list, and the form fields moved into a shared partial.
 > - **Waiting on Niclas:** the contact section of the Privacy page (step 20c).
 >
 > Last review: 2026-12-05.
@@ -454,9 +454,10 @@ Relations: User 1–* Card · Card 1–* CardOption · Card 1–* ReviewLog · U
 
 | Field | Rule | Error (localized) |
 |-------|------|-------------------|
-| Question | required, 1–300 characters after trimming | "Write a question (max 300 characters)." |
-| Answer | required, 1–150 characters after trimming | "Write the answer (max 150 characters)." |
-| Options (MC) | 1–5 wrong options, each 1–150 chars; no duplicates (case-insensitive); none equal to the answer | "Add 1–5 wrong options, all different from the answer." |
+| Question | required (only spaces = empty), at most 300 characters as typed; trimmed when saved | "Write a question." / "The question can be at most 300 characters." |
+| Answer | required (only spaces = empty), at most 150 characters as typed; trimmed when saved | "Write the answer." / "The answer can be at most 150 characters." |
+| Options (MC) | 1–5 filled-in wrong options (empty fields are skipped), each at most 150 chars; no duplicates and none equal to the answer (letter case and spaces around ignored). Each problem marks its own field | "Add at least one wrong option." · "A wrong option can't be the same as the answer." · "This wrong option is already in the list." · "A wrong option can be at most 150 characters." |
+| Options (typed answer) | ignored and dropped (the user may have filled some in before switching type) | — |
 | Type | must be a defined `CardType`; can't change on edit | — |
 | Answer (study) | required (not empty/whitespace), max 300 chars | "Write an answer first." (not counted) |
 | Mode (API) | `today`, `extra` or `practice` (practice = archived cards only) | 400 Bad Request |
@@ -561,6 +562,7 @@ csharp-final-project/                (repo root)
 - `Options/TimeOptions`, `Options/SchedulerOptions`: settings as `int?` + `[Required]` + `[Range]`, so a missing value stops the app at startup instead of becoming 0; rules involving several settings in `IValidatableObject.Validate`.
 - `Controllers/CardsController`: the card pages; the user id comes from `UserManager.GetUserId(User)`.
 - `ViewModels/CardListViewModel`, `CardListItem`, `NextVisit`: the card list, and when each card comes back in words (overdue shows as "Today").
+- `ViewModels/CardFormViewModel`: the card form and its §6 rules; `ToInput()` trims and maps it to `CardInput`.
 - `Services/CardService`: CRUD for the current user's cards (ownership enforced in every query). Input: `CardInput` (question, answer, wrong options); list result: `CardPage` (cards, page, total pages).
 - `Services/StudyService`: daily plan, next round, submit answer, bonus round, practice.
 - `Services/DashboardService`: mission, forecast, weekly summary, hint.
@@ -751,6 +753,13 @@ frameworks, tools and versions (CLAUDE.md, "Security"). The result goes here.
   and is limited to 300 characters on the server (`[StringLength]` on the action parameter; a
   too-long search or a non-numeric page gives 400). The user id comes from `UserManager.GetUserId(User)`
   (the login cookie), never from the query string.
+- **Step 23a (2026-12-07):** .NET 11's async validation (`Microsoft.Extensions.Validation`,
+  `AsyncValidationAttribute`) is for Minimal APIs and Blazor and "not supported by default in MVC"
+  (Microsoft Learn, validation overview); our card rules are synchronous, so MVC's classic
+  validation is used. X13: the form binds to `CardFormViewModel` (type, question, answer, wrong
+  options), never to `Card`, so the owner, orbit and dates can't be posted. An enum binds any number,
+  so the type is checked with `Enum.IsDefined`. More option fields than the form has are refused.
+  The POST is covered by the global antiforgery filter (X3).
 
 ### Known risks and how we prevent them
 
@@ -936,6 +945,10 @@ types / closed hierarchies (e.g. Correct | Almost | Wrong for the answer result,
 validation (card form), the antiforgery/Fetch Metadata guidance in the current
 CSRF docs.
 
+*Checked and not used (step 23a, 2026-12-07):* ASP.NET Core 11 async validation
+(`AsyncValidationAttribute`, `IAsyncValidatableObject` in `Microsoft.Extensions.Validation`) only
+works out of the box in Minimal APIs and Blazor, not MVC, and our rules don't need async.
+
 Breaking changes to check when relevant: the .NET 11 breaking-changes list has
 "DateOnly and TimeOnly TryParse methods throw for invalid input" (seen 2026-12-02,
 not verified in detail). Read it before we parse dates from user input or the URL.
@@ -1033,7 +1046,10 @@ not verified in detail). Read it before we parse dates from user input or the UR
 |---|------|--------|-------------------------|------------------|
 | 21 | ✅ (2026-12-06) `CardService` (create into the waiting room, list with search/paging, get/edit/delete own only) + tests. Takes the user id as a parameter (the controller reads it from the logged-in user) and a `CardInput` record (question, answer, wrong options; no owner, orbit or dates). The type is only given at creation. Update/Delete return `false` and Get returns `null` for a missing **or** foreign card, so the controller answers 404 either way. Delete is one `ExecuteDeleteAsync`; the database cascades options and history. The list shows **active cards only** (mastered ones are in the Constellation), newest first, `PageSize` 20 (a constant), out-of-range pages move to the nearest page. Text validation (lengths, trimming, MC rules) is the form's job in step 23; the service only refuses options that don't fit the type (a bug, not user input). SQLite test package added here (§11); `TestDatabase` helper for later service tests. Registered as scoped, no interface (one implementation, tested against a real database) | M3, R10, R22, X1 | Tests green, incl. "other user's card → not found" | `add card service` |
 | 22 | ✅ (2026-12-07) Cards list page with search and paging. `CardsController` (`[Authorize]`; the action is `IndexAsync`, MVC drops the suffix so the route stays `/Cards`), `CardListViewModel` / `CardListItem` / `NextVisit` ("When there is room", "Today" also for overdue cards, "Tomorrow", "In N days"), orbit dots (one per interval in the settings), table from 768 px and one card per Learn-atunity on phones (the cookie-list pattern; the phone-card CSS is shared). Navbar link "Your cards" for logged-in users. "64 Learn-atunities in orbit" under the heading (active cards incl. the waiting room; hidden while searching and when there are none; `CardPage.TotalCount`). **Difference from the wireframe** (§16 #58): paging is Previous / "Page 2 of 5" / Next instead of numbered buttons. The New card, Edit and Delete buttons come with steps 23 and 24 | M3, X5 | Search works; a `<script>` in a question shows as text | `add card list` |
-| 23 | Create/Edit form for both types, view models, validation | M3, X13 | Validation messages; MC rules | `add card form` |
+| 23 | Split into 23a–23c (2026-12-07): the wireframe's form (type pills, counter, Add/Remove option, tips) is too much for one commit | | | |
+| 23a | ✅ (2026-12-07) New card: `CardFormViewModel` (binds instead of the entity, X13; attribute rules + `IValidatableObject` for the option rules, §6), `Create` GET/POST (`CreateAsync`, redirects to the list), Create page with type pills (radio buttons), question, answer, five option fields and the tips panel with Ping; "New card" button on the list. Messages are resource keys translated by `AddDataAnnotationsLocalization` (server and client-side); `Validate` gets the localizer from the `ValidationContext`. Works without JavaScript: all five option fields show, empty ones are skipped, options are dropped for typed answers. The question/answer lengths count the text as typed (`maxlength` in the browser stops longer input anyway) | M3, X13 | Validation messages; MC rules | `add new card form` |
+| 23b | Edit page (type shown, not changeable, R22) + Edit buttons on the list; form fields moved to a shared partial; 404 for a missing or foreign card | M3, R22, X1 | Edit keeps orbit and date; another user's card id → 404 | `add card edit` |
+| 23c | `card-form.js`: options only for multiple choice, Add/Remove option, character counter (display only; the server still checks everything) | M3 | Works with keyboard; without JS the form still works | `add card form script` |
 | 24 | Delete with confirmation | M3, R22 | Confirm dialog, card gone | `add card delete` |
 
 ### Phase 4 – Study

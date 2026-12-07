@@ -324,4 +324,96 @@
     <value>Page {0} of {1}</value>
     <comment>Cards page: between the paging links; {0} = page, {1} = number of pages</comment>
   </data>
+  <data name="CardQuestionRequired" xml:space="preserve">
+    <value>Write a question.</value>
+    <comment>Card form: validation, the question is empty</comment>
+  </data>
+  <data name="CardQuestionTooLong" xml:space="preserve">
+    <value>The question can be at most {1} characters.</value>
+    <comment>Card form: validation; {1} = max length (from the code)</comment>
+  </data>
+  <data name="CardAnswerRequired" xml:space="preserve">
+    <value>Write the answer.</value>
+    <comment>Card form: validation, the answer is empty</comment>
+  </data>
+  <data name="CardAnswerTooLong" xml:space="preserve">
+    <value>The answer can be at most {1} characters.</value>
+    <comment>Card form: validation; {1} = max length (from the code)</comment>
+  </data>
+  <data name="CardTypeInvalid" xml:space="preserve">
+    <value>Choose an answer type.</value>
+    <comment>Card form: validation, unknown card type (only by changing the request)</comment>
+  </data>
+  <data name="CardOptionsTooMany" xml:space="preserve">
+    <value>Add at most {0} wrong options.</value>
+    <comment>Card form: validation; {0} = max number of options</comment>
+  </data>
+  <data name="CardOptionsRequired" xml:space="preserve">
+    <value>Add at least one wrong option.</value>
+    <comment>Card form: validation, multiple choice without wrong options</comment>
+  </data>
+  <data name="CardOptionTooLong" xml:space="preserve">
+    <value>A wrong option can be at most {0} characters.</value>
+    <comment>Card form: validation; {0} = max length (from the code)</comment>
+  </data>
+  <data name="CardOptionSameAsAnswer" xml:space="preserve">
+    <value>A wrong option can't be the same as the answer.</value>
+    <comment>Card form: validation</comment>
+  </data>
+  <data name="CardOptionDuplicate" xml:space="preserve">
+    <value>This wrong option is already in the list.</value>
+    <comment>Card form: validation, the same option twice (letter case ignored)</comment>
+  </data>
+  <data name="CardNewTitle" xml:space="preserve">
+    <value>New card</value>
+    <comment>Card form: heading and browser title of the create page; New card button on the card list</comment>
+  </data>
+  <data name="CardAnswerType" xml:space="preserve">
+    <value>Answer type</value>
+    <comment>Card form: label of the type choice</comment>
+  </data>
+  <data name="CardAnswerTypeHint" xml:space="preserve">
+    <value>Typed answers make memories stronger. The type can't be changed later.</value>
+    <comment>Card form: hint under the type choice (R22)</comment>
+  </data>
+  <data name="CardCorrectAnswer" xml:space="preserve">
+    <value>Correct answer</value>
+    <comment>Card form: label of the answer field</comment>
+  </data>
+  <data name="CardWrongOptions" xml:space="preserve">
+    <value>Wrong options</value>
+    <comment>Card form: label of the wrong-option fields</comment>
+  </data>
+  <data name="CardWrongOptionsHint" xml:space="preserve">
+    <value>Only for multiple choice: 1–{0} wrong options. Empty fields are skipped.</value>
+    <comment>Card form: hint under the wrong options; {0} = max number of options</comment>
+  </data>
+  <data name="CardWrongOptionLabel" xml:space="preserve">
+    <value>Wrong option {0}</value>
+    <comment>Card form: label of each option field (screen readers); {0} = 1, 2, …</comment>
+  </data>
+  <data name="CardSave" xml:space="preserve">
+    <value>Save card</value>
+    <comment>Card form: submit button</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>Forms: link back without saving</comment>
+  </data>
+  <data name="CardTipsTitle" xml:space="preserve">
+    <value>Tips for a good card</value>
+    <comment>Card form: heading of the tips panel</comment>
+  </data>
+  <data name="CardTip1" xml:space="preserve">
+    <value>One fact per card.</value>
+    <comment>Card form: tip</comment>
+  </data>
+  <data name="CardTip2" xml:space="preserve">
+    <value>Keep the answer short: a word, a name or a number.</value>
+    <comment>Card form: tip</comment>
+  </data>
+  <data name="CardTip3" xml:space="preserve">
+    <value>New cards wait in the waiting room and launch when your daily mission has room.</value>
+    <comment>Card form: tip (R10, R11)</comment>
+  </data>
 </root>

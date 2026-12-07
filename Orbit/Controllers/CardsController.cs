@@ -31,6 +31,25 @@ public class CardsController(
         return View(CardListViewModel.From(cards, search, clock.Today, schedulerOptions.Value));
     }
 
+    [HttpGet]
+    public IActionResult Create() => View(CardFormViewModel.Empty());
+
+    // Same action name as above ("Create", the suffix is dropped): GET shows the form, POST saves it.
+    // The antiforgery token is checked by the global filter (X3)
+    [HttpPost]
+    public async Task<IActionResult> CreateAsync(CardFormViewModel model, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            model.AddEmptyOptionFields();
+            return View(model);
+        }
+
+        await cardService.CreateAsync(CurrentUserId, model.Type, model.ToInput(), cancellationToken);
+        // "Index", not nameof(IndexAsync): the action's name has no Async suffix
+        return RedirectToAction("Index");
+    }
+
     // From the login cookie, never from the request. [Authorize] guarantees a logged-in user, so it is always there
     private string CurrentUserId =>
         userManager.GetUserId(User) ?? throw new InvalidOperationException("A logged-in user has no user id.");

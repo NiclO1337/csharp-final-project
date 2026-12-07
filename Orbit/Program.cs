@@ -60,7 +60,11 @@ builder.Services.AddControllersWithViews(options =>
         // Every POST/PUT/DELETE to an MVC controller must carry the antiforgery token (X3); GET is never checked
         options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()))
     // Long text pages are localized views: for Swedish, Index.sv.cshtml is used when it exists, else Index.cshtml (§16 #52)
-    .AddViewLocalization();
+    .AddViewLocalization()
+    // Validation messages: an attribute's ErrorMessage is a key in SharedResource*.resx, translated on the server
+    // and in the client-side validation data
+    .AddDataAnnotationsLocalization(options =>
+        options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource)));
 
 // A fixed, app-specific name instead of ".AspNetCore.Antiforgery.<code>": the code only keeps several apps on one
 // host apart (on localhost cookies ignore the port), and a fixed name can be listed exactly on the privacy page.

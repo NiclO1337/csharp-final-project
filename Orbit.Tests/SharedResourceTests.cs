@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Localization;
@@ -76,5 +77,23 @@ public class SharedResourceTests
         Assert.All(
             intervalKeys.Concat(orbitNameKeys).Concat(cardTypeKeys).Concat(nextVisitKeys),
             key => Assert.Contains(key, english.Keys));
+    }
+
+    // Validation attributes name their message by key (data annotations localization); a typo would show the raw key
+    [Fact]
+    public void ValidationMessages_EveryErrorMessageKeyOnViewModels_Exists()
+    {
+        var english = Texts(AppCultures.Default);
+
+        var keys = typeof(SharedResource).Assembly.GetTypes()
+            .Where(type => type.Namespace == "Orbit.ViewModels")
+            .SelectMany(type => type.GetProperties())
+            .SelectMany(property => property.GetCustomAttributes(typeof(ValidationAttribute), inherit: true).Cast<ValidationAttribute>())
+            .Select(attribute => attribute.ErrorMessage)
+            .OfType<string>()
+            .ToList();
+
+        Assert.NotEmpty(keys);
+        Assert.All(keys, key => Assert.Contains(key, english.Keys));
     }
 }

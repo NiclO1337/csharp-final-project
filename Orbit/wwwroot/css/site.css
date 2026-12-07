@@ -622,6 +622,16 @@ body {
   margin-bottom: 0;
 }
 
+/* ---------- App page heading: title on the left, main action on the right (wraps on phones) ---------- */
+
+.orbit-page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 /* ---------- Cards list (Your cards) ---------- */
 
 .orbit-search {
@@ -692,6 +702,70 @@ p.orbit-card-question {
   background-color: var(--orbit-surface-2);
   border-radius: var(--orbit-radius-notice);
   color: var(--orbit-text);
+}
+
+/* ---------- Card form ---------- */
+
+.orbit-form-card,
+.orbit-tips {
+  padding: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .orbit-form-card {
+    padding: 2rem;
+  }
+}
+
+/* The answer type as two pill buttons (radio buttons underneath) */
+.orbit-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.orbit-choice .btn-check:checked + .btn {
+  background-color: var(--orbit-surface-2);
+  border-color: var(--orbit-primary);
+}
+
+/* The radio itself is hidden, so its keyboard focus is drawn on the pill */
+.btn-check:focus-visible + .btn {
+  outline: var(--orbit-focus-width) solid var(--orbit-focus);
+  outline-offset: var(--orbit-focus-offset);
+  box-shadow: none;
+}
+
+/* Validation: MVC marks a field with .input-validation-error and fills the message span */
+.form-control.input-validation-error,
+.form-control.input-validation-error:focus {
+  border-color: var(--orbit-danger);
+}
+
+.orbit-field-error {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--orbit-danger);
+  font-weight: 700;
+}
+
+.orbit-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  padding-top: 1.5rem;
+  border-top: var(--orbit-border-width) solid var(--orbit-border);
+}
+
+.orbit-tips .orbit-logo {
+  width: 5rem;
+  height: auto;
+  margin-bottom: 1rem;
+}
+
+.orbit-tips ul {
+  margin-bottom: 0;
 }
 
 .orbit-star-icon {

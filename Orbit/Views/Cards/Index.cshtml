@@ -24,12 +24,15 @@
 }
 
 <div class="orbit-page-heading">
-    <p class="orbit-eyebrow">@Localizer["CardsEyebrow"]</p>
-    <h1>@Localizer["CardsTitle"]</h1>
-    @if (Model.ShowsCount)
-    {
-        <p class="orbit-lead">@Localizer[Model.CountResourceKey, Model.TotalCount]</p>
-    }
+    <div>
+        <p class="orbit-eyebrow">@Localizer["CardsEyebrow"]</p>
+        <h1>@Localizer["CardsTitle"]</h1>
+        @if (Model.ShowsCount)
+        {
+            <p class="orbit-lead">@Localizer[Model.CountResourceKey, Model.TotalCount]</p>
+        }
+    </div>
+    <a class="btn btn-primary" asp-action="Create">@Localizer["CardNewTitle"]</a>
 </div>
 
 @* GET: searching changes nothing, and the search ends up in the address, so paging and the back button keep it *@

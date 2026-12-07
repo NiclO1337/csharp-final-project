@@ -81,7 +81,7 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 | File | What is tested | Tests | Result |
 |------|----------------|:-----:|--------|
 | `AppCulturesTests.cs` | Only exactly `en` and `sv` are accepted (not `SV`, `sv-SE`, `de`, empty); the flag switches to the other language; language names in their own language | 11 | ✅ Pass (2026-12-04) |
-| `SharedResourceTests.cs` | The English texts load through the app's localizer and none is empty; every English text has a non-empty Swedish translation, and Swedish has no extra keys; every key a view builds from data (interval units, an orbit name for each interval in `appsettings.json`, every card type, every kind of "next visit") exists | 3 | ✅ Pass (2026-12-07) |
+| `SharedResourceTests.cs` | The English texts load through the app's localizer and none is empty; every English text has a non-empty Swedish translation, and Swedish has no extra keys; every key a view builds from data (interval units, an orbit name for each interval in `appsettings.json`, every card type, every kind of "next visit") exists; every validation message key on a view model exists | 4 | ✅ Pass (2026-12-07) |
 | `Controllers/CultureControllerTests.cs` | X8: the flag goes back to a local page (query string kept); foreign, protocol-relative, backslash, `javascript:` and missing return URLs go to the start page instead (no error); the cookie is HttpOnly, Secure, SameSite=Lax and lasts a year; an unsupported culture gives 400 and no cookie | 14 | ✅ Pass (2026-12-04) |
 | `Data/ApplicationDbContextTests.cs` | The EF model matches the data model (§6): the roles User, Admin and Trial are created by a migration; question 300 / answer 150 / option 150 characters, all required; deleting a user deletes their cards and daily plans, deleting a card deletes its options and answer history; the answer history has no user id (only reached through the card); a card without a due date (waiting room) is allowed; indexes: "due today" on cards, card and app day on the history, one daily plan per user and day (unique) | 14 | ✅ Pass (2026-12-04) |
 | `Models/ErrorViewModelTests.cs` | The error page shows the request id only when there is one (no other internals) | 3 | ✅ Pass (2026-12-03) |
@@ -103,6 +103,7 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 | `ViewModels/PrivacyViewModelTests.cs` | The privacy page shows the real cookie lifetimes in words (14 days → 2 weeks, 365 days → 1 year); a lifetime that isn't whole days is refused instead of rounded | 2 | ✅ Pass (2026-12-05) |
 | `ViewModels/NextVisitTests.cs` | The card list's "next visit": no due date → "when there is room" (waiting room); due today **or overdue** → "today" (a backlog is never shown, R14); tomorrow; later → "in N days", also across New Year | 9 | ✅ Pass (2026-12-07) |
 | `ViewModels/CardListViewModelTests.cs` | Each listed card gets its next visit from today's date, and a card without a due date counts as waiting; a search of only spaces is no search; the count line shows only for the full list (not while searching, not with no cards); "1 Learn-atunity" vs "2 Learn-atunities" | 12 | ✅ Pass (2026-12-07) |
+| `ViewModels/CardFormViewModelTests.cs` | The card form rules (§6): question and answer required (only spaces counts as empty) and at most 300 / 150 characters; an unknown card type is refused; multiple choice needs 1–5 filled-in wrong options (empty fields are skipped), each at most 150 characters; an option equal to the answer or a duplicate (letter case and spaces ignored) marks exactly that field; options typed before switching to a typed answer are dropped; saved text is trimmed and the options keep their order | 21 | ✅ Pass (2026-12-07) |
 | `ViewModels/OrbitIntervalTests.cs` | Days become the words people use: 1/3 days, 1/2 weeks, 1/3 months (30-day months, months win when both fit), 1/2 years (365 days); under 1 day is rejected; singular text only for 1 | 22 | ✅ Pass (2026-12-05) |
 | `Data/Seed/IdentitySeederTests.cs` | No settings → no database call; creates the admin with User + Admin; never promotes an existing account with the seed email; `CreateWithRolesAsync` deletes the new account if its roles fail | – | Not written yet (needs the test database, step 25) |
 | `Services/CardServiceTests.cs` | R10: a new card goes to the waiting room (orbit 0, no due date); multiple-choice options keep their order; options that don't fit the card type are refused and nothing is saved; the list shows only the user's own active cards, newest first (mastered cards belong to the Constellation), and counts only those; search matches the question or the answer, ignores spaces around the term and treats `%` and `_` as plain text; paging (out-of-range pages move to the first/last page, no cards = one empty page); R22: editing changes the text and options but keeps the type, orbit and dates; deleting removes the card, its options and its answer history; X1: another user's card can't be read, edited or deleted (not found, nothing changes) | 22 | ✅ Pass (2026-12-06) |
@@ -140,6 +141,7 @@ Run the real app in memory with `WebApplicationFactory` (package to be approved 
 | 2026-12-05 | 20c | 285 passed, 0 failed, 0 skipped |
 | 2026-12-06 | 21 | 307 passed, 0 failed, 0 skipped |
 | 2026-12-07 | 22 | 328 passed, 0 failed, 0 skipped |
+| 2026-12-07 | 23a | 350 passed, 0 failed, 0 skipped |
 
 TODO: record the final run before the presentation (step 40).
 
@@ -289,14 +291,18 @@ Every form is tried with bad input.
 
 | Field | Input | Expected result | Result |
 |-------|-------|-----------------|--------|
-| Question | Empty, or only spaces | "Write a question (max 300 characters)", nothing saved | Not tested yet |
-| Question | 301 characters | Refused with the same message | Not tested yet |
-| Answer | Empty, or 151 characters | "Write the answer (max 150 characters)", nothing saved | Not tested yet |
-| Wrong options (MC) | None, or 6 | "Add 1–5 wrong options, all different from the answer." | Not tested yet |
-| Wrong options (MC) | Two the same ("Mars", "mars"), or one equal to the answer | Same message | Not tested yet |
+| Question | Empty, or only spaces | "Write a question.", nothing saved | Not tested yet |
+| Question | 301 characters (remove `maxlength` in DevTools first) | "The question can be at most 300 characters." | Not tested yet |
+| Answer | Empty, or 151 characters (DevTools) | "Write the answer." / "The answer can be at most 150 characters." | Not tested yet |
+| Wrong options (MC) | All five fields empty | "Add at least one wrong option." | Not tested yet |
+| Wrong options (MC) | Two the same ("Mars", "mars") | The second field is marked: "This wrong option is already in the list." | Not tested yet |
+| Wrong options (MC) | One equal to the answer ("saturn" for "Saturn") | That field is marked: "A wrong option can't be the same as the answer." | Not tested yet |
+| Card type | Change a radio's `value` to `7` in DevTools | "Choose an answer type.", nothing saved | Not tested yet |
+| Any card field, Swedish | Switch to Swedish and leave the question empty | The message is in Swedish ("Skriv en fråga.") | Not tested yet |
+| Card form with JavaScript off | Submit an empty question | The server shows the same message (server-side validation) | Not tested yet |
 | Study answer | Only spaces | Not sent, not counted | Not tested yet |
 | Register password | 7 characters | Refused with the rule | Not tested yet |
-| Valid card | Question and answer filled in | Saved, confirmation shown | Not tested yet |
+| Valid card | Question and answer filled in | Saved; back on the card list with the new card at the top | Not tested yet |
 
 
 ## Responsiveness
