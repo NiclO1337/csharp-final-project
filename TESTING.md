@@ -50,6 +50,15 @@ the folders of `Orbit` (`Services/Scheduling/LeitnerSchedulerTests.cs` tests
 The tests are **deterministic**: no real clock, no real randomness, no network.
 - Time comes from `FakeTimeProvider` (`Microsoft.Extensions.TimeProvider.Testing`), or a fixed
   "today" is passed straight into the pure scheduling classes.
+- Services that use the database run against an **in-memory SQLite database**
+  (`Microsoft.EntityFrameworkCore.Sqlite`, `TestDatabase.cs`): a fresh, empty database per test,
+  with the app's real model and two test users. Microsoft recommends this over EF's InMemory
+  provider because SQLite is a real relational database (foreign keys, cascade deletes).
+  Differences from SQL Server: text search with `Contains` is **case-sensitive** in SQLite but
+  case-insensitive on SQL Server (the database collation decides), so tests search with the
+  same letter case and the case-insensitive search is checked manually.
+- Async test methods end in `Async` too (`Method_Scenario_ExpectedAsync`): the build enforces the
+  suffix on every async method, tests included.
 - The pure scheduling classes get a fixed fuzz factor (1.0 = no fuzz). Services get it from
   `IRandomSource`, which is replaced by a fake in their tests.
 - Expected values come from the rules in `docs/PROJECT_CONTEXT.md` §5 and the example trace in
@@ -94,7 +103,7 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 | `ViewModels/PrivacyViewModelTests.cs` | The privacy page shows the real cookie lifetimes in words (14 days → 2 weeks, 365 days → 1 year); a lifetime that isn't whole days is refused instead of rounded | 2 | ✅ Pass (2026-12-05) |
 | `ViewModels/OrbitIntervalTests.cs` | Days become the words people use: 1/3 days, 1/2 weeks, 1/3 months (30-day months, months win when both fit), 1/2 years (365 days); under 1 day is rejected; singular text only for 1 | 22 | ✅ Pass (2026-12-05) |
 | `Data/Seed/IdentitySeederTests.cs` | No settings → no database call; creates the admin with User + Admin; never promotes an existing account with the seed email; `CreateWithRolesAsync` deletes the new account if its roles fail | – | Not written yet (needs the test database, step 25) |
-| `Services/CardServiceTests.cs` | New cards go to the waiting room; search and paging; editing keeps the orbit; another user's card → not found | – | Not written yet (step 21) |
+| `Services/CardServiceTests.cs` | R10: a new card goes to the waiting room (orbit 0, no due date); multiple-choice options keep their order; options that don't fit the card type are refused and nothing is saved; the list shows only the user's own active cards, newest first (mastered cards belong to the Constellation); search matches the question or the answer, ignores spaces around the term and treats `%` and `_` as plain text; paging (out-of-range pages move to the first/last page, no cards = one empty page); R22: editing changes the text and options but keeps the type, orbit and dates; deleting removes the card, its options and its answer history; X1: another user's card can't be read, edited or deleted (not found, nothing changes) | 22 | ✅ Pass (2026-12-06) |
 | `Services/StudyServiceTests.cs` | Daily plan made once per day; answer updates the card and the log in one save; practice changes nothing and only serves stars; bonus limit respected | – | Not written yet (steps 25–26) |
 | `Services/DashboardServiceTests.cs` | Forecast capped at the goal; weekly summary Monday–Sunday; "good day to add cards" hint | – | Not written yet (step 30) |
 | `Services/AdminUserServiceTests.cs` | An admin can't lock, delete or remove the Admin role from themselves | – | Not written yet (steps 33–34) |
@@ -127,6 +136,7 @@ Run the real app in memory with `WebApplicationFactory` (package to be approved 
 | 2026-12-04 | 20a | 271 passed, 0 failed, 0 skipped |
 | 2026-12-05 | 20b | 279 passed, 0 failed, 0 skipped |
 | 2026-12-05 | 20c | 285 passed, 0 failed, 0 skipped |
+| 2026-12-06 | 21 | 307 passed, 0 failed, 0 skipped |
 
 TODO: record the final run before the presentation (step 40).
 
@@ -198,6 +208,7 @@ Tested on the deployed site (and LocalDB during development), not only in Visual
 | Create a typed-answer card ("Which planet is closest to the sun?" / "Mercury") | Saved, shown in the list in the waiting room | Not tested yet |
 | Create a multiple-choice card with 3 wrong options | Saved; options shown when studying, in random order | Not tested yet |
 | Search for a word in a question | Only matching cards shown | Not tested yet |
+| Search with other letter case ("MERCURY" for "Mercury", "ÅR" for "år") | Found: SQL Server ignores case (the automated tests run on SQLite, which doesn't) | Not tested yet |
 | More than one page of cards | Paging works and keeps the search | Not tested yet |
 | Edit a card that is in orbit 3 | Text changes, orbit and date stay the same; card type can't be changed | Not tested yet |
 | Delete a card | Confirmation first; then the card is gone | Not tested yet |

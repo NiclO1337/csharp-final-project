@@ -99,6 +99,9 @@ builder.Services.AddSingleton<IRandomSource, RandomSource>();
 // Scheduler settings (checked at startup) and the scheduling rules built from them
 builder.Services.AddScheduling(builder.Configuration);
 
+// Application services: scoped, because they use the DbContext (one per request)
+builder.Services.AddScoped<CardService>();
+
 var app = builder.Build();
 
 // Creates the first admin, but only while the Seed settings are set; otherwise no database call at startup

@@ -16,10 +16,10 @@ short rulebook for *how* we work. This file is *what* we build and *why*.
 >   (`AddCards`, `AddReviewLogsAndDailyPlans`, `AddRoles`), roles and admin seed,
 >   self-hosted fonts, theme styles, layout, theme toggle, localization (en/sv),
 >   Landing, How it works and Privacy pages. 285 tests green.
-> - **Next: phase 3, step 21**: `CardService` (create into the waiting room,
->   list with search/paging, get/edit/delete own cards only). Every query is
->   filtered by the current user's id (X1), tested with "other user's card →
->   not found".
+> - **Phase 3 in progress:** step 21 `CardService` ✅ (2026-12-06), 307 tests green.
+> - **Next: phase 3, step 22**: Cards list page (`CardsController` with
+>   `[Authorize]`, user id from the logged-in user, search + paging through
+>   `CardService.ListAsync`). Check X5 (a `<script>` in a question shows as text).
 > - **Waiting on Niclas:** the contact section of the Privacy page (step 20c).
 >
 > Last review: 2026-12-05.
@@ -557,7 +557,7 @@ csharp-final-project/                (repo root)
 - `Services/IRandomSource`: a random number in [0, 1) (`Random.Shared`); `IntervalFuzzer.FactorFrom` turns it into the fuzz factor. A fake in tests.
 - `Services/SchedulingServiceCollectionExtensions.AddScheduling`: binds and validates `SchedulerOptions` at startup and registers `IntervalFuzzer`, `LeitnerScheduler`, `DailyGoalCalculator` and `ReviewQueue` as singletons built from the settings (the pure classes never see `IOptions`).
 - `Options/TimeOptions`, `Options/SchedulerOptions`: settings as `int?` + `[Required]` + `[Range]`, so a missing value stops the app at startup instead of becoming 0; rules involving several settings in `IValidatableObject.Validate`.
-- `Services/CardService`: CRUD for the current user's cards (ownership enforced in every query).
+- `Services/CardService`: CRUD for the current user's cards (ownership enforced in every query). Input: `CardInput` (question, answer, wrong options); list result: `CardPage` (cards, page, total pages).
 - `Services/StudyService`: daily plan, next round, submit answer, bonus round, practice.
 - `Services/DashboardService`: mission, forecast, weekly summary, hint.
 - `Services/ConstellationService`: archived list, re-activate.
@@ -733,6 +733,14 @@ frameworks, tools and versions (CLAUDE.md, "Security"). The result goes here.
   handled in step 4. The new card tables enforce ownership in the schema: `UserId` is required
   and has a cascade FK to `AspNetUsers`. The per-user filtering itself (X1) is done in
   `CardService` (step 21).
+- **Step 21 (2026-12-06):** OWASP IDOR Prevention Cheat Sheet and current ASP.NET Core / EF Core
+  guidance: `[Authorize]` only says *someone* is logged in, so ownership must be part of the query
+  itself (never `FindAsync(id)` alone). `CardService` filters every query on `UserId` (also
+  `ExecuteDeleteAsync`), and someone else's card looks exactly like a missing one. Search uses
+  LINQ `Contains`, which EF sends as a parameter and escapes `%` and `_` in (no injection, no
+  wildcard surprises); `EF.Functions.Like` would **not** escape them. No EF Core 11 breaking change
+  touches this. Microsoft's testing guide recommends in-memory SQLite over the EF InMemory
+  provider for service tests.
 
 ### Known risks and how we prevent them
 
@@ -786,6 +794,7 @@ Checked on 2026-12-01 by reading the advisories (`dotnet list package
 | Microsoft.Data.SqlClient.Extensions.Azure | 1.0.0 | none found | **Removed in step 4** (2026-12-01): only needed for Entra ID auth; we use SQL auth |
 | Microsoft.Extensions.Logging.AzureAppServices | 11.0.0 | none found (2026-12-01); adds no Azure Storage packages | Added in step 7a |
 | Fonts Lexend 400/500 + Atkinson Hyperlegible 400/700 (Fontsource 5.3.0, Latin `.woff2`) | 5.3.0 | none (static font files, no code); SIL OFL 1.1, licence files shipped next to them | Added in step 18a (2026-12-04), downloaded from jsDelivr and checked (woff2 signature, 14–17 KB each) |
+| Microsoft.EntityFrameworkCore.Sqlite (tests only) | 11.0.0 | none found (2026-12-06); `dotnet list package --vulnerable --include-transitive`: clean | Added in step 21 |
 | Microsoft.Extensions.TimeProvider.Testing (tests only) | 11.0.1 | none found (2026-12-02); `dotnet list package --vulnerable --include-transitive`: clean | Added in step 8 |
 | xunit 2.9.3, xunit.runner.visualstudio 3.1.5, Microsoft.NET.Test.Sdk 17.14.1, coverlet.collector 6.0.4 | template versions | none found (2026-12-01) | Kept on purpose (decided step 5): newer majors exist (runner 4, Test.Sdk 18, coverlet 10) but upgrading risks xunit 2 compatibility for no security gain. Re-check in step 38 |
 
@@ -803,7 +812,7 @@ Checked on 2026-12-01 by reading the advisories (`dotnet list package
 Setup: xUnit in `Orbit.Tests` (project reference to `Orbit`). A fake clock
 (`FakeTimeProvider`, package to be approved) and a fake `IRandomSource`.
 Integration tests use `WebApplicationFactory` (package to be approved) with a
-test database (in-memory SQLite, to be approved; see §11).
+test database (in-memory SQLite, approved and added in step 21; see §11).
 
 **Unit tests (written with each piece, same commit)**
 
@@ -854,7 +863,7 @@ Exactly these. Ask before adding anything else.
 | xunit, xunit.runner.visualstudio, Microsoft.NET.Test.Sdk, coverlet.collector | template | Tests | In template |
 | Microsoft.Extensions.TimeProvider.Testing | 11.0.1 | `FakeTimeProvider` in tests | **Approved** 2026-12-01 (step 5); **added** 2026-12-02 (step 8) with its first tests |
 | Microsoft.AspNetCore.Mvc.Testing | 11.0.x | `WebApplicationFactory` integration tests | **Proposed**, ask in step 36 |
-| Microsoft.EntityFrameworkCore.Sqlite | 11.0.x | In-memory test database for service/integration tests | **Proposed**, ask in step 25 |
+| Microsoft.EntityFrameworkCore.Sqlite | 11.0.0 | In-memory test database for service/integration tests (tests only) | **Approved and added** 2026-12-06 in step 21 (moved forward from step 25: `CardService` needed a database to test X1). Pinned to 11.0.0 to match the app's EF Core; `dotnet list package --vulnerable --include-transitive`: clean |
 | Microsoft.Extensions.Logging.AzureAppServices | 11.0.0 | App logs in Log stream on Windows (`AddAzureWebAppDiagnostics()`); not in the shared framework | **Approved and added** 2026-12-01 (step 7a) |
 | Fonts: Lexend, Atkinson Hyperlegible (Fontsource) | 5.3.0 | Self-hosted `.woff2` in `wwwroot/fonts/` (§8); not NuGet, files copied from `cdn.jsdelivr.net/npm/@fontsource/...@5.3.0/files/` | **Approved and added** 2026-12-04 (step 18a) |
 
@@ -1012,7 +1021,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 
 | # | Step | Covers | Check before committing | Suggested commit |
 |---|------|--------|-------------------------|------------------|
-| 21 | `CardService` (create into the waiting room, list with search/paging, get/edit/delete own only) + tests | M3, R10, R22, X1 | Tests green, incl. "other user's card → not found" | `add card service` |
+| 21 | ✅ (2026-12-06) `CardService` (create into the waiting room, list with search/paging, get/edit/delete own only) + tests. Takes the user id as a parameter (the controller reads it from the logged-in user) and a `CardInput` record (question, answer, wrong options; no owner, orbit or dates). The type is only given at creation. Update/Delete return `false` and Get returns `null` for a missing **or** foreign card, so the controller answers 404 either way. Delete is one `ExecuteDeleteAsync`; the database cascades options and history. The list shows **active cards only** (mastered ones are in the Constellation), newest first, `PageSize` 20 (a constant), out-of-range pages move to the nearest page. Text validation (lengths, trimming, MC rules) is the form's job in step 23; the service only refuses options that don't fit the type (a bug, not user input). SQLite test package added here (§11); `TestDatabase` helper for later service tests. Registered as scoped, no interface (one implementation, tested against a real database) | M3, R10, R22, X1 | Tests green, incl. "other user's card → not found" | `add card service` |
 | 22 | Cards list page with search and paging | M3, X5 | Search works; a `<script>` in a question shows as text | `add card list` |
 | 23 | Create/Edit form for both types, view models, validation | M3, X13 | Validation messages; MC rules | `add card form` |
 | 24 | Delete with confirmation | M3, R22 | Confirm dialog, card gone | `add card delete` |
@@ -1021,7 +1030,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 
 | # | Step | Covers | Check before committing | Suggested commit |
 |---|------|--------|-------------------------|------------------|
-| 25 | `StudyService`: daily plan (R11) + next round (R12–R13) + tests with a test DB (approve the SQLite package) | M5 | Tests green | `add daily plan and rounds` |
+| 25 | `StudyService`: daily plan (R11) + next round (R12–R13) + tests with the test DB (`TestDatabase`, SQLite added in step 21) | M5 | Tests green | `add daily plan and rounds` |
 | 26 | `StudyService`: submit answer (R2–R7, R20, R21), one save (no hand-written transaction: with `EnableRetryOnFailure` it would need `CreateExecutionStrategy()`), practice mode (R16), bonus round + limit (R15) + tests | M4–M6, X1, X4, X11 | Tests green | `add answer handling` |
 | 27 | `StudyApiController` (round + answer), DTOs, antiforgery, 404 for foreign cards | M6, API req., X3, X4 | Manual calls; no answer leaked in round JSON | `add study api` |
 | 28 | Study page + `study.js`: rounds of 5, typed + MC, feedback with the right answer, progress | M6, X5 | Full round on phone + keyboard only | `add study page` |
@@ -1082,7 +1091,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 7 | Azure account signed in; follow `docs/DEPLOYMENT.md` to create resources (Claude guides) |
 | 17 | Admin email + password in user secrets (dev) and App Service settings (prod) |
 | 20c | Privacy page: how people can contact you about their data (✅ region: app and database both in Sweden Central, confirmed 2026-12-05) |
-| 25 | Approve `Microsoft.EntityFrameworkCore.Sqlite` for tests |
+| 21 | ✅ Approved `Microsoft.EntityFrameworkCore.Sqlite` for tests (2026-12-06, moved forward from step 25) |
 | 34a | Review the demo card texts (English + Swedish) |
 | 35 | Check the Swedish texts |
 | 36 | Approve `Microsoft.AspNetCore.Mvc.Testing` |
@@ -1228,6 +1237,9 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 52 | 2026-12-04 | **Long-form pages** (How it works, Privacy) are **localized views** (`HowItWorks.cshtml` + `HowItWorks.sv.cshtml`), not `.resx`: whole paragraphs with normal Razor markup are easier to write, read and translate, and a missing Swedish view falls back to English. Short UI text (buttons, labels, headings in app screens, the landing page) stays in `.resx`. CLAUDE.md needs a matching exception (Niclas) |
 | 53 | 2026-12-04 | Swedish texts are drafted by Claude **with each page** (not all in step 35), so the flag works everywhere and the `.resx` translation test stays strict. Niclas reviews all Swedish in step 35 |
 | 54 | 2026-12-05 | The six **orbit names** (Launch Pad … Jupiter) stay in **English** in the Swedish UI too (space names, like a brand). The common word "orbit" (omloppsbana), the intervals (1 dag, 3 veckor) and "Constellation" (stjärnbild) are translated, so Swedish sentences read naturally. Done in `SharedResource.sv.resx` with a comment on each name |
+| 55 | 2026-12-06 | `Microsoft.EntityFrameworkCore.Sqlite` (in-memory, tests only) approved in **step 21** instead of 25, so the card service's ownership rules (X1) are tested against a real database in the same commit |
+| 56 | 2026-12-06 | The Cards list (`/Cards`) shows **active cards only** (waiting room + in orbit); mastered cards are listed and managed in the Constellation (step 31). Edit and delete by id still work for any own card |
+| 57 | 2026-12-06 | Async test methods also end in `Async` (`CreateAsync_NewCard_GoesToWaitingRoomAsync`): the build's naming rule applies to every async method, and following it beats an `.editorconfig` exception for tests |
 
 ### Still open – do not invent answers
 
