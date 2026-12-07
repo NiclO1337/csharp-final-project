@@ -18,10 +18,10 @@ short rulebook for *how* we work. This file is *what* we build and *why*.
 >   Landing, How it works and Privacy pages. 285 tests green.
 > - **Phase 3 in progress:** step 21 `CardService` ✅ (2026-12-06), step 22 card
 >   list ✅ (2026-12-07), 328 tests green.
-> - Step 23a (new card form) ✅ (2026-12-07), 350 tests green.
-> - **Next: phase 3, step 23b**: Edit page (`Edit` GET/POST with the card id; the
->   type can't change, R22; 404 for a missing or foreign card, X1), Edit buttons on
->   the list, and the form fields moved into a shared partial.
+> - Steps 23a (new card form) and 23b (edit) ✅ (2026-12-07), 351 tests green.
+> - **Next: phase 3, step 23c**: `wwwroot/js/card-form.js`: show the option
+>   fields only for multiple choice, Add/Remove option buttons, the question
+>   character counter. Display only; without JavaScript the form keeps working.
 > - **Waiting on Niclas:** the contact section of the Privacy page (step 20c).
 >
 > Last review: 2026-12-05.
@@ -760,6 +760,10 @@ frameworks, tools and versions (CLAUDE.md, "Security"). The result goes here.
   options), never to `Card`, so the owner, orbit and dates can't be posted. An enum binds any number,
   so the type is checked with `Enum.IsDefined`. More option fields than the form has are refused.
   The POST is covered by the global antiforgery filter (X3).
+- **Step 23b (2026-12-07):** Edit: the card is loaded with the user's id before anything else, so a
+  foreign id is a 404 (X1). The type is never taken from the request: the stored type is put on the
+  model and the model is validated again with it (otherwise a request claiming "typed answer" for a
+  multiple-choice card would skip the option rules and make `CardService` throw, a 500, OWASP A10).
 
 ### Known risks and how we prevent them
 
@@ -1048,7 +1052,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 22 | ✅ (2026-12-07) Cards list page with search and paging. `CardsController` (`[Authorize]`; the action is `IndexAsync`, MVC drops the suffix so the route stays `/Cards`), `CardListViewModel` / `CardListItem` / `NextVisit` ("When there is room", "Today" also for overdue cards, "Tomorrow", "In N days"), orbit dots (one per interval in the settings), table from 768 px and one card per Learn-atunity on phones (the cookie-list pattern; the phone-card CSS is shared). Navbar link "Your cards" for logged-in users. "64 Learn-atunities in orbit" under the heading (active cards incl. the waiting room; hidden while searching and when there are none; `CardPage.TotalCount`). **Difference from the wireframe** (§16 #58): paging is Previous / "Page 2 of 5" / Next instead of numbered buttons. The New card, Edit and Delete buttons come with steps 23 and 24 | M3, X5 | Search works; a `<script>` in a question shows as text | `add card list` |
 | 23 | Split into 23a–23c (2026-12-07): the wireframe's form (type pills, counter, Add/Remove option, tips) is too much for one commit | | | |
 | 23a | ✅ (2026-12-07) New card: `CardFormViewModel` (binds instead of the entity, X13; attribute rules + `IValidatableObject` for the option rules, §6), `Create` GET/POST (`CreateAsync`, redirects to the list), Create page with type pills (radio buttons), question, answer, five option fields and the tips panel with Ping; "New card" button on the list. Messages are resource keys translated by `AddDataAnnotationsLocalization` (server and client-side); `Validate` gets the localizer from the `ValidationContext`. Works without JavaScript: all five option fields show, empty ones are skipped, options are dropped for typed answers. The question/answer lengths count the text as typed (`maxlength` in the browser stops longer input anyway) | M3, X13 | Validation messages; MC rules | `add new card form` |
-| 23b | Edit page (type shown, not changeable, R22) + Edit buttons on the list; form fields moved to a shared partial; 404 for a missing or foreign card | M3, R22, X1 | Edit keeps orbit and date; another user's card id → 404 | `add card edit` |
+| 23b | ✅ (2026-12-07) Edit page + Edit buttons on the list (table and phone cards; each link has the question as hidden text for screen readers). `EditAsync` GET/POST: a missing or foreign card → 404 (X1). The type is shown as text, not posted; the POST loads the stored card, sets its type on the model and validates again (`ModelState.Clear()` + `TryValidateModel`), so a tampered type can't skip the option rules or crash `CardService`. Option fields only for multiple-choice cards. The edit form posts back to its own address (no `asp-action`), so the id comes along. Shared partials: `_CardTextFields`, `_CardOptionFields`, `_CardTips`. `CardFormViewModel.FromCard` | M3, R22, X1 | Edit keeps orbit and date; another user's card id → 404 | `add card edit` |
 | 23c | `card-form.js`: options only for multiple choice, Add/Remove option, character counter (display only; the server still checks everything) | M3 | Works with keyboard; without JS the form still works | `add card form script` |
 | 24 | Delete with confirmation | M3, R22 | Confirm dialog, card gone | `add card delete` |
 

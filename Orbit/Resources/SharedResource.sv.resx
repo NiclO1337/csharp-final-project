@@ -416,4 +416,24 @@
     <value>Nya kort väntar i väntrummet och lyfter när ditt dagliga uppdrag har plats.</value>
     <comment>Card form: tip (R10, R11)</comment>
   </data>
+  <data name="CardEditTitle" xml:space="preserve">
+    <value>Redigera kort</value>
+    <comment>Card form: heading and browser title of the edit page</comment>
+  </data>
+  <data name="CardEditHint" xml:space="preserve">
+    <value>Dina ändringar behåller kortets omloppsbana och nästa besök.</value>
+    <comment>Card form: under the edit page heading (R22)</comment>
+  </data>
+  <data name="CardTypeFixedHint" xml:space="preserve">
+    <value>Typen kan inte ändras efter att kortet har skapats.</value>
+    <comment>Card form: edit page, under the card type (R22)</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Redigera</value>
+    <comment>Card list: button to edit a card (followed by the question for screen readers)</comment>
+  </data>
+  <data name="CardsActions" xml:space="preserve">
+    <value>Åtgärder</value>
+    <comment>Card list: heading of the buttons column (screen readers only)</comment>
+  </data>
 </root>

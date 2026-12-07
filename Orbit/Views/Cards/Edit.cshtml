@@ -1,0 +1,42 @@
+@model CardFormViewModel
+@{
+    ViewData["Title"] = Localizer["CardEditTitle"];
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card orbit-form-card">
+            <p class="orbit-eyebrow">@Localizer["CardsTitle"]</p>
+            <h1>@Localizer["CardEditTitle"]</h1>
+            <p class="orbit-lead">@Localizer["CardEditHint"]</p>
+
+            @* No asp-action: the form posts back to this page's own address (/Cards/Edit/5), so the card id comes along.
+               The form tag helper still adds the antiforgery token (X3) *@
+            <form method="post">
+                @* The type can't change (R22), so it is shown as text, not posted: the server uses the stored type *@
+                <div class="mb-4">
+                    <p class="form-label mb-1">@Localizer["CardAnswerType"]</p>
+                    <p class="mb-1">@Localizer[$"CardType{Model.Type}"]</p>
+                    <p class="form-text">@Localizer["CardTypeFixedHint"]</p>
+                </div>
+
+                <partial name="_CardTextFields" />
+                @if (Model.Type == CardType.MultipleChoice)
+                {
+                    <partial name="_CardOptionFields" />
+                }
+
+                <div class="orbit-form-actions">
+                    <button type="submit" class="btn btn-primary">@Localizer["CardSave"]</button>
+                    <a asp-action="Index">@Localizer["Cancel"]</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <partial name="_CardTips" />
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -25,31 +25,8 @@
                     <span asp-validation-for="Type" class="orbit-field-error"></span>
                 </fieldset>
 
-                <div class="mb-4">
-                    <label asp-for="Question" class="form-label">@Localizer["CardsQuestion"]</label>
-                    <textarea asp-for="Question" class="form-control" rows="3" maxlength="@Card.QuestionMaxLength"></textarea>
-                    <span asp-validation-for="Question" class="orbit-field-error"></span>
-                </div>
-
-                <div class="mb-4">
-                    <label asp-for="Answer" class="form-label">@Localizer["CardCorrectAnswer"]</label>
-                    <input asp-for="Answer" class="form-control" maxlength="@Card.AnswerMaxLength" autocomplete="off" />
-                    <span asp-validation-for="Answer" class="orbit-field-error"></span>
-                </div>
-
-                <fieldset class="mb-4" aria-describedby="options-hint">
-                    <legend class="form-label">@Localizer["CardWrongOptions"]</legend>
-                    <p id="options-hint" class="form-text">@Localizer["CardWrongOptionsHint", CardFormViewModel.MaxWrongOptions]</p>
-                    @for (var i = 0; i < Model.WrongOptions.Count; i++)
-                    {
-                        <div class="mb-2">
-                            <label asp-for="WrongOptions[i]" class="visually-hidden">@Localizer["CardWrongOptionLabel", i + 1]</label>
-                            <input asp-for="WrongOptions[i]" class="form-control" maxlength="@CardOption.TextMaxLength" autocomplete="off" />
-                            <span asp-validation-for="WrongOptions[i]" class="orbit-field-error"></span>
-                        </div>
-                    }
-                    <span asp-validation-for="WrongOptions" class="orbit-field-error"></span>
-                </fieldset>
+                <partial name="_CardTextFields" />
+                <partial name="_CardOptionFields" />
 
                 <div class="orbit-form-actions">
                     <button type="submit" class="btn btn-primary">@Localizer["CardSave"]</button>
@@ -59,17 +36,7 @@
         </div>
     </div>
 
-    <aside class="col-lg-4" aria-labelledby="tips-heading">
-        <div class="card orbit-tips">
-            <partial name="_PingLogo" />
-            <h2 id="tips-heading" class="h4">@Localizer["CardTipsTitle"]</h2>
-            <ul>
-                <li>@Localizer["CardTip1"]</li>
-                <li>@Localizer["CardTip2"]</li>
-                <li>@Localizer["CardTip3"]</li>
-            </ul>
-        </div>
-    </aside>
+    <partial name="_CardTips" />
 </div>
 
 @section Scripts {

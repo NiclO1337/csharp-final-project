@@ -416,4 +416,24 @@
     <value>New cards wait in the waiting room and launch when your daily mission has room.</value>
     <comment>Card form: tip (R10, R11)</comment>
   </data>
+  <data name="CardEditTitle" xml:space="preserve">
+    <value>Edit card</value>
+    <comment>Card form: heading and browser title of the edit page</comment>
+  </data>
+  <data name="CardEditHint" xml:space="preserve">
+    <value>Your changes keep the card's orbit and next visit.</value>
+    <comment>Card form: under the edit page heading (R22)</comment>
+  </data>
+  <data name="CardTypeFixedHint" xml:space="preserve">
+    <value>The type can't be changed after the card is created.</value>
+    <comment>Card form: edit page, under the card type (R22)</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+    <comment>Card list: button to edit a card (followed by the question for screen readers)</comment>
+  </data>
+  <data name="CardsActions" xml:space="preserve">
+    <value>Actions</value>
+    <comment>Card list: heading of the buttons column (screen readers only)</comment>
+  </data>
 </root>

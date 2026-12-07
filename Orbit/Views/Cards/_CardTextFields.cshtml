@@ -1,0 +1,13 @@
+@model CardFormViewModel
+@* Question and answer: the same on the Create and Edit pages *@
+<div class="mb-4">
+    <label asp-for="Question" class="form-label">@Localizer["CardsQuestion"]</label>
+    <textarea asp-for="Question" class="form-control" rows="3" maxlength="@Card.QuestionMaxLength"></textarea>
+    <span asp-validation-for="Question" class="orbit-field-error"></span>
+</div>
+
+<div class="mb-4">
+    <label asp-for="Answer" class="form-label">@Localizer["CardCorrectAnswer"]</label>
+    <input asp-for="Answer" class="form-control" maxlength="@Card.AnswerMaxLength" autocomplete="off" />
+    <span asp-validation-for="Answer" class="orbit-field-error"></span>
+</div>

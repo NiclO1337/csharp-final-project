@@ -103,7 +103,7 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 | `ViewModels/PrivacyViewModelTests.cs` | The privacy page shows the real cookie lifetimes in words (14 days → 2 weeks, 365 days → 1 year); a lifetime that isn't whole days is refused instead of rounded | 2 | ✅ Pass (2026-12-05) |
 | `ViewModels/NextVisitTests.cs` | The card list's "next visit": no due date → "when there is room" (waiting room); due today **or overdue** → "today" (a backlog is never shown, R14); tomorrow; later → "in N days", also across New Year | 9 | ✅ Pass (2026-12-07) |
 | `ViewModels/CardListViewModelTests.cs` | Each listed card gets its next visit from today's date, and a card without a due date counts as waiting; a search of only spaces is no search; the count line shows only for the full list (not while searching, not with no cards); "1 Learn-atunity" vs "2 Learn-atunities" | 12 | ✅ Pass (2026-12-07) |
-| `ViewModels/CardFormViewModelTests.cs` | The card form rules (§6): question and answer required (only spaces counts as empty) and at most 300 / 150 characters; an unknown card type is refused; multiple choice needs 1–5 filled-in wrong options (empty fields are skipped), each at most 150 characters; an option equal to the answer or a duplicate (letter case and spaces ignored) marks exactly that field; options typed before switching to a typed answer are dropped; saved text is trimmed and the options keep their order | 21 | ✅ Pass (2026-12-07) |
+| `ViewModels/CardFormViewModelTests.cs` | The card form rules (§6): question and answer required (only spaces counts as empty) and at most 300 / 150 characters; an unknown card type is refused; multiple choice needs 1–5 filled-in wrong options (empty fields are skipped), each at most 150 characters; an option equal to the answer or a duplicate (letter case and spaces ignored) marks exactly that field; options typed before switching to a typed answer are dropped; saved text is trimmed and the options keep their order; editing a saved card shows its options in their saved order, then empty fields | 22 | ✅ Pass (2026-12-07) |
 | `ViewModels/OrbitIntervalTests.cs` | Days become the words people use: 1/3 days, 1/2 weeks, 1/3 months (30-day months, months win when both fit), 1/2 years (365 days); under 1 day is rejected; singular text only for 1 | 22 | ✅ Pass (2026-12-05) |
 | `Data/Seed/IdentitySeederTests.cs` | No settings → no database call; creates the admin with User + Admin; never promotes an existing account with the seed email; `CreateWithRolesAsync` deletes the new account if its roles fail | – | Not written yet (needs the test database, step 25) |
 | `Services/CardServiceTests.cs` | R10: a new card goes to the waiting room (orbit 0, no due date); multiple-choice options keep their order; options that don't fit the card type are refused and nothing is saved; the list shows only the user's own active cards, newest first (mastered cards belong to the Constellation), and counts only those; search matches the question or the answer, ignores spaces around the term and treats `%` and `_` as plain text; paging (out-of-range pages move to the first/last page, no cards = one empty page); R22: editing changes the text and options but keeps the type, orbit and dates; deleting removes the card, its options and its answer history; X1: another user's card can't be read, edited or deleted (not found, nothing changes) | 22 | ✅ Pass (2026-12-06) |
@@ -142,6 +142,7 @@ Run the real app in memory with `WebApplicationFactory` (package to be approved 
 | 2026-12-06 | 21 | 307 passed, 0 failed, 0 skipped |
 | 2026-12-07 | 22 | 328 passed, 0 failed, 0 skipped |
 | 2026-12-07 | 23a | 350 passed, 0 failed, 0 skipped |
+| 2026-12-07 | 23b | 351 passed, 0 failed, 0 skipped |
 
 TODO: record the final run before the presentation (step 40).
 
@@ -222,6 +223,11 @@ Tested on the deployed site (and LocalDB during development), not only in Visual
 | The count line under the heading | "25 Learn-atunities in orbit" (mastered cards not counted); gone while searching; "1 Learn-atunity" with one card | Not tested yet |
 | Phone width (375 px) | One card per Learn-atunity instead of the table; long questions wrap | Not tested yet |
 | Edit a card that is in orbit 3 | Text changes, orbit and date stay the same; card type can't be changed | Not tested yet |
+| Edit a multiple-choice card | Its options are filled in, in their order; remove one and add one → saved | Not tested yet |
+| Edit a typed-answer card | No option fields shown | Not tested yet |
+| Open `/Cards/Edit/{id}` with another user's card id, and with an id that doesn't exist | 404 for both (X1) | Not tested yet |
+| Edit form: add `<input name="Type" value="TypedAnswer">` in DevTools to a multiple-choice card and empty all options | "Add at least one wrong option." (the stored type is used), no error page | Not tested yet |
+| Edit form: the page source has a hidden `__RequestVerificationToken` field | Present (X3) | Not tested yet |
 | Delete a card | Confirmation first; then the card is gone | Not tested yet |
 
 ### Study session

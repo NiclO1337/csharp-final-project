@@ -50,6 +50,38 @@ public class CardsController(
         return RedirectToAction("Index");
     }
 
+    // A missing card and someone else's card both give 404, so nobody can tell which ids exist (X1)
+    [HttpGet]
+    public async Task<IActionResult> EditAsync(int id, CancellationToken cancellationToken)
+    {
+        var card = await cardService.GetAsync(CurrentUserId, id, cancellationToken);
+        return card is null ? NotFound() : View(CardFormViewModel.FromCard(card));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> EditAsync(int id, CardFormViewModel model, CancellationToken cancellationToken)
+    {
+        var card = await cardService.GetAsync(CurrentUserId, id, cancellationToken);
+        if (card is null)
+        {
+            return NotFound();
+        }
+
+        // The type can't change (R22) and the form doesn't send it, so take the stored one and validate again with it
+        // (the option rules depend on the type). Never trust a type from the request
+        model.Type = card.Type;
+        ModelState.Clear();
+        if (!TryValidateModel(model))
+        {
+            model.AddEmptyOptionFields();
+            return View(model);
+        }
+
+        // False only if the card was deleted in the meantime
+        var updated = await cardService.UpdateAsync(CurrentUserId, id, model.ToInput(), cancellationToken);
+        return updated ? RedirectToAction("Index") : NotFound();
+    }
+
     // From the login cookie, never from the request. [Authorize] guarantees a logged-in user, so it is always there
     private string CurrentUserId =>
         userManager.GetUserId(User) ?? throw new InvalidOperationException("A logged-in user has no user id.");

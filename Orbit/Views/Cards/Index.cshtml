@@ -11,6 +11,18 @@
 
     // Six dots (one per orbit): the passed orbits filled, the current one large. The orbit name next to it says the
     // same in words, so the dots are hidden from screen readers
+    // "Edit" on every row: the question, hidden from sight, tells screen-reader users which card each link edits.
+    // Url.Action instead of asp-action: a local function with a tag helper inside would have to be async
+    void EditLink(CardListItem card)
+    {
+        <a class="btn btn-secondary orbit-btn-small" href="@Url.Action("Edit", new { id = card.Id })">
+            <svg class="orbit-btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M4 20h4L19 9l-4-4L4 16z" />
+            </svg>
+            @Localizer["Edit"]<span class="visually-hidden">: @card.Question</span>
+        </a>
+    }
+
     void OrbitDots(CardListItem card)
     {
         <span class="orbit-dots" aria-hidden="true">
@@ -63,6 +75,7 @@ else
                     <th scope="col">@Localizer["CardsType"]</th>
                     <th scope="col">@Localizer["CardsOrbit"]</th>
                     <th scope="col">@Localizer["CardsNextVisit"]</th>
+                    <th scope="col"><span class="visually-hidden">@Localizer["CardsActions"]</span></th>
                 </tr>
             </thead>
             <tbody>
@@ -73,6 +86,7 @@ else
                         <td>@Localizer[$"CardType{card.Type}"]</td>
                         <td class="text-nowrap">@{ OrbitDots(card); } @OrbitName(card)</td>
                         <td>@NextVisitText(card)</td>
+                        <td class="text-end">@{ EditLink(card); }</td>
                     </tr>
                 }
             </tbody>
@@ -92,6 +106,7 @@ else
                     <dt>@Localizer["CardsNextVisit"]</dt>
                     <dd>@NextVisitText(card)</dd>
                 </dl>
+                <div class="mt-3">@{ EditLink(card); }</div>
             </li>
         }
     </ul>

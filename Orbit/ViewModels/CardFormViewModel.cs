@@ -7,7 +7,7 @@ using Orbit.Services;
 namespace Orbit.ViewModels;
 
 /// <summary>
-/// The card form (create; edit in step 23b). The form binds to this class, never to the <see cref="Card"/> entity,
+/// The card form (create and edit). The form binds to this class, never to the <see cref="Card"/> entity,
 /// so a request can't set the owner, orbit or dates (X13). Validated on the server with the rules in §6;
 /// error messages are resource keys (SharedResource), translated by MVC's data annotations localization.
 /// </summary>
@@ -33,6 +33,20 @@ public sealed class CardFormViewModel : IValidatableObject
     public static CardFormViewModel Empty()
     {
         var model = new CardFormViewModel();
+        model.AddEmptyOptionFields();
+        return model;
+    }
+
+    /// <summary>The form for editing a saved card: its text, its options in order, then empty fields up to the maximum.</summary>
+    public static CardFormViewModel FromCard(Card card)
+    {
+        var model = new CardFormViewModel
+        {
+            Type = card.Type,
+            Question = card.Question,
+            Answer = card.Answer,
+            WrongOptions = [.. card.Options.OrderBy(option => option.SortOrder).Select(option => option.Text)],
+        };
         model.AddEmptyOptionFields();
         return model;
     }

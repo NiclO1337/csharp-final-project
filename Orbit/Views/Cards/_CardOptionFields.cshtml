@@ -1,0 +1,15 @@
+@model CardFormViewModel
+@* The wrong options: always on the Create page (the type can still change), on the Edit page only for multiple choice *@
+<fieldset class="mb-4" aria-describedby="options-hint">
+    <legend class="form-label">@Localizer["CardWrongOptions"]</legend>
+    <p id="options-hint" class="form-text">@Localizer["CardWrongOptionsHint", CardFormViewModel.MaxWrongOptions]</p>
+    @for (var i = 0; i < Model.WrongOptions.Count; i++)
+    {
+        <div class="mb-2">
+            <label asp-for="WrongOptions[i]" class="visually-hidden">@Localizer["CardWrongOptionLabel", i + 1]</label>
+            <input asp-for="WrongOptions[i]" class="form-control" maxlength="@CardOption.TextMaxLength" autocomplete="off" />
+            <span asp-validation-for="WrongOptions[i]" class="orbit-field-error"></span>
+        </div>
+    }
+    <span asp-validation-for="WrongOptions" class="orbit-field-error"></span>
+</fieldset>

@@ -135,6 +135,19 @@ public class CardFormViewModelTests
     }
 
     [Fact]
+    public void FromCard_SavedMultipleChoiceCard_OptionsInSavedOrderThenEmptyFields()
+    {
+        var card = new Card { UserId = "user", Type = CardType.MultipleChoice, Question = "Question?", Answer = "Saturn" };
+        card.Options.Add(new CardOption { Text = "Mars", SortOrder = 1 });
+        card.Options.Add(new CardOption { Text = "Jupiter", SortOrder = 0 });
+
+        var model = CardFormViewModel.FromCard(card);
+
+        Assert.Equal(CardType.MultipleChoice, model.Type);
+        Assert.Equal(["Jupiter", "Mars", null, null, null], model.WrongOptions);
+    }
+
+    [Fact]
     public void Empty_NewForm_HasOneFieldPerAllowedOption()
     {
         Assert.Equal(CardFormViewModel.MaxWrongOptions, CardFormViewModel.Empty().WrongOptions.Count);
