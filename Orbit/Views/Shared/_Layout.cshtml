@@ -28,8 +28,14 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="main-menu">
-                    @* More page links come with their pages (Dashboard, Your cards, Constellation, Admin) *@
+                    @* More page links come with their pages (Dashboard, Constellation, Admin) *@
                     <ul class="navbar-nav">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" orbit-nav-link asp-area="" asp-controller="Cards" asp-action="Index">@Localizer["CardsTitle"]</a>
+                            </li>
+                        }
                         <li class="nav-item">
                             <a class="nav-link" orbit-nav-link asp-area="" asp-controller="HowItWorks" asp-action="Index">@Localizer["HowItWorks"]</a>
                         </li>

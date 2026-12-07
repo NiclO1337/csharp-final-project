@@ -1,0 +1,110 @@
+@model CardListViewModel
+@{
+    ViewData["Title"] = Localizer["CardsTitle"];
+
+    // Used by both layouts below (table and phone cards), so each is written once
+    string OrbitName(CardListItem card) =>
+        card.IsWaiting ? Localizer["OrbitWaiting"] : Localizer[$"OrbitName{card.Box}"];
+
+    string NextVisitText(CardListItem card) =>
+        Localizer[$"NextVisit{card.NextVisit.Kind}", card.NextVisit.Days];
+
+    // Six dots (one per orbit): the passed orbits filled, the current one large. The orbit name next to it says the
+    // same in words, so the dots are hidden from screen readers
+    void OrbitDots(CardListItem card)
+    {
+        <span class="orbit-dots" aria-hidden="true">
+            @for (var box = 0; box < Model.OrbitCount; box++)
+            {
+                var state = card.IsWaiting || box > card.Box ? "" : box == card.Box ? "is-current" : "is-passed";
+                <span class="orbit-dot @state"></span>
+            }
+        </span>
+    }
+}
+
+<div class="orbit-page-heading">
+    <p class="orbit-eyebrow">@Localizer["CardsEyebrow"]</p>
+    <h1>@Localizer["CardsTitle"]</h1>
+    @if (Model.ShowsCount)
+    {
+        <p class="orbit-lead">@Localizer[Model.CountResourceKey, Model.TotalCount]</p>
+    }
+</div>
+
+@* GET: searching changes nothing, and the search ends up in the address, so paging and the back button keep it *@
+<form method="get" asp-action="Index" class="orbit-search" role="search">
+    <label for="search" class="visually-hidden">@Localizer["CardsSearchLabel"]</label>
+    <input type="search" id="search" name="search" value="@Model.Search" class="form-control"
+           maxlength="@Card.QuestionMaxLength" placeholder="@Localizer["CardsSearchLabel"]" />
+    <button type="submit" class="btn btn-secondary">@Localizer["CardsSearch"]</button>
+    @if (Model.IsSearching)
+    {
+        <a asp-action="Index" class="btn btn-link">@Localizer["CardsClearSearch"]</a>
+    }
+</form>
+
+@if (Model.Cards.Count == 0)
+{
+    <p class="orbit-notice">@(Model.IsSearching ? Localizer["CardsNoMatches"] : Localizer["CardsEmpty"])</p>
+}
+else
+{
+    @* Tablet and desktop: a table. Phones: one small card per Learn-atunity (same pattern as the privacy page's
+       cookie list). display:none hides the other layout from screen readers too. *@
+    <div class="orbit-table-wrap d-none d-md-block">
+        <table class="table orbit-table">
+            <thead>
+                <tr>
+                    <th scope="col">@Localizer["CardsQuestion"]</th>
+                    <th scope="col">@Localizer["CardsType"]</th>
+                    <th scope="col">@Localizer["CardsOrbit"]</th>
+                    <th scope="col">@Localizer["CardsNextVisit"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var card in Model.Cards)
+                {
+                    <tr>
+                        <th scope="row" class="orbit-card-question">@card.Question</th>
+                        <td>@Localizer[$"CardType{card.Type}"]</td>
+                        <td class="text-nowrap">@{ OrbitDots(card); } @OrbitName(card)</td>
+                        <td>@NextVisitText(card)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <ul class="orbit-list-cards d-md-none">
+        @foreach (var card in Model.Cards)
+        {
+            <li class="card orbit-list-card">
+                <p class="orbit-card-question">@card.Question</p>
+                <dl>
+                    <dt>@Localizer["CardsType"]</dt>
+                    <dd>@Localizer[$"CardType{card.Type}"]</dd>
+                    <dt>@Localizer["CardsOrbit"]</dt>
+                    <dd>@{ OrbitDots(card); } @OrbitName(card)</dd>
+                    <dt>@Localizer["CardsNextVisit"]</dt>
+                    <dd>@NextVisitText(card)</dd>
+                </dl>
+            </li>
+        }
+    </ul>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="orbit-pager" aria-label="@Localizer["CardsPages"]">
+            @if (Model.Page > 1)
+            {
+                <a class="btn btn-secondary" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page - 1)">@Localizer["CardsPrevious"]</a>
+            }
+            <span>@Localizer["CardsPageOf", Model.Page, Model.TotalPages]</span>
+            @if (Model.Page < Model.TotalPages)
+            {
+                <a class="btn btn-secondary" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page + 1)">@Localizer["CardsNext"]</a>
+            }
+        </nav>
+    }
+}

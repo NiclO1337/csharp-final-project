@@ -81,7 +81,7 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 | File | What is tested | Tests | Result |
 |------|----------------|:-----:|--------|
 | `AppCulturesTests.cs` | Only exactly `en` and `sv` are accepted (not `SV`, `sv-SE`, `de`, empty); the flag switches to the other language; language names in their own language | 11 | ✅ Pass (2026-12-04) |
-| `SharedResourceTests.cs` | The English texts load through the app's localizer and none is empty; every English text has a non-empty Swedish translation, and Swedish has no extra keys; every key a view builds from data (interval units, an orbit name for each interval in `appsettings.json`) exists | 3 | ✅ Pass (2026-12-04) |
+| `SharedResourceTests.cs` | The English texts load through the app's localizer and none is empty; every English text has a non-empty Swedish translation, and Swedish has no extra keys; every key a view builds from data (interval units, an orbit name for each interval in `appsettings.json`, every card type, every kind of "next visit") exists | 3 | ✅ Pass (2026-12-07) |
 | `Controllers/CultureControllerTests.cs` | X8: the flag goes back to a local page (query string kept); foreign, protocol-relative, backslash, `javascript:` and missing return URLs go to the start page instead (no error); the cookie is HttpOnly, Secure, SameSite=Lax and lasts a year; an unsupported culture gives 400 and no cookie | 14 | ✅ Pass (2026-12-04) |
 | `Data/ApplicationDbContextTests.cs` | The EF model matches the data model (§6): the roles User, Admin and Trial are created by a migration; question 300 / answer 150 / option 150 characters, all required; deleting a user deletes their cards and daily plans, deleting a card deletes its options and answer history; the answer history has no user id (only reached through the card); a card without a due date (waiting room) is allowed; indexes: "due today" on cards, card and app day on the history, one daily plan per user and day (unique) | 14 | ✅ Pass (2026-12-04) |
 | `Models/ErrorViewModelTests.cs` | The error page shows the request id only when there is one (no other internals) | 3 | ✅ Pass (2026-12-03) |
@@ -101,9 +101,11 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 | `ViewModels/HowItWorksViewModelTests.cs` | The numbers the info page converts or calculates: intervals in words (ending at 3 months), "the last 2 weeks", 04:00; about 5 months to a star (145 days); reviews per day for 1/2/3/5/8 cards a day, never above 50; 5 cards a day fill the largest mission. Values only copied from the settings are not tested | 8 | ✅ Pass (2026-12-05) |
 | `ViewModels/LandingViewModelTests.cs` | The landing page gets the R1 intervals in words; a missing round size is an error | 2 | ✅ Pass (2026-12-05) |
 | `ViewModels/PrivacyViewModelTests.cs` | The privacy page shows the real cookie lifetimes in words (14 days → 2 weeks, 365 days → 1 year); a lifetime that isn't whole days is refused instead of rounded | 2 | ✅ Pass (2026-12-05) |
+| `ViewModels/NextVisitTests.cs` | The card list's "next visit": no due date → "when there is room" (waiting room); due today **or overdue** → "today" (a backlog is never shown, R14); tomorrow; later → "in N days", also across New Year | 9 | ✅ Pass (2026-12-07) |
+| `ViewModels/CardListViewModelTests.cs` | Each listed card gets its next visit from today's date, and a card without a due date counts as waiting; a search of only spaces is no search; the count line shows only for the full list (not while searching, not with no cards); "1 Learn-atunity" vs "2 Learn-atunities" | 12 | ✅ Pass (2026-12-07) |
 | `ViewModels/OrbitIntervalTests.cs` | Days become the words people use: 1/3 days, 1/2 weeks, 1/3 months (30-day months, months win when both fit), 1/2 years (365 days); under 1 day is rejected; singular text only for 1 | 22 | ✅ Pass (2026-12-05) |
 | `Data/Seed/IdentitySeederTests.cs` | No settings → no database call; creates the admin with User + Admin; never promotes an existing account with the seed email; `CreateWithRolesAsync` deletes the new account if its roles fail | – | Not written yet (needs the test database, step 25) |
-| `Services/CardServiceTests.cs` | R10: a new card goes to the waiting room (orbit 0, no due date); multiple-choice options keep their order; options that don't fit the card type are refused and nothing is saved; the list shows only the user's own active cards, newest first (mastered cards belong to the Constellation); search matches the question or the answer, ignores spaces around the term and treats `%` and `_` as plain text; paging (out-of-range pages move to the first/last page, no cards = one empty page); R22: editing changes the text and options but keeps the type, orbit and dates; deleting removes the card, its options and its answer history; X1: another user's card can't be read, edited or deleted (not found, nothing changes) | 22 | ✅ Pass (2026-12-06) |
+| `Services/CardServiceTests.cs` | R10: a new card goes to the waiting room (orbit 0, no due date); multiple-choice options keep their order; options that don't fit the card type are refused and nothing is saved; the list shows only the user's own active cards, newest first (mastered cards belong to the Constellation), and counts only those; search matches the question or the answer, ignores spaces around the term and treats `%` and `_` as plain text; paging (out-of-range pages move to the first/last page, no cards = one empty page); R22: editing changes the text and options but keeps the type, orbit and dates; deleting removes the card, its options and its answer history; X1: another user's card can't be read, edited or deleted (not found, nothing changes) | 22 | ✅ Pass (2026-12-06) |
 | `Services/StudyServiceTests.cs` | Daily plan made once per day; answer updates the card and the log in one save; practice changes nothing and only serves stars; bonus limit respected | – | Not written yet (steps 25–26) |
 | `Services/DashboardServiceTests.cs` | Forecast capped at the goal; weekly summary Monday–Sunday; "good day to add cards" hint | – | Not written yet (step 30) |
 | `Services/AdminUserServiceTests.cs` | An admin can't lock, delete or remove the Admin role from themselves | – | Not written yet (steps 33–34) |
@@ -137,6 +139,7 @@ Run the real app in memory with `WebApplicationFactory` (package to be approved 
 | 2026-12-05 | 20b | 279 passed, 0 failed, 0 skipped |
 | 2026-12-05 | 20c | 285 passed, 0 failed, 0 skipped |
 | 2026-12-06 | 21 | 307 passed, 0 failed, 0 skipped |
+| 2026-12-07 | 22 | 328 passed, 0 failed, 0 skipped |
 
 TODO: record the final run before the presentation (step 40).
 
@@ -208,8 +211,14 @@ Tested on the deployed site (and LocalDB during development), not only in Visual
 | Create a typed-answer card ("Which planet is closest to the sun?" / "Mercury") | Saved, shown in the list in the waiting room | Not tested yet |
 | Create a multiple-choice card with 3 wrong options | Saved; options shown when studying, in random order | Not tested yet |
 | Search for a word in a question | Only matching cards shown | Not tested yet |
+| Search for `5%` with a card containing "500" and one containing "5%" | Only the "5%" card (`%` is plain text, not a wildcard; SQL Server only, see Setup) | Not tested yet |
+| Open `/Cards?search=` with more than 300 characters, and `/Cards?page=abc` | 400 Bad Request, no error page details | Not tested yet |
+| Open `/Cards` logged out | Redirected to the login page | Not tested yet |
+| Look at a card in the waiting room, one due today and one due later | "Waiting to launch" + "When there is room"; "Today"; "In N days" with the orbit name and the dots | Not tested yet |
 | Search with other letter case ("MERCURY" for "Mercury", "ÅR" for "år") | Found: SQL Server ignores case (the automated tests run on SQLite, which doesn't) | Not tested yet |
-| More than one page of cards | Paging works and keeps the search | Not tested yet |
+| More than one page of cards (more than 20) | Previous / "Page 1 of 2" / Next; paging keeps the search; `?page=99` shows the last page | Not tested yet |
+| The count line under the heading | "25 Learn-atunities in orbit" (mastered cards not counted); gone while searching; "1 Learn-atunity" with one card | Not tested yet |
+| Phone width (375 px) | One card per Learn-atunity instead of the table; long questions wrap | Not tested yet |
 | Edit a card that is in orbit 3 | Text changes, orbit and date stay the same; card type can't be changed | Not tested yet |
 | Delete a card | Confirmation first; then the card is gone | Not tested yet |
 

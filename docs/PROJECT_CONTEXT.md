@@ -16,10 +16,12 @@ short rulebook for *how* we work. This file is *what* we build and *why*.
 >   (`AddCards`, `AddReviewLogsAndDailyPlans`, `AddRoles`), roles and admin seed,
 >   self-hosted fonts, theme styles, layout, theme toggle, localization (en/sv),
 >   Landing, How it works and Privacy pages. 285 tests green.
-> - **Phase 3 in progress:** step 21 `CardService` ✅ (2026-12-06), 307 tests green.
-> - **Next: phase 3, step 22**: Cards list page (`CardsController` with
->   `[Authorize]`, user id from the logged-in user, search + paging through
->   `CardService.ListAsync`). Check X5 (a `<script>` in a question shows as text).
+> - **Phase 3 in progress:** step 21 `CardService` ✅ (2026-12-06), step 22 card
+>   list ✅ (2026-12-07), 328 tests green.
+> - **Next: phase 3, step 23**: Create/Edit form for both card types (view models
+>   with the §6 validation rules, mapped to `CardInput`; X13), plus the "New card"
+>   and Edit buttons on the card list. Research first: ASP.NET Core 11 async
+>   validation (§11 candidates).
 > - **Waiting on Niclas:** the contact section of the Privacy page (step 20c).
 >
 > Last review: 2026-12-05.
@@ -557,6 +559,8 @@ csharp-final-project/                (repo root)
 - `Services/IRandomSource`: a random number in [0, 1) (`Random.Shared`); `IntervalFuzzer.FactorFrom` turns it into the fuzz factor. A fake in tests.
 - `Services/SchedulingServiceCollectionExtensions.AddScheduling`: binds and validates `SchedulerOptions` at startup and registers `IntervalFuzzer`, `LeitnerScheduler`, `DailyGoalCalculator` and `ReviewQueue` as singletons built from the settings (the pure classes never see `IOptions`).
 - `Options/TimeOptions`, `Options/SchedulerOptions`: settings as `int?` + `[Required]` + `[Range]`, so a missing value stops the app at startup instead of becoming 0; rules involving several settings in `IValidatableObject.Validate`.
+- `Controllers/CardsController`: the card pages; the user id comes from `UserManager.GetUserId(User)`.
+- `ViewModels/CardListViewModel`, `CardListItem`, `NextVisit`: the card list, and when each card comes back in words (overdue shows as "Today").
 - `Services/CardService`: CRUD for the current user's cards (ownership enforced in every query). Input: `CardInput` (question, answer, wrong options); list result: `CardPage` (cards, page, total pages).
 - `Services/StudyService`: daily plan, next round, submit answer, bonus round, practice.
 - `Services/DashboardService`: mission, forecast, weekly summary, hint.
@@ -741,6 +745,12 @@ frameworks, tools and versions (CLAUDE.md, "Security"). The result goes here.
   wildcard surprises); `EF.Functions.Like` would **not** escape them. No EF Core 11 breaking change
   touches this. Microsoft's testing guide recommends in-memory SQLite over the EF InMemory
   provider for service tests.
+- **Step 22 (2026-12-07):** ASP.NET Core 11 breaking changes: nothing for MVC, Razor encoding or
+  model binding. X5: Razor HTML-encodes every `@value` (question, search text), and the page uses
+  no `Html.Raw`. The search is a GET form (it changes nothing, so no antiforgery token is needed)
+  and is limited to 300 characters on the server (`[StringLength]` on the action parameter; a
+  too-long search or a non-numeric page gives 400). The user id comes from `UserManager.GetUserId(User)`
+  (the login cookie), never from the query string.
 
 ### Known risks and how we prevent them
 
@@ -1022,7 +1032,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | # | Step | Covers | Check before committing | Suggested commit |
 |---|------|--------|-------------------------|------------------|
 | 21 | ✅ (2026-12-06) `CardService` (create into the waiting room, list with search/paging, get/edit/delete own only) + tests. Takes the user id as a parameter (the controller reads it from the logged-in user) and a `CardInput` record (question, answer, wrong options; no owner, orbit or dates). The type is only given at creation. Update/Delete return `false` and Get returns `null` for a missing **or** foreign card, so the controller answers 404 either way. Delete is one `ExecuteDeleteAsync`; the database cascades options and history. The list shows **active cards only** (mastered ones are in the Constellation), newest first, `PageSize` 20 (a constant), out-of-range pages move to the nearest page. Text validation (lengths, trimming, MC rules) is the form's job in step 23; the service only refuses options that don't fit the type (a bug, not user input). SQLite test package added here (§11); `TestDatabase` helper for later service tests. Registered as scoped, no interface (one implementation, tested against a real database) | M3, R10, R22, X1 | Tests green, incl. "other user's card → not found" | `add card service` |
-| 22 | Cards list page with search and paging | M3, X5 | Search works; a `<script>` in a question shows as text | `add card list` |
+| 22 | ✅ (2026-12-07) Cards list page with search and paging. `CardsController` (`[Authorize]`; the action is `IndexAsync`, MVC drops the suffix so the route stays `/Cards`), `CardListViewModel` / `CardListItem` / `NextVisit` ("When there is room", "Today" also for overdue cards, "Tomorrow", "In N days"), orbit dots (one per interval in the settings), table from 768 px and one card per Learn-atunity on phones (the cookie-list pattern; the phone-card CSS is shared). Navbar link "Your cards" for logged-in users. "64 Learn-atunities in orbit" under the heading (active cards incl. the waiting room; hidden while searching and when there are none; `CardPage.TotalCount`). **Difference from the wireframe** (§16 #58): paging is Previous / "Page 2 of 5" / Next instead of numbered buttons. The New card, Edit and Delete buttons come with steps 23 and 24 | M3, X5 | Search works; a `<script>` in a question shows as text | `add card list` |
 | 23 | Create/Edit form for both types, view models, validation | M3, X13 | Validation messages; MC rules | `add card form` |
 | 24 | Delete with confirmation | M3, R22 | Confirm dialog, card gone | `add card delete` |
 
@@ -1240,6 +1250,7 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 55 | 2026-12-06 | `Microsoft.EntityFrameworkCore.Sqlite` (in-memory, tests only) approved in **step 21** instead of 25, so the card service's ownership rules (X1) are tested against a real database in the same commit |
 | 56 | 2026-12-06 | The Cards list (`/Cards`) shows **active cards only** (waiting room + in orbit); mastered cards are listed and managed in the Constellation (step 31). Edit and delete by id still work for any own card |
 | 57 | 2026-12-06 | Async test methods also end in `Async` (`CreateAsync_NewCard_GoesToWaitingRoomAsync`): the build's naming rule applies to every async method, and following it beats an `.editorconfig` exception for tests |
+| 58 | 2026-12-07 | Card list paging is Previous / "Page 2 of 5" / Next instead of the wireframe's numbered buttons (they don't fit on a phone once there are many pages). The wireframe's count line "64 Learn-atunities in orbit" is **kept** (Niclas): it counts all active cards, waiting room included, and is hidden while searching (a count of matches would look like the total). Revisit before the deadline (Still open #9) |
 
 ### Still open – do not invent answers
 
@@ -1261,6 +1272,10 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
    *Optional:* rename it (e.g. `DurationInWords`) in a separate refactor commit.
 8. ~~**CLAUDE.md vs §16 #52**~~ ✅ Resolved 2026-12-05: CLAUDE.md now has the exception for
    long-form pages (localized views).
+9. **Count line on the card list** ("64 Learn-atunities in orbit", §16 #58): it includes
+   waiting-room cards, which is close to the no-stress rule (never show waiting-room counts).
+   Kept for now (Niclas, 2026-12-07); revisit before the deadline: keep, count only cards in
+   orbit, or remove.
 
 ---
 

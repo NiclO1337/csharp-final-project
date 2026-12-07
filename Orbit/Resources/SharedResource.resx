@@ -228,4 +228,100 @@
     <value>How long it lasts</value>
     <comment>Privacy page: cookie list, how long the cookie is kept</comment>
   </data>
+  <data name="CardsTitle" xml:space="preserve">
+    <value>Your cards</value>
+    <comment>Cards page: heading and browser title; navbar link</comment>
+  </data>
+  <data name="CardsEyebrow" xml:space="preserve">
+    <value>Learn-atunities</value>
+    <comment>Cards page: small label above the heading. The card name stays English for now (§16, still open #3)</comment>
+  </data>
+  <data name="CardsCount" xml:space="preserve">
+    <value>{0} Learn-atunities in orbit</value>
+    <comment>Cards page: under the heading, number of active cards (2 or more). Revisit before the deadline (§16 still open)</comment>
+  </data>
+  <data name="CardsCountOne" xml:space="preserve">
+    <value>{0} Learn-atunity in orbit</value>
+    <comment>Cards page: under the heading, exactly one active card</comment>
+  </data>
+  <data name="CardsSearchLabel" xml:space="preserve">
+    <value>Search questions and answers</value>
+    <comment>Cards page: label (for screen readers) and placeholder of the search field</comment>
+  </data>
+  <data name="CardsSearch" xml:space="preserve">
+    <value>Search</value>
+    <comment>Cards page: search button</comment>
+  </data>
+  <data name="CardsClearSearch" xml:space="preserve">
+    <value>Show all</value>
+    <comment>Cards page: link that removes the search</comment>
+  </data>
+  <data name="CardsEmpty" xml:space="preserve">
+    <value>You have no Learn-atunities yet.</value>
+    <comment>Cards page: shown when the user has no active cards</comment>
+  </data>
+  <data name="CardsNoMatches" xml:space="preserve">
+    <value>No Learn-atunities match your search.</value>
+    <comment>Cards page: shown when a search finds nothing</comment>
+  </data>
+  <data name="CardsQuestion" xml:space="preserve">
+    <value>Question</value>
+    <comment>Cards page: column heading</comment>
+  </data>
+  <data name="CardsType" xml:space="preserve">
+    <value>Type</value>
+    <comment>Cards page: column heading / label</comment>
+  </data>
+  <data name="CardsOrbit" xml:space="preserve">
+    <value>Orbit</value>
+    <comment>Cards page: column heading / label</comment>
+  </data>
+  <data name="CardsNextVisit" xml:space="preserve">
+    <value>Next visit</value>
+    <comment>Cards page: column heading / label, when the card comes back</comment>
+  </data>
+  <data name="CardTypeTypedAnswer" xml:space="preserve">
+    <value>Typed answer</value>
+    <comment>Card type: the user types the answer (key built from CardType)</comment>
+  </data>
+  <data name="CardTypeMultipleChoice" xml:space="preserve">
+    <value>Multiple choice</value>
+    <comment>Card type: the user picks an option (key built from CardType)</comment>
+  </data>
+  <data name="OrbitWaiting" xml:space="preserve">
+    <value>Waiting to launch</value>
+    <comment>Cards page: orbit of a card still in the waiting room (R10)</comment>
+  </data>
+  <data name="NextVisitWaitingRoom" xml:space="preserve">
+    <value>When there is room</value>
+    <comment>Cards page: next visit of a card in the waiting room (key built from NextVisitKind)</comment>
+  </data>
+  <data name="NextVisitToday" xml:space="preserve">
+    <value>Today</value>
+    <comment>Cards page: next visit, due today or overdue (overdue is never shown, R14)</comment>
+  </data>
+  <data name="NextVisitTomorrow" xml:space="preserve">
+    <value>Tomorrow</value>
+    <comment>Cards page: next visit</comment>
+  </data>
+  <data name="NextVisitInDays" xml:space="preserve">
+    <value>In {0} days</value>
+    <comment>Cards page: next visit; {0} is 2 or more</comment>
+  </data>
+  <data name="CardsPages" xml:space="preserve">
+    <value>Pages</value>
+    <comment>Cards page: name of the paging navigation (screen readers)</comment>
+  </data>
+  <data name="CardsPrevious" xml:space="preserve">
+    <value>Previous</value>
+    <comment>Cards page: link to the previous page</comment>
+  </data>
+  <data name="CardsNext" xml:space="preserve">
+    <value>Next</value>
+    <comment>Cards page: link to the next page</comment>
+  </data>
+  <data name="CardsPageOf" xml:space="preserve">
+    <value>Page {0} of {1}</value>
+    <comment>Cards page: between the paging links; {0} = page, {1} = number of pages</comment>
+  </data>
 </root>

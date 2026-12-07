@@ -107,6 +107,7 @@ public sealed class CardServiceTests : IDisposable
         var page = await CreateService().ListAsync(TestDatabase.UserA, search: null, page: 1, CancellationToken.None);
 
         Assert.Equal([newer, older], page.Cards.Select(c => c.Id));
+        Assert.Equal(2, page.TotalCount);
     }
 
     [Theory]
@@ -157,6 +158,7 @@ public sealed class CardServiceTests : IDisposable
 
         Assert.Equal(expectedPage, page.Page);
         Assert.Equal(2, page.TotalPages);
+        Assert.Equal(CardService.PageSize + 5, page.TotalCount);
         Assert.Equal(expectedCount, page.Cards.Count);
     }
 

@@ -589,7 +589,9 @@ body {
   padding-right: 0.8rem;
 }
 
-.orbit-cookie-cards {
+/* Phones: one small card per item instead of a table row (cookie list, card list) */
+.orbit-cookie-cards,
+.orbit-list-cards {
   display: grid;
   gap: 1rem;
   margin-block: 1rem;
@@ -597,7 +599,8 @@ body {
   list-style: none;
 }
 
-.orbit-cookie-card {
+.orbit-cookie-card,
+.orbit-list-card {
   padding: 1rem 1.25rem;
 }
 
@@ -608,13 +611,87 @@ body {
   overflow-wrap: anywhere;
 }
 
-.orbit-cookie-card dt {
+.orbit-cookie-card dt,
+.orbit-list-card dt {
   color: var(--orbit-text-muted);
   font-size: 0.875rem;
 }
 
-.orbit-cookie-card dd:last-child {
+.orbit-cookie-card dd:last-child,
+.orbit-list-card dd:last-child {
   margin-bottom: 0;
+}
+
+/* ---------- Cards list (Your cards) ---------- */
+
+.orbit-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: 40rem;
+  margin-block: 1rem;
+}
+
+.orbit-search .form-control {
+  flex: 1 1 15rem;
+  min-height: var(--orbit-tap-target);
+}
+
+/* Questions can be long words (or no spaces at all): break them instead of widening the table or card.
+   th.… so it beats the normal weight of row headers in .orbit-table */
+.orbit-table th.orbit-card-question,
+.orbit-card-question {
+  color: var(--orbit-text);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+p.orbit-card-question {
+  margin-bottom: 0.5rem;
+}
+
+/* A card's orbit as a row of dots (§8): passed orbits filled, the current one larger */
+.orbit-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-right: 0.375rem;
+  vertical-align: middle;
+}
+
+.orbit-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: var(--orbit-border-width) solid var(--orbit-border-strong);
+  border-radius: 50%;
+}
+
+.orbit-dot.is-passed {
+  background-color: var(--orbit-border-strong);
+}
+
+.orbit-dot.is-current {
+  width: 0.875rem;
+  height: 0.875rem;
+  background-color: var(--orbit-primary);
+  border-color: var(--orbit-primary);
+}
+
+.orbit-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
+/* Info boxes (§8 "Notices") */
+.orbit-notice {
+  margin-block: 1rem;
+  padding: 1rem 1.25rem;
+  background-color: var(--orbit-surface-2);
+  border-radius: var(--orbit-radius-notice);
+  color: var(--orbit-text);
 }
 
 .orbit-star-icon {

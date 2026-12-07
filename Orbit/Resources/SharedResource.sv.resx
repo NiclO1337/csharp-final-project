@@ -228,4 +228,100 @@
     <value>Hur länge den finns kvar</value>
     <comment>Privacy page: cookie list, how long the cookie is kept</comment>
   </data>
+  <data name="CardsTitle" xml:space="preserve">
+    <value>Dina kort</value>
+    <comment>Cards page: heading and browser title; navbar link</comment>
+  </data>
+  <data name="CardsEyebrow" xml:space="preserve">
+    <value>Learn-atunities</value>
+    <comment>Cards page: small label above the heading. The card name stays English for now (§16, still open #3)</comment>
+  </data>
+  <data name="CardsCount" xml:space="preserve">
+    <value>{0} Learn-atunities i omloppsbana</value>
+    <comment>Cards page: under the heading, number of active cards (2 or more). Revisit before the deadline (§16 still open)</comment>
+  </data>
+  <data name="CardsCountOne" xml:space="preserve">
+    <value>{0} Learn-atunity i omloppsbana</value>
+    <comment>Cards page: under the heading, exactly one active card</comment>
+  </data>
+  <data name="CardsSearchLabel" xml:space="preserve">
+    <value>Sök bland frågor och svar</value>
+    <comment>Cards page: label (for screen readers) and placeholder of the search field</comment>
+  </data>
+  <data name="CardsSearch" xml:space="preserve">
+    <value>Sök</value>
+    <comment>Cards page: search button</comment>
+  </data>
+  <data name="CardsClearSearch" xml:space="preserve">
+    <value>Visa alla</value>
+    <comment>Cards page: link that removes the search</comment>
+  </data>
+  <data name="CardsEmpty" xml:space="preserve">
+    <value>Du har inga Learn-atunities än.</value>
+    <comment>Cards page: shown when the user has no active cards</comment>
+  </data>
+  <data name="CardsNoMatches" xml:space="preserve">
+    <value>Inga Learn-atunities matchar din sökning.</value>
+    <comment>Cards page: shown when a search finds nothing</comment>
+  </data>
+  <data name="CardsQuestion" xml:space="preserve">
+    <value>Fråga</value>
+    <comment>Cards page: column heading</comment>
+  </data>
+  <data name="CardsType" xml:space="preserve">
+    <value>Typ</value>
+    <comment>Cards page: column heading / label</comment>
+  </data>
+  <data name="CardsOrbit" xml:space="preserve">
+    <value>Omloppsbana</value>
+    <comment>Cards page: column heading / label</comment>
+  </data>
+  <data name="CardsNextVisit" xml:space="preserve">
+    <value>Nästa besök</value>
+    <comment>Cards page: column heading / label, when the card comes back</comment>
+  </data>
+  <data name="CardTypeTypedAnswer" xml:space="preserve">
+    <value>Skriv svaret</value>
+    <comment>Card type: the user types the answer (key built from CardType)</comment>
+  </data>
+  <data name="CardTypeMultipleChoice" xml:space="preserve">
+    <value>Flerval</value>
+    <comment>Card type: the user picks an option (key built from CardType)</comment>
+  </data>
+  <data name="OrbitWaiting" xml:space="preserve">
+    <value>Väntar på start</value>
+    <comment>Cards page: orbit of a card still in the waiting room (R10)</comment>
+  </data>
+  <data name="NextVisitWaitingRoom" xml:space="preserve">
+    <value>När det finns plats</value>
+    <comment>Cards page: next visit of a card in the waiting room (key built from NextVisitKind)</comment>
+  </data>
+  <data name="NextVisitToday" xml:space="preserve">
+    <value>I dag</value>
+    <comment>Cards page: next visit, due today or overdue (overdue is never shown, R14)</comment>
+  </data>
+  <data name="NextVisitTomorrow" xml:space="preserve">
+    <value>I morgon</value>
+    <comment>Cards page: next visit</comment>
+  </data>
+  <data name="NextVisitInDays" xml:space="preserve">
+    <value>Om {0} dagar</value>
+    <comment>Cards page: next visit; {0} is 2 or more</comment>
+  </data>
+  <data name="CardsPages" xml:space="preserve">
+    <value>Sidor</value>
+    <comment>Cards page: name of the paging navigation (screen readers)</comment>
+  </data>
+  <data name="CardsPrevious" xml:space="preserve">
+    <value>Föregående</value>
+    <comment>Cards page: link to the previous page</comment>
+  </data>
+  <data name="CardsNext" xml:space="preserve">
+    <value>Nästa</value>
+    <comment>Cards page: link to the next page</comment>
+  </data>
+  <data name="CardsPageOf" xml:space="preserve">
+    <value>Sida {0} av {1}</value>
+    <comment>Cards page: between the paging links; {0} = page, {1} = number of pages</comment>
+  </data>
 </root>

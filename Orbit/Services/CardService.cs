@@ -59,7 +59,7 @@ public sealed class CardService(ApplicationDbContext db, IClock clock)
             .Take(PageSize)
             .ToListAsync(cancellationToken);
 
-        return new CardPage(cards, shownPage, totalPages);
+        return new CardPage(cards, shownPage, totalPages, count);
     }
 
     /// <summary>The card with its wrong options in order, or null when it doesn't exist or isn't the user's.</summary>
