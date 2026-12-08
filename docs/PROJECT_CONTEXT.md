@@ -1274,6 +1274,7 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 56 | 2026-12-06 | The Cards list (`/Cards`) shows **active cards only** (waiting room + in orbit); mastered cards are listed and managed in the Constellation (step 31). Edit and delete by id still work for any own card |
 | 57 | 2026-12-06 | Async test methods also end in `Async` (`CreateAsync_NewCard_GoesToWaitingRoomAsync`): the build's naming rule applies to every async method, and following it beats an `.editorconfig` exception for tests |
 | 58 | 2026-12-07 | Card list paging is Previous / "Page 2 of 5" / Next instead of the wireframe's numbered buttons (they don't fit on a phone once there are many pages). The wireframe's count line "64 Learn-atunities in orbit" is **kept** (Niclas): it counts all active cards, waiting room included, and is hidden while searching (a count of matches would look like the total). Revisit before the deadline (Still open #9) |
+| 59 | 2026-12-08 | `TESTING.md` "Test results" has **one row per phase** (the full run at the end of the phase, written in the handoff), not one per step: the per-step log had grown too long to read (Niclas). Tests are still run after every step |
 
 ### Still open – do not invent answers
 

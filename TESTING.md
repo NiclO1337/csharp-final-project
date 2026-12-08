@@ -128,22 +128,13 @@ Run the real app in memory with `WebApplicationFactory` (package to be approved 
 
 ### Test results
 
-| Date | Step | Result |
-|------|------|--------|
-| 2026-12-03 | 14 (end of phase 1) | 191 passed, 0 failed, 0 skipped |
-| 2026-12-04 | 15 | 198 passed, 0 failed, 0 skipped |
-| 2026-12-04 | 16 | 204 passed, 0 failed, 0 skipped |
-| 2026-12-04 | 17 | 211 passed, 0 failed, 0 skipped |
-| 2026-12-04 | 18c | 220 passed, 0 failed, 0 skipped |
-| 2026-12-04 | 19 | 247 passed, 0 failed, 0 skipped |
-| 2026-12-04 | 20a | 271 passed, 0 failed, 0 skipped |
-| 2026-12-05 | 20b | 279 passed, 0 failed, 0 skipped |
-| 2026-12-05 | 20c | 285 passed, 0 failed, 0 skipped |
-| 2026-12-06 | 21 | 307 passed, 0 failed, 0 skipped |
-| 2026-12-07 | 22 | 328 passed, 0 failed, 0 skipped |
-| 2026-12-07 | 23a | 350 passed, 0 failed, 0 skipped |
-| 2026-12-07 | 23b | 351 passed, 0 failed, 0 skipped |
-| 2026-12-08 | 23c, 23d, 24 | 351 passed, 0 failed, 0 skipped (JavaScript and views: manual checks) |
+One row per phase: the full run at the end of the phase, written in the phase handoff. The whole
+suite is still run after every step (CLAUDE.md), but only the phase result is logged here.
+
+| Date | Phase (steps) | Result |
+|------|---------------|--------|
+| 2026-12-03 | 1 (8–14) | 191 passed, 0 failed, 0 skipped |
+| 2026-12-05 | 2 (15–20c) | 285 passed, 0 failed, 0 skipped |
 
 TODO: record the final run before the presentation (step 40).
 

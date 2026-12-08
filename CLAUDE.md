@@ -152,7 +152,7 @@ a phase if I say I am about to start a new chat.
 4. **.NET 11:** every new feature or changed default we used in the phase is in
    "New in .NET 11 that we use" (§11).
 5. **Other docs match the code:** `README.md`, `TESTING.md` (test count,
-   results, manual checks), `docs/diagrams/`, `docs/DEPLOYMENT.md`,
+   one results row per phase, manual checks), `docs/diagrams/`, `docs/DEPLOYMENT.md`,
    `docs/info-page-content.md`, the Contents list and the Docs map below.
 6. **Loose ends:** TODOs, things I said I would check or provide, workarounds,
    known bugs and "fix later" notes are written where they belong ("Still
