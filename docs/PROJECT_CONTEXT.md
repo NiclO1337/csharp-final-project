@@ -5,7 +5,7 @@ Proposal.pdf`, kept outside the repo) and the planning notes: everything that
 matters is summarised here. Read this before writing code. `CLAUDE.md` is the
 short rulebook for *how* we work. This file is *what* we build and *why*.
 
-> **Status (2026-12-05):**
+> **Status (2026-12-08):**
 >
 > - **Phase 0 done** (2026-12-03): docs, design, scaffold, Identity security,
 >   first deploy live (§13).
@@ -16,16 +16,25 @@ short rulebook for *how* we work. This file is *what* we build and *why*.
 >   (`AddCards`, `AddReviewLogsAndDailyPlans`, `AddRoles`), roles and admin seed,
 >   self-hosted fonts, theme styles, layout, theme toggle, localization (en/sv),
 >   Landing, How it works and Privacy pages. 285 tests green.
-> - **Phase 3 in progress:** step 21 `CardService` ✅ (2026-12-06), step 22 card
->   list ✅ (2026-12-07), 328 tests green.
-> - Steps 23a (new card form) and 23b (edit) ✅ (2026-12-07), 23c (card form
->   script) and 23d (question limit message) ✅ (2026-12-08), 351 tests green.
-> - Step 24 (delete with confirmation page) ✅ (2026-12-08): all phase 3 steps done.
-> - **Next: the phase 3 docs handoff** (`update docs after phase 3`), then phase 4
->   in a new chat.
+> - **Phase 3 done** (2026-12-08, on plan): `CardService` (every query filtered by
+>   the user's id, X1), card list with search, paging, orbit dots and "next visit",
+>   create/edit form with server validation in en/sv (`CardFormViewModel`, X13),
+>   `card-form.js` (options, counter, limit message), delete with a dialog (JS) or a
+>   confirmation page (no JS), Bootstrap Icons. In-memory SQLite test database
+>   (`Orbit.Tests/TestDatabase.cs`). 351 tests green. Manual checks for phase 3 are
+>   listed in `TESTING.md` ("Not tested yet" until Niclas runs them).
+> - **Next: phase 4, step 25**: `StudyService` part 1: the daily plan (R11: goal from
+>   R9 with the add rate, due count, introduce `min(waiting, max(0, goal − due))`
+>   waiting-room cards oldest first, one `DailyPlan` per user and app day) and the
+>   next round (R12–R13 via `ReviewQueue`), with tests on `TestDatabase` and a fake
+>   `IClock`. **Research first:** what happens when two requests create the same day's
+>   plan at once (the unique index on `UserId` + `AppDate` throws a
+>   `DbUpdateException`: catch that specific error and reload the plan). Nothing to
+>   ask before: the SQLite package is already approved. Keep in mind Still open #5
+>   (UTC on read) for step 26.
 > - **Waiting on Niclas:** the contact section of the Privacy page (step 20c).
 >
-> Last review: 2026-12-05.
+> Last review: 2026-12-08.
 
 **From the brief:** "Focus on quality instead of too many features. Build a
 working and stable MVP. Plan realistic functionality for a 3-week period.
@@ -949,6 +958,10 @@ Phase 1 (steps 8–14) used no .NET 11 features: everything there (`TimeProvider
 Phase 2 (steps 15–20) used no new .NET 11 features either; the only .NET 11 effects were
 EF Core 11's changed defaults above. Entities, `HasData`, roles, localization, view
 localization, tag helpers and the antiforgery filter all work as in .NET 10.
+Phase 3 (steps 21–24b) used no new .NET 11 features either. Checked and not used: ASP.NET Core
+11 async validation (MVC isn't supported by default, see below). Things that may look new but
+aren't: the `Async` suffix being dropped from action names (`SuppressAsyncSuffixInActionNames`,
+since ASP.NET Core 3.0), `ExecuteDeleteAsync` (EF Core 7), filtered `Include` (EF Core 5).
 
 Candidates to check when relevant (verify in the docs first): C# 15 union
 types / closed hierarchies (e.g. Correct | Almost | Wrong for the answer result, R24), ASP.NET Core 11 async
@@ -996,7 +1009,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 0 | Tue 1 – Wed 2 Dec | Docs, wireframes, diagrams, scaffold clean-up, tests, Identity security, first deploy | 1–7 |
 | 1 | Wed 2 – Fri 4 Dec | Scheduling logic, test-first | 8–14 |
 | 2 | Fri 4 – Sun 6 Dec | Entities, migrations, roles, layout, themes, localization, public pages | 15–20 |
-| 3 | Mon 7 – Tue 8 Dec | Cards CRUD | 21–24 |
+| 3 | Mon 7 – Tue 8 Dec ✅ done 2026-12-08 (on plan) | Cards CRUD | 21–24b |
 | 4 | Tue 8 – Fri 11 Dec | Study flow (service, API, UI) | 25–29 |
 | 5 | Fri 11 – Sat 12 Dec | Dashboard, Constellation | 30–32 |
 | 6 | Sun 13 – Mon 14 Dec | Admin + Try the demo | 33–34d |
@@ -1090,7 +1103,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 34 | Lock/unlock, delete user (with cards), give/remove Admin; never on yourself + tests | M10, X2 | Self-actions blocked | `add admin user actions` |
 | 34a | Demo content files (en/sv) + `DemoAccount` entity/migration + `DemoAccountService` creating a demo user with content relative to today (R25–R26) + tests | M16 | Tests green; content reviewed by Niclas | `add demo account seeding` |
 | 34b | "Try the demo" button + `/Demo/Start`: rate limiter, cap, lazy cleanup, logout deletes, demo banner (R25, R27) **Update the privacy page** (demo accounts, the 24 h demo cookie, IP-based rate limit). | M16, X16 | Click → logged in with a full dashboard; 4th start within an hour → friendly page | `add try the demo` |
-| 34c | Trial restrictions: `CanEditCards` + `CanManageAccount` policies, read-only card list, Manage pages blocked + tests | M16, X17 | Trial can study but gets 403 on card create/edit and Manage | `restrict trial role` |
+| 34c | Trial restrictions: `CanEditCards` + `CanManageAccount` policies, read-only card list, Manage pages blocked + tests. `CanEditCards` goes on `CardsController`'s Create, Edit and Delete actions (GET and POST), and the list hides New card / Edit / Delete for Trial (until then any logged-in user can use them; no Trial accounts exist before 34b) | M16, X17 | Trial can study but gets 403 on card create/edit and Manage | `restrict trial role` |
 | 34d | Admin "Create reset link" (R29) + scaffold/translate the Reset password page + tests | M10, X18 | Link works once, then fails; not offered for demo/self | `add admin password reset link` |
 
 ### Phase 7 – Polish and ship
@@ -1196,6 +1209,10 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 - Multiple-choice options are real `<button>`s (or radio buttons in a fieldset
   with a legend)
 - Tested with keyboard only, Lighthouse and WAVE
+- *Noted in phase 3, check in step 37:* the card form's server errors are MVC's
+  `asp-validation-for` spans, not yet linked with `aria-invalid` / `aria-describedby`;
+  the chosen answer-type pill is shown by background + border colour (check that it
+  is clear enough without colour vision, e.g. add a check mark)
 
 ---
 
@@ -1281,6 +1298,7 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 58 | 2026-12-07 | Card list paging is Previous / "Page 2 of 5" / Next instead of the wireframe's numbered buttons (they don't fit on a phone once there are many pages). The wireframe's count line "64 Learn-atunities in orbit" is **kept** (Niclas): it counts all active cards, waiting room included, and is hidden while searching (a count of matches would look like the total). Revisit before the deadline (Still open #9) |
 | 59 | 2026-12-08 | `TESTING.md` "Test results" has **one row per phase** (the full run at the end of the phase, written in the handoff), not one per step: the per-step log had grown too long to read (Niclas). Tests are still run after every step |
 | 60 | 2026-12-08 | Deleting: a **dialog** with JavaScript (Bootstrap modal, focus starts on Cancel and goes back to the Delete button), the confirmation **page** without it (Niclas). Both post to the same action. Button icons are **Bootstrap Icons** "pencil" and "trash3" (Niclas), copied as SVG path data, not the icon font or package |
+| 61 | 2026-12-08 | Async controller actions end in `Async` too (`IndexAsync`, `CreateAsync`); MVC drops the suffix, so routes, `asp-action` and `Url.Action` use the plain name ("Index"), and `RedirectToAction` takes `"Index"`, never `nameof(IndexAsync)`. When a GET and a POST have the same parameters, the POST gets its own C# name plus `[ActionName]` (`DeleteConfirmedAsync`). A Razor local function that contains a tag helper must be async, so row links use `Url.Action` |
 
 ### Still open – do not invent answers
 

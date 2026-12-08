@@ -105,7 +105,7 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 | `ViewModels/CardListViewModelTests.cs` | Each listed card gets its next visit from today's date, and a card without a due date counts as waiting; a search of only spaces is no search; the count line shows only for the full list (not while searching, not with no cards); "1 Learn-atunity" vs "2 Learn-atunities" | 12 | ✅ Pass (2026-12-07) |
 | `ViewModels/CardFormViewModelTests.cs` | The card form rules (§6): question and answer required (only spaces counts as empty) and at most 300 / 150 characters; an unknown card type is refused; multiple choice needs 1–5 filled-in wrong options (empty fields are skipped), each at most 150 characters; an option equal to the answer or a duplicate (letter case and spaces ignored) marks exactly that field; options typed before switching to a typed answer are dropped; saved text is trimmed and the options keep their order; editing a saved card shows its options in their saved order, then empty fields | 22 | ✅ Pass (2026-12-07) |
 | `ViewModels/OrbitIntervalTests.cs` | Days become the words people use: 1/3 days, 1/2 weeks, 1/3 months (30-day months, months win when both fit), 1/2 years (365 days); under 1 day is rejected; singular text only for 1 | 22 | ✅ Pass (2026-12-05) |
-| `Data/Seed/IdentitySeederTests.cs` | No settings → no database call; creates the admin with User + Admin; never promotes an existing account with the seed email; `CreateWithRolesAsync` deletes the new account if its roles fail | – | Not written yet (needs the test database, step 25) |
+| `Data/Seed/IdentitySeederTests.cs` | No settings → no database call; creates the admin with User + Admin; never promotes an existing account with the seed email; `CreateWithRolesAsync` deletes the new account if its roles fail | – | Not written yet (the test database exists since step 21; planned with step 25) |
 | `Services/CardServiceTests.cs` | R10: a new card goes to the waiting room (orbit 0, no due date); multiple-choice options keep their order; options that don't fit the card type are refused and nothing is saved; the list shows only the user's own active cards, newest first (mastered cards belong to the Constellation), and counts only those; search matches the question or the answer, ignores spaces around the term and treats `%` and `_` as plain text; paging (out-of-range pages move to the first/last page, no cards = one empty page); R22: editing changes the text and options but keeps the type, orbit and dates; deleting removes the card, its options and its answer history; X1: another user's card can't be read, edited or deleted (not found, nothing changes) | 22 | ✅ Pass (2026-12-06) |
 | `Services/StudyServiceTests.cs` | Daily plan made once per day; answer updates the card and the log in one save; practice changes nothing and only serves stars; bonus limit respected | – | Not written yet (steps 25–26) |
 | `Services/DashboardServiceTests.cs` | Forecast capped at the goal; weekly summary Monday–Sunday; "good day to add cards" hint | – | Not written yet (step 30) |
@@ -135,6 +135,7 @@ suite is still run after every step (CLAUDE.md), but only the phase result is lo
 |------|---------------|--------|
 | 2026-12-03 | 1 (8–14) | 191 passed, 0 failed, 0 skipped |
 | 2026-12-05 | 2 (15–20c) | 285 passed, 0 failed, 0 skipped |
+| 2026-12-08 | 3 (21–24b) | 351 passed, 0 failed, 0 skipped |
 
 TODO: record the final run before the presentation (step 40).
 
@@ -150,14 +151,20 @@ projects, so a warning or a code-style break in `.editorconfig` fails the build.
 
 | Check | Command | What it finds | Result |
 |-------|---------|---------------|--------|
-| Build | `dotnet build` | Compiler and code-style warnings (all treated as errors) | 0 warnings, 0 errors (2026-12-03, step 14) |
-| Formatting | `dotnet format --verify-no-changes` | Files that don't follow `.editorconfig` | No changes needed (2026-12-03, step 14) |
-| Vulnerable packages | `dotnet list package --vulnerable --include-transitive` | Packages with known security advisories | No vulnerable packages (2026-12-02, step 8). Re-run in step 38 |
+| Build | `dotnet build` | Compiler and code-style warnings (all treated as errors) | 0 warnings, 0 errors (2026-12-08, end of phase 3) |
+| Formatting | `dotnet format --verify-no-changes` | Files that don't follow `.editorconfig` | No changes needed (2026-12-08, end of phase 3) |
+| Vulnerable packages | `dotnet list package --vulnerable --include-transitive` | Packages with known security advisories | No vulnerable packages (2026-12-06, step 21, after adding `Microsoft.EntityFrameworkCore.Sqlite`). Re-run in step 38 |
 
 
 ## Manual testing
 
 Tested on the deployed site (and LocalDB during development), not only in Visual Studio.
+
+**Test data until the demo exists (step 34a):** cards are added by hand to the local database
+(Visual Studio → SQL Server Object Explorer → `(localdb)\MSSQLLocalDB` → `Orbit` → New Query),
+with the test account's email looked up in `AspNetUsers`. The script is not kept in the repo:
+"Try the demo" will create a realistic set of cards (every orbit, stars, history) through the
+app's own code.
 
 ### Navigation and links
 
@@ -495,6 +502,12 @@ TODO: findings and what was done about them. A finding that was fixed also goes 
 ### Fixed bugs
 
 One entry per bug: what happened, why, and how it was fixed.
+
+- **A pasted question was cut off without a word** (step 23d, found while reviewing 23c). The
+  browser's `maxlength` silently drops everything after 300 characters when you paste, so the end
+  of a long question could disappear unnoticed (and screen readers never said the limit was
+  reached). Fixed with a message under the field at the limit, in an `aria-live` region that is
+  read out once.
 
 - **An empty seed setting stopped the app** (step 17, found by a test before commit).
   `[EmailAddress]` on `Seed:AdminEmail` rejects an empty string, so an App Service setting left
