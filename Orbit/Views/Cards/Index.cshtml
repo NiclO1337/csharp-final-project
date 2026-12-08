@@ -9,14 +9,14 @@
     string NextVisitText(CardListItem card) =>
         Localizer[$"NextVisit{card.NextVisit.Kind}", card.NextVisit.Days];
 
-    // Six dots (one per orbit): the passed orbits filled, the current one large. The orbit name next to it says the
-    // same in words, so the dots are hidden from screen readers
     // Edit and Delete on every row. The question, hidden from sight, tells screen-reader users which card each link is
-    // for. Url.Action instead of asp-action: a local function with a tag helper inside would have to be async
-    void RowLink(CardListItem card, string action, string label, string iconPath, string extraClass = "")
+    // for. Url.Action instead of asp-action: a local function with a tag helper inside would have to be async.
+    // data-question is only set on Delete (Razor leaves out an attribute whose value is null): delete-dialog.js shows it
+    void RowLink(CardListItem card, string action, string label, string iconPath, string extraClass = "", bool opensDeleteDialog = false)
     {
-        <a class="btn btn-secondary orbit-btn-small @extraClass" href="@Url.Action(action, new { id = card.Id })">
-            <svg class="orbit-btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <a class="btn btn-secondary orbit-btn-small @extraClass" href="@Url.Action(action, new { id = card.Id })"
+           data-delete-link="@(opensDeleteDialog ? "" : null)" data-question="@(opensDeleteDialog ? card.Question : null)">
+            <svg class="orbit-btn-icon" viewBox="@BootstrapIcons.ViewBox" aria-hidden="true" focusable="false">
                 <path d="@iconPath" />
             </svg>
             @label<span class="visually-hidden">: @card.Question</span>
@@ -26,12 +26,15 @@
     void RowActions(CardListItem card)
     {
         <div class="orbit-row-actions">
-            @{ RowLink(card, "Edit", Localizer["Edit"], "M4 20h4L19 9l-4-4L4 16z"); }
-            @* Opens the confirmation page; nothing is deleted until its button is pressed *@
-            @{ RowLink(card, "Delete", Localizer["Delete"], "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13", "orbit-btn-danger"); }
+            @{ RowLink(card, "Edit", Localizer["Edit"], BootstrapIcons.Pencil); }
+            @* Without JavaScript: opens the confirmation page. With it: the dialog below. Nothing is deleted until the
+               confirm button is pressed *@
+            @{ RowLink(card, "Delete", Localizer["Delete"], BootstrapIcons.Trash3, "orbit-btn-danger", opensDeleteDialog: true); }
         </div>
     }
 
+    // Six dots (one per orbit): the passed orbits filled, the current one large. The orbit name next to it says the
+    // same in words, so the dots are hidden from screen readers
     void OrbitDots(CardListItem card)
     {
         <span class="orbit-dots" aria-hidden="true">
@@ -134,4 +137,30 @@ else
             }
         </nav>
     }
+
+    @* "Delete card?" as a dialog (Bootstrap modal), opened by delete-dialog.js. One dialog for all cards: the script
+       puts the clicked card's address in the form and its question in the text. The form has no action until then;
+       it posts to the same DeleteConfirmedAsync as the confirmation page, with the antiforgery token (X3) *@
+    <div class="modal fade" id="delete-dialog" tabindex="-1" aria-labelledby="delete-dialog-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="post" class="modal-content" data-delete-form>
+                <div class="modal-header">
+                    <h2 id="delete-dialog-title" class="modal-title h4">@Localizer["CardDeleteTitle"]</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@Localizer["Close"]"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="orbit-card-question" data-delete-question></p>
+                    <p class="orbit-notice mb-0">@Localizer["CardDeleteWarning"]</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-secondary orbit-btn-danger">@Localizer["CardDeleteConfirm"]</button>
+                    <button type="button" class="btn btn-link" data-bs-dismiss="modal" data-delete-cancel>@Localizer["Cancel"]</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/delete-dialog.js" asp-append-version="true"></script>
 }

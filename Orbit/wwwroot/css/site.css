@@ -721,13 +721,27 @@ p.orbit-card-question {
   color: var(--orbit-text);
 }
 
+/* Bootstrap Icons (ViewModels/BootstrapIcons.cs): filled shapes in the text colour */
 .orbit-btn-icon {
   width: 1rem;
   height: 1rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2px;
-  stroke-linejoin: round;
+  fill: currentColor;
+}
+
+/* Dialogs (Bootstrap modal) in the card style */
+.modal {
+  --bs-modal-bg: var(--orbit-surface);
+  --bs-modal-color: var(--orbit-text);
+  --bs-modal-border-color: var(--orbit-border);
+  --bs-modal-border-width: var(--orbit-border-width);
+  --bs-modal-border-radius: var(--orbit-radius-card);
+  --bs-modal-inner-border-radius: var(--orbit-radius-card);
+  --bs-modal-header-border-color: var(--orbit-border);
+  --bs-modal-footer-border-color: var(--orbit-border);
+}
+
+.modal-content {
+  box-shadow: var(--orbit-shadow-card);
 }
 
 .orbit-pager {

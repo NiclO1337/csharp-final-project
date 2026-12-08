@@ -464,4 +464,8 @@
     <value>Yes, delete it</value>
     <comment>Delete page: the button that deletes the card</comment>
   </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+    <comment>Dialogs: the × button (screen readers)</comment>
+  </data>
 </root>

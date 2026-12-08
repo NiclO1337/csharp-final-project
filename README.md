@@ -191,7 +191,9 @@ and celebrating. Ping is also the logo and the favicon.
 
 ![Ping the satellite in its three moods: happy, encouraging and celebrating](readme-assets/wireframes/component-ping.png)
 
-TODO: say where the icons come from once chosen.
+The button icons (pencil, trash can) come from [Bootstrap Icons](https://icons.getbootstrap.com/), copied
+into the code as SVG shapes, so they take the text colour and need no icon font. The other small icons
+(theme toggle, star) are hand-drawn SVGs.
 
 ### Shapes and effects
 
@@ -549,7 +551,8 @@ dotnet test                              # run the tests
 - Fonts: [Lexend](https://www.lexend.com/) and
   [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/), both under the SIL Open Font License.
   The `.woff2` files come from [Fontsource](https://fontsource.org/) 5.3.0; the licence texts are in `Orbit/wwwroot/fonts/`
-- TODO: icon source, if any
+- Button icons "pencil" and "trash3": [Bootstrap Icons](https://icons.getbootstrap.com/) v1.13.2, MIT licence
+  (the licence text is at the top of `Orbit/ViewModels/BootstrapIcons.cs`)
 
 ### Code
 - [ASP.NET Core documentation](https://learn.microsoft.com/aspnet/core/) for Identity,

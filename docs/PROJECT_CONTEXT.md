@@ -577,6 +577,8 @@ csharp-final-project/                (repo root)
 - `Controllers/Api/StudyApiController`: the two study endpoints.
 - `wwwroot/js/study.js`: fetches rounds, shows cards, posts answers, renders feedback.
 - `wwwroot/js/theme.js`: dark/light toggle + `localStorage`.
+- `wwwroot/js/delete-dialog.js`: the "Delete card?" dialog on the card list (without JavaScript: the confirmation page).
+- `ViewModels/BootstrapIcons`: SVG path data of the Bootstrap Icons we use (with their MIT licence).
 - `wwwroot/js/card-form.js`: the card form's options (shown only for multiple choice, Add/Remove) and the question counter; display only.
 
 ---
@@ -818,6 +820,7 @@ Checked on 2026-12-01 by reading the advisories (`dotnet list package
 | Microsoft.AspNetCore.* / EF Core 11 packages | 11.0.0 | Nov 2026 advisories affect previews/RCs only; fixed in 11.0.0 | None. Verify the installed runtime is GA |
 | Microsoft.Data.SqlClient.Extensions.Azure | 1.0.0 | none found | **Removed in step 4** (2026-12-01): only needed for Entra ID auth; we use SQL auth |
 | Microsoft.Extensions.Logging.AzureAppServices | 11.0.0 | none found (2026-12-01); adds no Azure Storage packages | Added in step 7a |
+| Bootstrap Icons (2 shapes: pencil, trash3) | 1.13.2 | none (static SVG path data, no code); MIT | Added in step 24b (2026-12-08), downloaded from the `v1.13.2` tag of github.com/twbs/icons and checked (one plain `<path>` each) |
 | Fonts Lexend 400/500 + Atkinson Hyperlegible 400/700 (Fontsource 5.3.0, Latin `.woff2`) | 5.3.0 | none (static font files, no code); SIL OFL 1.1, licence files shipped next to them | Added in step 18a (2026-12-04), downloaded from jsDelivr and checked (woff2 signature, 14–17 KB each) |
 | Microsoft.EntityFrameworkCore.Sqlite (tests only) | 11.0.0 | none found (2026-12-06); `dotnet list package --vulnerable --include-transitive`: clean | Added in step 21 |
 | Microsoft.Extensions.TimeProvider.Testing (tests only) | 11.0.1 | none found (2026-12-02); `dotnet list package --vulnerable --include-transitive`: clean | Added in step 8 |
@@ -890,6 +893,7 @@ Exactly these. Ask before adding anything else.
 | Microsoft.AspNetCore.Mvc.Testing | 11.0.x | `WebApplicationFactory` integration tests | **Proposed**, ask in step 36 |
 | Microsoft.EntityFrameworkCore.Sqlite | 11.0.0 | In-memory test database for service/integration tests (tests only) | **Approved and added** 2026-12-06 in step 21 (moved forward from step 25: `CardService` needed a database to test X1). Pinned to 11.0.0 to match the app's EF Core; `dotnet list package --vulnerable --include-transitive`: clean |
 | Microsoft.Extensions.Logging.AzureAppServices | 11.0.0 | App logs in Log stream on Windows (`AddAzureWebAppDiagnostics()`); not in the shared framework | **Approved and added** 2026-12-01 (step 7a) |
+| Bootstrap Icons "pencil", "trash3" | 1.13.2 | Edit/Delete button icons, copied as SVG path data into `ViewModels/BootstrapIcons.cs` (no font, no package), MIT licence text in that file | **Approved and added** 2026-12-08 (step 24b, Niclas) |
 | Fonts: Lexend, Atkinson Hyperlegible (Fontsource) | 5.3.0 | Self-hosted `.woff2` in `wwwroot/fonts/` (§8); not NuGet, files copied from `cdn.jsdelivr.net/npm/@fontsource/...@5.3.0/files/` | **Approved and added** 2026-12-04 (step 18a) |
 
 ```
@@ -1058,6 +1062,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 23c | ✅ (2026-12-08) `card-form.js`: options only for multiple choice, Add/Remove option, question character counter (display only; the server still checks everything). The buttons and the counter are rendered by Razor with `hidden` and translated text, so the script has no text of its own and no limit (it uses the fields the server rendered); hooks are `data-*` attributes. Remove moves the values below up one field (filled fields always come first), clears the server's option messages (they would point at the wrong field) and moves focus to the field that took its place. The counter is linked with `aria-describedby`, not a live region (it would be read out on every key press) | M3 | Works with keyboard; without JS the form still works | `add card form script` |
 | 23d | ✅ (2026-12-08) Limit message under the question: "You've reached the limit of 300 characters." when the text is full, also after a paste the browser silently cut off. A separate `aria-live="polite"` paragraph that is always in the page and empty until then (screen readers only announce changes to a live region that already existed); the script only changes it when the state changes, so it is read once. Text and number from the server (`data-limit-message`) | M3, accessibility | Read out once at the limit; gone below it | `add question limit message` |
 | 24 | ✅ (2026-12-08) Delete with confirmation: a confirmation **page** (GET `/Cards/Delete/{id}`: question, answer, warning) instead of a JavaScript dialog: works without JavaScript and is accessible; only its POST deletes (`DeleteConfirmedAsync` with `[ActionName("Delete")]`, because GET and POST take the same parameters). Missing or foreign card → 404 on both (X1). Edit and Delete on each row come from one Razor function (`RowLink`). No new unit tests: the logic is `CardService.DeleteAsync` (step 21) | M3, R22 | Confirm page, card gone | `add card delete` |
+| 24b | ✅ (2026-12-08) Delete dialog + Bootstrap Icons (§16 #60). `delete-dialog.js` opens one Bootstrap modal for all cards (event delegation), sets the form's address from the link and the question with `textContent` (X5); focus starts on Cancel and returns to the Delete link. Without JavaScript or Bootstrap the links open the confirmation page. The modal's form has no action until then and still gets the antiforgery token (X3). Edit/Delete icons are now "pencil" and "trash3" from Bootstrap Icons (filled, 16 × 16) | M3, R22, X3, X5 | Dialog by keyboard; without JS the page | `add delete dialog` |
 
 ### Phase 4 – Study
 
@@ -1275,6 +1280,7 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 57 | 2026-12-06 | Async test methods also end in `Async` (`CreateAsync_NewCard_GoesToWaitingRoomAsync`): the build's naming rule applies to every async method, and following it beats an `.editorconfig` exception for tests |
 | 58 | 2026-12-07 | Card list paging is Previous / "Page 2 of 5" / Next instead of the wireframe's numbered buttons (they don't fit on a phone once there are many pages). The wireframe's count line "64 Learn-atunities in orbit" is **kept** (Niclas): it counts all active cards, waiting room included, and is hidden while searching (a count of matches would look like the total). Revisit before the deadline (Still open #9) |
 | 59 | 2026-12-08 | `TESTING.md` "Test results" has **one row per phase** (the full run at the end of the phase, written in the handoff), not one per step: the per-step log had grown too long to read (Niclas). Tests are still run after every step |
+| 60 | 2026-12-08 | Deleting: a **dialog** with JavaScript (Bootstrap modal, focus starts on Cancel and goes back to the Delete button), the confirmation **page** without it (Niclas). Both post to the same action. Button icons are **Bootstrap Icons** "pencil" and "trash3" (Niclas), copied as SVG path data, not the icon font or package |
 
 ### Still open – do not invent answers
 

@@ -464,4 +464,8 @@
     <value>Ja, ta bort det</value>
     <comment>Delete page: the button that deletes the card</comment>
   </data>
+  <data name="Close" xml:space="preserve">
+    <value>Stäng</value>
+    <comment>Dialogs: the × button (screen readers)</comment>
+  </data>
 </root>

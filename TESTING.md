@@ -233,6 +233,10 @@ Tested on the deployed site (and LocalDB during development), not only in Visual
 | Open `/Cards/Delete/{id}` with another user's card id, or post to it | 404 for both; the card still exists (X1) | Not tested yet |
 | Post to `/Cards/Delete/{id}` without the antiforgery token (remove the hidden field in DevTools) | 400, nothing deleted (X3) | Not tested yet |
 | Delete buttons with a screen reader | Read as "Delete: <question>" | Not tested yet |
+| Delete with JavaScript on | A "Delete card?" dialog with the question opens on the list (no page change); focus starts on Cancel; "Yes, delete it" deletes, Cancel / Esc / × close it and focus goes back to the Delete button | Not tested yet |
+| Delete with JavaScript off | The confirmation page opens instead, and works the same | Not tested yet |
+| Delete dialog: a question with `<b>bold</b>` in it | Shown as plain text in the dialog (X5) | Not tested yet |
+| Edit and Delete icons | Pencil and trash can (Bootstrap Icons) in the button colour, both themes | Not tested yet |
 
 ### Study session
 
