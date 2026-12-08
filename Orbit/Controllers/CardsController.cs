@@ -82,6 +82,24 @@ public class CardsController(
         return updated ? RedirectToAction("Index") : NotFound();
     }
 
+    // The confirmation page (R22). GET only shows it: nothing is ever deleted by a GET (X3)
+    [HttpGet]
+    public async Task<IActionResult> DeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        var card = await cardService.GetAsync(CurrentUserId, id, cancellationToken);
+        return card is null ? NotFound() : View(new CardDeleteViewModel(card.Question, card.Answer));
+    }
+
+    // The GET and the POST take the same parameters, so C# needs two method names; [ActionName] keeps both "Delete".
+    // Deletes the card with its options and answer history; a missing or foreign card is a 404 (X1)
+    [HttpPost]
+    [ActionName("Delete")]
+    public async Task<IActionResult> DeleteConfirmedAsync(int id, CancellationToken cancellationToken)
+    {
+        var deleted = await cardService.DeleteAsync(CurrentUserId, id, cancellationToken);
+        return deleted ? RedirectToAction("Index") : NotFound();
+    }
+
     // From the login cookie, never from the request. [Authorize] guarantees a logged-in user, so it is always there
     private string CurrentUserId =>
         userManager.GetUserId(User) ?? throw new InvalidOperationException("A logged-in user has no user id.");

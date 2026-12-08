@@ -448,4 +448,20 @@
     <value>Du har nått gränsen på {0} tecken.</value>
     <comment>Card form: under the question when it is full (also after a paste was cut off); {0} = max length (from the code)</comment>
   </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Ta bort</value>
+    <comment>Card list: opens the delete confirmation for a card (followed by the question for screen readers)</comment>
+  </data>
+  <data name="CardDeleteTitle" xml:space="preserve">
+    <value>Ta bort kortet?</value>
+    <comment>Delete page: heading and browser title</comment>
+  </data>
+  <data name="CardDeleteWarning" xml:space="preserve">
+    <value>Kortet och dess svarshistorik tas bort för gott. Det går inte att ångra.</value>
+    <comment>Delete page: warning above the button (R22)</comment>
+  </data>
+  <data name="CardDeleteConfirm" xml:space="preserve">
+    <value>Ja, ta bort det</value>
+    <comment>Delete page: the button that deletes the card</comment>
+  </data>
 </root>

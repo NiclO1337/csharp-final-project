@@ -448,4 +448,20 @@
     <value>You've reached the limit of {0} characters.</value>
     <comment>Card form: under the question when it is full (also after a paste was cut off); {0} = max length (from the code)</comment>
   </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+    <comment>Card list: opens the delete confirmation for a card (followed by the question for screen readers)</comment>
+  </data>
+  <data name="CardDeleteTitle" xml:space="preserve">
+    <value>Delete card?</value>
+    <comment>Delete page: heading and browser title</comment>
+  </data>
+  <data name="CardDeleteWarning" xml:space="preserve">
+    <value>The card and its answer history are deleted for good. This can't be undone.</value>
+    <comment>Delete page: warning above the button (R22)</comment>
+  </data>
+  <data name="CardDeleteConfirm" xml:space="preserve">
+    <value>Yes, delete it</value>
+    <comment>Delete page: the button that deletes the card</comment>
+  </data>
 </root>

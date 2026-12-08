@@ -143,6 +143,7 @@ Run the real app in memory with `WebApplicationFactory` (package to be approved 
 | 2026-12-07 | 22 | 328 passed, 0 failed, 0 skipped |
 | 2026-12-07 | 23a | 350 passed, 0 failed, 0 skipped |
 | 2026-12-07 | 23b | 351 passed, 0 failed, 0 skipped |
+| 2026-12-08 | 23c, 23d, 24 | 351 passed, 0 failed, 0 skipped (JavaScript and views: manual checks) |
 
 TODO: record the final run before the presentation (step 40).
 
@@ -236,7 +237,11 @@ Tested on the deployed site (and LocalDB during development), not only in Visual
 | Open `/Cards/Edit/{id}` with another user's card id, and with an id that doesn't exist | 404 for both (X1) | Not tested yet |
 | Edit form: add `<input name="Type" value="TypedAnswer">` in DevTools to a multiple-choice card and empty all options | "Add at least one wrong option." (the stored type is used), no error page | Not tested yet |
 | Edit form: the page source has a hidden `__RequestVerificationToken` field | Present (X3) | Not tested yet |
-| Delete a card | Confirmation first; then the card is gone | Not tested yet |
+| Delete a card | "Delete card?" page with the question, the answer and a warning first; "Yes, delete it" → back on the list, the card is gone; Cancel keeps it | Not tested yet |
+| Delete a card that has answer history (after phase 4) | Its review logs are gone too (database) | Not tested yet |
+| Open `/Cards/Delete/{id}` with another user's card id, or post to it | 404 for both; the card still exists (X1) | Not tested yet |
+| Post to `/Cards/Delete/{id}` without the antiforgery token (remove the hidden field in DevTools) | 400, nothing deleted (X3) | Not tested yet |
+| Delete buttons with a screen reader | Read as "Delete: <question>" | Not tested yet |
 
 ### Study session
 

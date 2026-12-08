@@ -20,10 +20,9 @@ short rulebook for *how* we work. This file is *what* we build and *why*.
 >   list ✅ (2026-12-07), 328 tests green.
 > - Steps 23a (new card form) and 23b (edit) ✅ (2026-12-07), 23c (card form
 >   script) and 23d (question limit message) ✅ (2026-12-08), 351 tests green.
-> - **Next: phase 3, step 24** (last of the phase): delete with confirmation
->   (`POST /Cards/Delete/{id}`, antiforgery, own cards only via
->   `CardService.DeleteAsync`; 404 for a missing or foreign card), Delete buttons
->   on the list, README "Your cards" TODO removed. Then the phase 3 handoff.
+> - Step 24 (delete with confirmation page) ✅ (2026-12-08): all phase 3 steps done.
+> - **Next: the phase 3 docs handoff** (`update docs after phase 3`), then phase 4
+>   in a new chat.
 > - **Waiting on Niclas:** the contact section of the Privacy page (step 20c).
 >
 > Last review: 2026-12-05.
@@ -537,7 +536,7 @@ csharp-final-project/                (repo root)
 | `/Study?mode=today\|extra\|practice` | Study page; rounds of 5 via the API | User, Admin, Trial |
 | `/Cards` | Own cards: search, paging, edit/delete buttons, "New card" (read-only for Trial) | User, Admin, Trial |
 | `/Cards/Create`, `/Cards/Edit/{id}` | Card form (type, question, answer, options) | Owner (not Trial) |
-| `/Cards/Delete/{id}` (POST, after confirm) | Deletes the card | Owner |
+| `/Cards/Delete/{id}` | GET: "Delete card?" confirmation page. POST (its button): deletes the card | Owner (not Trial, step 34c) |
 | `/Constellation` | Mastered cards with search, "Practice" and "Re-activate" | User, Admin, Trial |
 | `/Admin` | User list with search and actions | Admin |
 | `/Demo/Start` (POST) | Creates a demo account (R25–R27) and signs in; rate limited | Not logged in |
@@ -1058,7 +1057,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 23b | ✅ (2026-12-07) Edit page + Edit buttons on the list (table and phone cards; each link has the question as hidden text for screen readers). `EditAsync` GET/POST: a missing or foreign card → 404 (X1). The type is shown as text, not posted; the POST loads the stored card, sets its type on the model and validates again (`ModelState.Clear()` + `TryValidateModel`), so a tampered type can't skip the option rules or crash `CardService`. Option fields only for multiple-choice cards. The edit form posts back to its own address (no `asp-action`), so the id comes along. Shared partials: `_CardTextFields`, `_CardOptionFields`, `_CardTips`. `CardFormViewModel.FromCard` | M3, R22, X1 | Edit keeps orbit and date; another user's card id → 404 | `add card edit` |
 | 23c | ✅ (2026-12-08) `card-form.js`: options only for multiple choice, Add/Remove option, question character counter (display only; the server still checks everything). The buttons and the counter are rendered by Razor with `hidden` and translated text, so the script has no text of its own and no limit (it uses the fields the server rendered); hooks are `data-*` attributes. Remove moves the values below up one field (filled fields always come first), clears the server's option messages (they would point at the wrong field) and moves focus to the field that took its place. The counter is linked with `aria-describedby`, not a live region (it would be read out on every key press) | M3 | Works with keyboard; without JS the form still works | `add card form script` |
 | 23d | ✅ (2026-12-08) Limit message under the question: "You've reached the limit of 300 characters." when the text is full, also after a paste the browser silently cut off. A separate `aria-live="polite"` paragraph that is always in the page and empty until then (screen readers only announce changes to a live region that already existed); the script only changes it when the state changes, so it is read once. Text and number from the server (`data-limit-message`) | M3, accessibility | Read out once at the limit; gone below it | `add question limit message` |
-| 24 | Delete with confirmation | M3, R22 | Confirm dialog, card gone | `add card delete` |
+| 24 | ✅ (2026-12-08) Delete with confirmation: a confirmation **page** (GET `/Cards/Delete/{id}`: question, answer, warning) instead of a JavaScript dialog: works without JavaScript and is accessible; only its POST deletes (`DeleteConfirmedAsync` with `[ActionName("Delete")]`, because GET and POST take the same parameters). Missing or foreign card → 404 on both (X1). Edit and Delete on each row come from one Razor function (`RowLink`). No new unit tests: the logic is `CardService.DeleteAsync` (step 21) | M3, R22 | Confirm page, card gone | `add card delete` |
 
 ### Phase 4 – Study
 
