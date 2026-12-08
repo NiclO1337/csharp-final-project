@@ -7,6 +7,11 @@
     @* "32 / 300", filled in by card-form.js (hidden without JavaScript). Not a live region: it would be read out
        on every key press; it is read once when the field gets focus *@
     <p id="question-counter" class="form-text text-end mb-0" data-counter-for="Question" hidden></p>
+    @* Filled in by card-form.js only when the limit is reached (also after a paste was cut off), and read out once.
+       Always in the page and empty until then: screen readers only announce changes to a live region that already
+       existed *@
+    <p class="orbit-field-error" aria-live="polite" data-limit-for="Question"
+       data-limit-message="@Localizer["CardLimitReached", Card.QuestionMaxLength]"></p>
     <span asp-validation-for="Question" class="orbit-field-error"></span>
 </div>
 

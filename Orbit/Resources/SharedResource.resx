@@ -444,4 +444,8 @@
     <value>Remove</value>
     <comment>Card form: removes a wrong-option field (followed by the field's name for screen readers)</comment>
   </data>
+  <data name="CardLimitReached" xml:space="preserve">
+    <value>You've reached the limit of {0} characters.</value>
+    <comment>Card form: under the question when it is full (also after a paste was cut off); {0} = max length (from the code)</comment>
+  </data>
 </root>

@@ -775,6 +775,11 @@ p.orbit-card-question {
   font-weight: 700;
 }
 
+/* An empty message (no error, or the limit message before the limit is reached) takes no space */
+.orbit-field-error:empty {
+  margin: 0;
+}
+
 /* A wrong-option field with its Remove button beside it */
 .orbit-option-row {
   display: flex;

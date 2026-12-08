@@ -18,16 +18,24 @@
     setUpTypeChoice(form, options);
   }
 
-  // "32 / 300" under a field with a maxlength
+  // "32 / 300" under a field with a maxlength, and a message when the limit is reached
   function setUpCounters(container) {
     for (const counter of container.querySelectorAll("[data-counter-for]")) {
       const field = document.getElementById(counter.dataset.counterFor);
       if (!field) {
         continue;
       }
+      const limit = container.querySelector(`[data-limit-for="${field.id}"]`);
 
       const update = () => {
         counter.textContent = `${field.value.length} / ${field.maxLength}`;
+        if (limit) {
+          // Changed only when the state changes, so a screen reader reads it once, not on every key press
+          const message = field.value.length >= field.maxLength ? limit.dataset.limitMessage : "";
+          if (limit.textContent !== message) {
+            limit.textContent = message;
+          }
+        }
       };
       field.addEventListener("input", update);
       update();

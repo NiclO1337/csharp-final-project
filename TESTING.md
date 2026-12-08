@@ -229,6 +229,8 @@ Tested on the deployed site (and LocalDB during development), not only in Visual
 | New card, multiple choice: Add option until five fields show | "Add option" disappears at five; focus moves to each new field | Not tested yet |
 | Fill three options, remove the middle one | The third moves up; two fields left; focus on the field that moved up; with one field left there is no Remove button | Not tested yet |
 | Type in the question | "32 / 300" counts while typing; a screen reader reads it when the field gets focus | Not tested yet |
+| Type or paste up to 300 characters in the question | "You've reached the limit of 300 characters." appears (red text); a screen reader reads it once; deleting a character removes it | Not tested yet |
+| Paste 350 characters into the question | Cut to 300 and the limit message shows, so the user knows the end is missing | Not tested yet |
 | Save with an option error, then Remove a field | The page comes back with the filled-in fields shown; removing clears the old messages | Not tested yet |
 | Card form with JavaScript off | All five option fields show, no Add/Remove buttons and no counter; saving still works | Not tested yet |
 | Open `/Cards/Edit/{id}` with another user's card id, and with an id that doesn't exist | 404 for both (X1) | Not tested yet |
