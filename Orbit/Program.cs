@@ -105,6 +105,7 @@ builder.Services.AddScheduling(builder.Configuration);
 
 // Application services: scoped, because they use the DbContext (one per request)
 builder.Services.AddScoped<CardService>();
+builder.Services.AddScoped<StudyService>();
 
 var app = builder.Build();
 

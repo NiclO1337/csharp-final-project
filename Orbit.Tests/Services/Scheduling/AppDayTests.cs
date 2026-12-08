@@ -30,6 +30,31 @@ public class AppDayTests
         Assert.Equal(DateOnly.Parse(expectedDay, CultureInfo.InvariantCulture), day);
     }
 
+    [Theory]
+    [InlineData("2026-12-02", "2026-12-02T03:00:00Z")] // winter time: 04:00 = 03:00 UTC
+    [InlineData("2027-06-15", "2027-06-15T02:00:00Z")] // summer time: 04:00 = 02:00 UTC
+    [InlineData("2027-03-28", "2027-03-28T02:00:00Z")] // spring DST day: clocks jumped at 02:00, 04:00 is summer time
+    [InlineData("2026-10-25", "2026-10-25T03:00:00Z")] // autumn DST day: clocks went back at 03:00, 04:00 is winter time
+    public void StartInstant_StockholmWithFourAmStart_ReturnsFourAmLocalInUtc(string appDay, string expectedUtc)
+    {
+        var start = AppDay.StartInstant(DateOnly.Parse(appDay, CultureInfo.InvariantCulture), _stockholm, DayStartHour);
+
+        Assert.Equal(DateTimeOffset.Parse(expectedUtc, CultureInfo.InvariantCulture), start);
+        Assert.Equal(TimeSpan.Zero, start.Offset);
+    }
+
+    // The two methods agree: the start instant belongs to its own day, one tick earlier to the day before
+    [Fact]
+    public void StartInstant_ConvertedBack_IsFirstInstantOfThatAppDay()
+    {
+        var day = new DateOnly(2026, 12, 2);
+
+        var start = AppDay.StartInstant(day, _stockholm, DayStartHour);
+
+        Assert.Equal(day, AppDay.FromInstant(start, _stockholm, DayStartHour));
+        Assert.Equal(day.AddDays(-1), AppDay.FromInstant(start.AddTicks(-1), _stockholm, DayStartHour));
+    }
+
     [Fact]
     public void FromInstant_DayStartsAtMidnight_ReturnsCalendarDate()
     {

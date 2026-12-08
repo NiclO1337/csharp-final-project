@@ -8,4 +8,7 @@ public interface IClock
 
     /// <summary>The current app day (time zone + day start hour from <see cref="Options.TimeOptions"/>).</summary>
     DateOnly Today { get; }
+
+    /// <summary>The instant (UTC) an app day starts, for comparing stored timestamps with app days.</summary>
+    DateTimeOffset StartOf(DateOnly appDay);
 }

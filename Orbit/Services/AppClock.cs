@@ -14,4 +14,6 @@ public sealed class AppClock(TimeProvider timeProvider, IOptions<TimeOptions> op
     public DateTimeOffset UtcNow => timeProvider.GetUtcNow();
 
     public DateOnly Today => AppDay.FromInstant(UtcNow, _timeZone, _dayStartHour);
+
+    public DateTimeOffset StartOf(DateOnly appDay) => AppDay.StartInstant(appDay, _timeZone, _dayStartHour);
 }

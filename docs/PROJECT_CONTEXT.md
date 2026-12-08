@@ -562,11 +562,11 @@ csharp-final-project/                (repo root)
 - `Services/Scheduling/DailyPlanner`: R11 (how many new cards to introduce). Static, no settings.
 - `Services/Scheduling/ReviewQueue`: R12 remaining count and round size, R13 ordering (on `DueCard`: id, box, relearning, due date; the service loads these few columns and picks a round in memory).
 - `Services/Scheduling/AnswerChecker`: R20 (with §16 #49–50). `IsCorrectTyped` normalizes; `IsCorrectChoice` compares exactly. An empty answer **throws** (`ArgumentException`), so the API must reject it with 400 first (model validation) and never pass it on. S0 (R24) will change the `bool` result to Correct / Almost / Wrong.
-- `Services/Scheduling/AppDay`: converts a UTC instant to an app day (time zone + 04:00).
+- `Services/Scheduling/AppDay`: converts a UTC instant to an app day (time zone + 04:00), and an app day to the instant it starts (`StartInstant`).
 - `AppCultures`: the supported UI languages, the flag's target language, the language cookie's lifetime.
 - `TagHelpers/NavLinkTagHelper`: `orbit-nav-link` on a navbar link adds `aria-current="page"` + the dark pill on the current page.
 - `ViewModels/OrbitInterval`: a number of days in words (1 day, 2 weeks, 3 months, 1 year); `LandingViewModel`, `HowItWorksViewModel`, `PrivacyViewModel` give the public pages every number from the settings.
-- `Services/IClock` / `AppClock`: `UtcNow` and `Today` (app day) from `TimeProvider` + `TimeOptions`.
+- `Services/IClock` / `AppClock`: `UtcNow`, `Today` (app day) and `StartOf(appDay)` (the UTC instant an app day starts, for comparing stored timestamps with app days) from `TimeProvider` + `TimeOptions`.
 - `Services/IRandomSource`: a random number in [0, 1) (`Random.Shared`); `IntervalFuzzer.FactorFrom` turns it into the fuzz factor. A fake in tests.
 - `Services/SchedulingServiceCollectionExtensions.AddScheduling`: binds and validates `SchedulerOptions` at startup and registers `IntervalFuzzer`, `LeitnerScheduler`, `DailyGoalCalculator` and `ReviewQueue` as singletons built from the settings (the pure classes never see `IOptions`).
 - `Options/TimeOptions`, `Options/SchedulerOptions`: settings as `int?` + `[Required]` + `[Range]`, so a missing value stops the app at startup instead of becoming 0; rules involving several settings in `IValidatableObject.Validate`.
@@ -574,7 +574,7 @@ csharp-final-project/                (repo root)
 - `ViewModels/CardListViewModel`, `CardListItem`, `NextVisit`: the card list, and when each card comes back in words (overdue shows as "Today").
 - `ViewModels/CardFormViewModel`: the card form and its §6 rules; `ToInput()` trims and maps it to `CardInput`.
 - `Services/CardService`: CRUD for the current user's cards (ownership enforced in every query). Input: `CardInput` (question, answer, wrong options); list result: `CardPage` (cards, page, total pages).
-- `Services/StudyService`: daily plan, next round, submit answer, bonus round, practice.
+- `Services/StudyService`: daily plan (`GetOrCreatePlanAsync`), next round of today's mission (`GetTodayRoundAsync` → `StudyRound(Cards, StudyProgress)`; `StudyProgress(Goal, AnsweredToday, Remaining)` with `IsMissionComplete`), later submit answer, bonus round, practice.
 - `Services/DashboardService`: mission, forecast, weekly summary, hint.
 - `Services/ConstellationService`: archived list, re-activate.
 - `Services/AdminUserService`: user list, lock/unlock, delete, role toggle.
@@ -1009,7 +1009,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 0 | Tue 1 – Wed 2 Dec | Docs, wireframes, diagrams, scaffold clean-up, tests, Identity security, first deploy | 1–7 |
 | 1 | Wed 2 – Fri 4 Dec | Scheduling logic, test-first | 8–14 |
 | 2 | Fri 4 – Sun 6 Dec | Entities, migrations, roles, layout, themes, localization, public pages | 15–20 |
-| 3 | Mon 7 – Tue 8 Dec ✅ done 2026-12-08 (on plan) | Cards CRUD | 21–24c |
+| 3 | Mon 7 – Tue 8 Dec | Cards CRUD | 21–24c |
 | 4 | Tue 8 – Fri 11 Dec | Study flow (service, API, UI) | 25–29 |
 | 5 | Fri 11 – Sat 12 Dec | Dashboard, Constellation | 30–32 |
 | 6 | Sun 13 – Mon 14 Dec | Admin + Try the demo | 33–34d |
@@ -1082,7 +1082,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 
 | # | Step | Covers | Check before committing | Suggested commit |
 |---|------|--------|-------------------------|------------------|
-| 25 | `StudyService`: daily plan (R11) + next round (R12–R13) + tests with the test DB (`TestDatabase`, SQLite added in step 21) | M5 | Tests green | `add daily plan and rounds` |
+| 25 | ✅ (2026-12-08) `StudyService` part 1: `GetOrCreatePlanAsync` (R11) and `GetTodayRoundAsync` (R12–R13), registered as scoped, no interface. The plan's goal counts the cards created in the last 14 app days **today included** (from 04:00 Stockholm on day −13, §16 #63), via the new `IClock.StartOf(appDay)` / `AppDay.StartInstant` (DST-tested) and `DailyGoalCalculator.AddRateWindowDays`. Introduced cards (oldest first) and the plan are saved in **one** `SaveChangesAsync`, so a failed save leaves nothing half done. **Race** (two requests create the same day's plan, §16 #64): the unique index refuses the second plan, the database rolls back its whole save (incl. the introduced cards), the service clears the change tracker and returns the plan that won; if no plan exists after the error it is rethrown. Tested with a `SaveChangesInterceptor` that saves a competing plan just before the service does (`TestDatabase.CreateContext(interceptors)`). The round: answered today = Today-mode logs on the user's cards on today's app day; due cards are loaded as `DueCard` (few columns) and picked in memory; the round's cards come back with their options in R13 order as `StudyRound(Cards, StudyProgress)`. The cards include the answer: the API's DTO must leave it out (step 27) | M5, R9–R14, X1 | Tests green | `add daily plan and rounds` |
 | 26 | `StudyService`: submit answer (R2–R7, R20, R21), one save (no hand-written transaction: with `EnableRetryOnFailure` it would need `CreateExecutionStrategy()`), practice mode (R16), bonus round + limit (R15) + tests | M4–M6, X1, X4, X11 | Tests green | `add answer handling` |
 | 27 | `StudyApiController` (round + answer), DTOs, antiforgery, 404 for foreign cards | M6, API req., X3, X4 | Manual calls; no answer leaked in round JSON | `add study api` |
 | 28 | Study page + `study.js`: rounds of 5, typed + MC, feedback with the right answer, progress | M6, X5 | Full round on phone + keyboard only | `add study page` |
@@ -1301,6 +1301,8 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 60 | 2026-12-08 | Deleting: a **dialog** with JavaScript (Bootstrap modal, focus starts on Cancel and goes back to the Delete button), the confirmation **page** without it (Niclas). Both post to the same action. Button icons are **Bootstrap Icons** "pencil" and "trash3" (Niclas), copied as SVG path data, not the icon font or package |
 | 61 | 2026-12-08 | Async controller actions end in `Async` too (`IndexAsync`, `CreateAsync`); MVC drops the suffix, so routes, `asp-action` and `Url.Action` use the plain name ("Index"), and `RedirectToAction` takes `"Index"`, never `nameof(IndexAsync)`. When a GET and a POST have the same parameters, the POST gets its own C# name plus `[ActionName]` (`DeleteConfirmedAsync`). A Razor local function that contains a tag helper must be async, so row links use `Url.Action`. **Razor always writes `data-*` attributes** (a null value becomes `""`; only normal attributes like `class` are left out when null), so never switch a `data-*` marker on and off with null: write it only where it belongs (bug fixed after step 24b, `TESTING.md`) |
 | 62 | 2026-12-08 | The card list shows **cards on every screen size** (no table): they are cards, so they look like cards (Niclas). 1 column on phones, 2 on tablets, 3 on small and 4 on large computers. In each card the type is an eyebrow label at the top; Orbit and Next visit stay under each other (side by side looked worse). Differs from the `your-cards.png` wireframe, which has a table |
+| 63 | 2026-12-08 | **Proposed:** R9's "cards added in the last 14 app days" = today and the 13 app days before it (from 04:00 Stockholm on day −13), counting every card the user still has, mastered ones included (deleted cards are gone and no longer count). With a plan made early in the day, today's cards hardly matter either way |
+| 64 | 2026-12-08 | Two requests creating the same day's plan (a second tab, a double click): no lock or hand-written transaction. The unique index `(UserId, AppDate)` is the guard; the plan and its introduced cards are one save, so the losing request's save is rolled back as a whole. The service catches `DbUpdateException`, clears the change tracker (the failed changes would otherwise be saved again by the next `SaveChanges`) and reloads the winning plan; when no plan exists the error was something else and is rethrown. Provider-neutral (no SQL Server error numbers 2601/2627), so the same code is tested on SQLite |
 
 ### Still open – do not invent answers
 

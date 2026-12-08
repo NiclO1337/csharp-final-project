@@ -32,6 +32,9 @@ public sealed class DailyGoalCalculator
         _reviewsPerNewCard = reviewsPerNewCard;
     }
 
+    /// <summary>R9: how many app days (today included) the cards added are counted over.</summary>
+    public int AddRateWindowDays => _addRateWindowDays;
+
     /// <summary>R9: the goal from the number of cards added in the last <c>addRateWindowDays</c> app days.</summary>
     public int CalculateGoal(int cardsAddedInWindow)
     {

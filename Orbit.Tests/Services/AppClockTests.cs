@@ -33,4 +33,13 @@ public class AppClockTests
         Assert.Equal(new DateOnly(2026, 12, 1), before);
         Assert.Equal(new DateOnly(2026, 12, 2), after);
     }
+
+    [Fact]
+    public void StartOf_AppDay_ReturnsDayStartHourInConfiguredTimeZone()
+    {
+        var clock = new AppClock(new FakeTimeProvider(), OptionsFactory.Create(_stockholmOptions));
+
+        // 04:00 in Stockholm (winter time) = 03:00 UTC
+        Assert.Equal(new DateTimeOffset(2026, 12, 2, 3, 0, 0, TimeSpan.Zero), clock.StartOf(new DateOnly(2026, 12, 2)));
+    }
 }
