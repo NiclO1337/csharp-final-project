@@ -268,10 +268,6 @@
     <value>Question</value>
     <comment>Cards page: column heading</comment>
   </data>
-  <data name="CardsType" xml:space="preserve">
-    <value>Type</value>
-    <comment>Cards page: column heading / label</comment>
-  </data>
   <data name="CardsOrbit" xml:space="preserve">
     <value>Orbit</value>
     <comment>Cards page: column heading / label</comment>
@@ -431,10 +427,6 @@
   <data name="Edit" xml:space="preserve">
     <value>Edit</value>
     <comment>Card list: button to edit a card (followed by the question for screen readers)</comment>
-  </data>
-  <data name="CardsActions" xml:space="preserve">
-    <value>Actions</value>
-    <comment>Card list: heading of the buttons column (screen readers only)</comment>
   </data>
   <data name="CardAddOption" xml:space="preserve">
     <value>Add option</value>

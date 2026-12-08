@@ -647,9 +647,7 @@ body {
   min-height: var(--orbit-tap-target);
 }
 
-/* Questions can be long words (or no spaces at all): break them instead of widening the table or card.
-   th.… so it beats the normal weight of row headers in .orbit-table */
-.orbit-table th.orbit-card-question,
+/* Questions can be long words (or no spaces at all): break them instead of widening the card */
 .orbit-card-question {
   color: var(--orbit-text);
   font-weight: 700;
@@ -658,6 +656,36 @@ body {
 
 p.orbit-card-question {
   margin-bottom: 0.5rem;
+}
+
+/* The card list: 1 column on phones, then 2 / 3 / 4 (Bootstrap's md / lg / xl breakpoints) */
+@media (min-width: 768px) {
+  .orbit-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .orbit-card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .orbit-card-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The cards in a row are equally tall; the buttons are pushed to the bottom so they line up */
+.orbit-card-grid .orbit-list-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.orbit-card-actions {
+  margin-top: auto;
+  padding-top: 1rem;
 }
 
 /* A card's orbit as a row of dots (§8): passed orbits filled, the current one larger */

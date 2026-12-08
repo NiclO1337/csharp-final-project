@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = Localizer["CardsTitle"];
 
-    // Used by both layouts below (table and phone cards), so each is written once
+    // Small helpers for the cards below, so the markup stays readable
     string OrbitName(CardListItem card) =>
         card.IsWaiting ? Localizer["OrbitWaiting"] : Localizer[$"OrbitName{card.Box}"];
 
@@ -81,48 +81,21 @@
 }
 else
 {
-    @* Tablet and desktop: a table. Phones: one small card per Learn-atunity (same pattern as the privacy page's
-       cookie list). display:none hides the other layout from screen readers too. *@
-    <div class="orbit-table-wrap d-none d-md-block">
-        <table class="table orbit-table">
-            <thead>
-                <tr>
-                    <th scope="col">@Localizer["CardsQuestion"]</th>
-                    <th scope="col">@Localizer["CardsType"]</th>
-                    <th scope="col">@Localizer["CardsOrbit"]</th>
-                    <th scope="col">@Localizer["CardsNextVisit"]</th>
-                    <th scope="col"><span class="visually-hidden">@Localizer["CardsActions"]</span></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var card in Model.Cards)
-                {
-                    <tr>
-                        <th scope="row" class="orbit-card-question">@card.Question</th>
-                        <td>@Localizer[$"CardType{card.Type}"]</td>
-                        <td class="text-nowrap">@{ OrbitDots(card); } @OrbitName(card)</td>
-                        <td>@NextVisitText(card)</td>
-                        <td class="text-end">@{ RowActions(card); }</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-
-    <ul class="orbit-list-cards d-md-none">
+    @* One card per Learn-atunity on every screen size: 1 column on phones, 2 on tablets, 3 on small and 4 on large
+       computers (§16 #62). The card type is the small label at the top, so it takes no line of its own *@
+    <ul class="orbit-list-cards orbit-card-grid">
         @foreach (var card in Model.Cards)
         {
             <li class="card orbit-list-card">
+                <p class="orbit-eyebrow">@Localizer[$"CardType{card.Type}"]</p>
                 <p class="orbit-card-question">@card.Question</p>
                 <dl>
-                    <dt>@Localizer["CardsType"]</dt>
-                    <dd>@Localizer[$"CardType{card.Type}"]</dd>
                     <dt>@Localizer["CardsOrbit"]</dt>
                     <dd>@{ OrbitDots(card); } @OrbitName(card)</dd>
                     <dt>@Localizer["CardsNextVisit"]</dt>
                     <dd>@NextVisitText(card)</dd>
                 </dl>
-                <div class="mt-3">@{ RowActions(card); }</div>
+                <div class="orbit-card-actions">@{ RowActions(card); }</div>
             </li>
         }
     </ul>

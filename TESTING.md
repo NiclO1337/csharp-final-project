@@ -220,7 +220,9 @@ app's own code.
 | Search with other letter case ("MERCURY" for "Mercury", "ÅR" for "år") | Found: SQL Server ignores case (the automated tests run on SQLite, which doesn't) | Not tested yet |
 | More than one page of cards (more than 20) | Previous / "Page 1 of 2" / Next; paging keeps the search; `?page=99` shows the last page | Not tested yet |
 | The count line under the heading | "25 Learn-atunities in orbit" (mastered cards not counted); gone while searching; "1 Learn-atunity" with one card | Not tested yet |
-| Phone width (375 px) | One card per Learn-atunity instead of the table; long questions wrap | Not tested yet |
+| Card grid at 375 / 768 / 992 / 1200 px | 1 / 2 / 3 / 4 cards per row; cards in a row are equally tall and their Edit/Delete buttons line up at the bottom; long questions wrap | Not tested yet |
+| Inside a card | The card type as a small label at the top ("Typed answer" / "Multiple choice"), the question, then Orbit (dots + orbit name) and Next visit under each other; also in Swedish ("Skriv svaret", "Flerval", "Omloppsbana", "Nästa besök") | Not tested yet |
+| Card with a screen reader | Reads the card type, the question, "Orbit" + the orbit name (not the dots), "Next visit" | Not tested yet |
 | Edit a card that is in orbit 3 | Text changes, orbit and date stay the same; card type can't be changed | Not tested yet |
 | Edit a multiple-choice card | Its options are filled in, in their order; remove one and add one → saved | Not tested yet |
 | Edit a typed-answer card | No option fields shown | Not tested yet |
