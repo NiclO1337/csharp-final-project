@@ -12,7 +12,7 @@
 
             @* No asp-action: the form posts back to this page's own address (/Cards/Edit/5), so the card id comes along.
                The form tag helper still adds the antiforgery token (X3) *@
-            <form method="post">
+            <form method="post" data-card-form>
                 @* The type can't change (R22), so it is shown as text, not posted: the server uses the stored type *@
                 <div class="mb-4">
                     <p class="form-label mb-1">@Localizer["CardAnswerType"]</p>
@@ -39,4 +39,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/card-form.js" asp-append-version="true"></script>
 }

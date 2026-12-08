@@ -693,6 +693,17 @@ p.orbit-card-question {
   padding-inline: 0.875rem;
 }
 
+/* Removing or deleting: red text and outline, transparent background (the colour is never the only sign: the
+   button text says what it does) */
+.orbit-btn-danger {
+  --bs-btn-color: var(--orbit-danger);
+  --bs-btn-border-color: var(--orbit-border-strong);
+  --bs-btn-hover-color: var(--orbit-danger);
+  --bs-btn-hover-border-color: var(--orbit-danger);
+  --bs-btn-active-color: var(--orbit-danger);
+  --bs-btn-active-border-color: var(--orbit-danger);
+}
+
 .orbit-btn-icon {
   width: 1rem;
   height: 1rem;
@@ -762,6 +773,17 @@ p.orbit-card-question {
   margin-top: 0.25rem;
   color: var(--orbit-danger);
   font-weight: 700;
+}
+
+/* A wrong-option field with its Remove button beside it */
+.orbit-option-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.orbit-option-row .form-control {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .orbit-form-actions {

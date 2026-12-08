@@ -18,10 +18,12 @@ short rulebook for *how* we work. This file is *what* we build and *why*.
 >   Landing, How it works and Privacy pages. 285 tests green.
 > - **Phase 3 in progress:** step 21 `CardService` ✅ (2026-12-06), step 22 card
 >   list ✅ (2026-12-07), 328 tests green.
-> - Steps 23a (new card form) and 23b (edit) ✅ (2026-12-07), 351 tests green.
-> - **Next: phase 3, step 23c**: `wwwroot/js/card-form.js`: show the option
->   fields only for multiple choice, Add/Remove option buttons, the question
->   character counter. Display only; without JavaScript the form keeps working.
+> - Steps 23a (new card form) and 23b (edit) ✅ (2026-12-07), 23c (card form
+>   script) ✅ (2026-12-08), 351 tests green.
+> - **Next: phase 3, step 24** (last of the phase): delete with confirmation
+>   (`POST /Cards/Delete/{id}`, antiforgery, own cards only via
+>   `CardService.DeleteAsync`; 404 for a missing or foreign card), Delete buttons
+>   on the list, README "Your cards" TODO removed. Then the phase 3 handoff.
 > - **Waiting on Niclas:** the contact section of the Privacy page (step 20c).
 >
 > Last review: 2026-12-05.
@@ -576,6 +578,7 @@ csharp-final-project/                (repo root)
 - `Controllers/Api/StudyApiController`: the two study endpoints.
 - `wwwroot/js/study.js`: fetches rounds, shows cards, posts answers, renders feedback.
 - `wwwroot/js/theme.js`: dark/light toggle + `localStorage`.
+- `wwwroot/js/card-form.js`: the card form's options (shown only for multiple choice, Add/Remove) and the question counter; display only.
 
 ---
 
@@ -1053,7 +1056,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 23 | Split into 23a–23c (2026-12-07): the wireframe's form (type pills, counter, Add/Remove option, tips) is too much for one commit | | | |
 | 23a | ✅ (2026-12-07) New card: `CardFormViewModel` (binds instead of the entity, X13; attribute rules + `IValidatableObject` for the option rules, §6), `Create` GET/POST (`CreateAsync`, redirects to the list), Create page with type pills (radio buttons), question, answer, five option fields and the tips panel with Ping; "New card" button on the list. Messages are resource keys translated by `AddDataAnnotationsLocalization` (server and client-side); `Validate` gets the localizer from the `ValidationContext`. Works without JavaScript: all five option fields show, empty ones are skipped, options are dropped for typed answers. The question/answer lengths count the text as typed (`maxlength` in the browser stops longer input anyway) | M3, X13 | Validation messages; MC rules | `add new card form` |
 | 23b | ✅ (2026-12-07) Edit page + Edit buttons on the list (table and phone cards; each link has the question as hidden text for screen readers). `EditAsync` GET/POST: a missing or foreign card → 404 (X1). The type is shown as text, not posted; the POST loads the stored card, sets its type on the model and validates again (`ModelState.Clear()` + `TryValidateModel`), so a tampered type can't skip the option rules or crash `CardService`. Option fields only for multiple-choice cards. The edit form posts back to its own address (no `asp-action`), so the id comes along. Shared partials: `_CardTextFields`, `_CardOptionFields`, `_CardTips`. `CardFormViewModel.FromCard` | M3, R22, X1 | Edit keeps orbit and date; another user's card id → 404 | `add card edit` |
-| 23c | `card-form.js`: options only for multiple choice, Add/Remove option, character counter (display only; the server still checks everything) | M3 | Works with keyboard; without JS the form still works | `add card form script` |
+| 23c | ✅ (2026-12-08) `card-form.js`: options only for multiple choice, Add/Remove option, question character counter (display only; the server still checks everything). The buttons and the counter are rendered by Razor with `hidden` and translated text, so the script has no text of its own and no limit (it uses the fields the server rendered); hooks are `data-*` attributes. Remove moves the values below up one field (filled fields always come first), clears the server's option messages (they would point at the wrong field) and moves focus to the field that took its place. The counter is linked with `aria-describedby`, not a live region (it would be read out on every key press) | M3 | Works with keyboard; without JS the form still works | `add card form script` |
 | 24 | Delete with confirmation | M3, R22 | Confirm dialog, card gone | `add card delete` |
 
 ### Phase 4 – Study

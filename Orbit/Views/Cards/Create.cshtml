@@ -10,15 +10,15 @@
             <h1>@Localizer["CardNewTitle"]</h1>
 
             @* Works without JavaScript: all option fields are shown, and the server ignores them for typed answers.
-               Showing them only for multiple choice comes with card-form.js (step 23c). *@
-            <form method="post" asp-action="Create">
+               With JavaScript, card-form.js shows them only for multiple choice. *@
+            <form method="post" asp-action="Create" data-card-form>
                 <fieldset class="mb-4" aria-describedby="type-hint">
                     <legend class="form-label">@Localizer["CardAnswerType"]</legend>
                     <div class="orbit-choice">
                         @* An explicit id on each radio: asp-for alone would give both the same id *@
-                        <input type="radio" class="btn-check" asp-for="Type" id="type-typed" value="@CardType.TypedAnswer" />
+                        <input type="radio" class="btn-check" asp-for="Type" id="type-typed" data-type-choice value="@CardType.TypedAnswer" />
                         <label class="btn btn-secondary" for="type-typed">@Localizer["CardTypeTypedAnswer"]</label>
-                        <input type="radio" class="btn-check" asp-for="Type" id="type-choice" value="@CardType.MultipleChoice" />
+                        <input type="radio" class="btn-check" asp-for="Type" id="type-choice" data-type-choice value="@CardType.MultipleChoice" />
                         <label class="btn btn-secondary" for="type-choice">@Localizer["CardTypeMultipleChoice"]</label>
                     </div>
                     <p id="type-hint" class="form-text">@Localizer["CardAnswerTypeHint"]</p>
@@ -41,4 +41,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/card-form.js" asp-append-version="true"></script>
 }

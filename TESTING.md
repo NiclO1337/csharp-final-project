@@ -225,6 +225,12 @@ Tested on the deployed site (and LocalDB during development), not only in Visual
 | Edit a card that is in orbit 3 | Text changes, orbit and date stay the same; card type can't be changed | Not tested yet |
 | Edit a multiple-choice card | Its options are filled in, in their order; remove one and add one → saved | Not tested yet |
 | Edit a typed-answer card | No option fields shown | Not tested yet |
+| New card: switch between Typed answer and Multiple choice | Wrong options appear only for multiple choice; values typed there are kept when switching back and forth | Not tested yet |
+| New card, multiple choice: Add option until five fields show | "Add option" disappears at five; focus moves to each new field | Not tested yet |
+| Fill three options, remove the middle one | The third moves up; two fields left; focus on the field that moved up; with one field left there is no Remove button | Not tested yet |
+| Type in the question | "32 / 300" counts while typing; a screen reader reads it when the field gets focus | Not tested yet |
+| Save with an option error, then Remove a field | The page comes back with the filled-in fields shown; removing clears the old messages | Not tested yet |
+| Card form with JavaScript off | All five option fields show, no Add/Remove buttons and no counter; saving still works | Not tested yet |
 | Open `/Cards/Edit/{id}` with another user's card id, and with an id that doesn't exist | 404 for both (X1) | Not tested yet |
 | Edit form: add `<input name="Type" value="TypedAnswer">` in DevTools to a multiple-choice card and empty all options | "Add at least one wrong option." (the stored type is used), no error page | Not tested yet |
 | Edit form: the page source has a hidden `__RequestVerificationToken` field | Present (X3) | Not tested yet |

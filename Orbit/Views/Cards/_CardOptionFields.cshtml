@@ -1,15 +1,23 @@
 @model CardFormViewModel
-@* The wrong options: always on the Create page (the type can still change), on the Edit page only for multiple choice *@
-<fieldset class="mb-4" aria-describedby="options-hint">
+@* The wrong options: always on the Create page (the type can still change), on the Edit page only for multiple choice.
+   card-form.js shows only the filled-in fields (at least one) and the Add/Remove buttons, which stay hidden without
+   JavaScript; then all fields show and empty ones are skipped by the server. data-shown-for: the type that needs them *@
+<fieldset class="mb-4" aria-describedby="options-hint" data-options data-shown-for="@CardType.MultipleChoice">
     <legend class="form-label">@Localizer["CardWrongOptions"]</legend>
     <p id="options-hint" class="form-text">@Localizer["CardWrongOptionsHint", CardFormViewModel.MaxWrongOptions]</p>
     @for (var i = 0; i < Model.WrongOptions.Count; i++)
     {
-        <div class="mb-2">
+        <div class="mb-2" data-option>
             <label asp-for="WrongOptions[i]" class="visually-hidden">@Localizer["CardWrongOptionLabel", i + 1]</label>
-            <input asp-for="WrongOptions[i]" class="form-control" maxlength="@CardOption.TextMaxLength" autocomplete="off" />
+            <div class="orbit-option-row">
+                <input asp-for="WrongOptions[i]" class="form-control" maxlength="@CardOption.TextMaxLength" autocomplete="off" />
+                <button type="button" class="btn btn-secondary orbit-btn-small orbit-btn-danger" data-remove-option hidden>
+                    @Localizer["Remove"]<span class="visually-hidden">: @Localizer["CardWrongOptionLabel", i + 1]</span>
+                </button>
+            </div>
             <span asp-validation-for="WrongOptions[i]" class="orbit-field-error"></span>
         </div>
     }
     <span asp-validation-for="WrongOptions" class="orbit-field-error"></span>
+    <button type="button" class="btn btn-secondary mt-2" data-add-option hidden>@Localizer["CardAddOption"]</button>
 </fieldset>

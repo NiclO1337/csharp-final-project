@@ -2,7 +2,11 @@
 @* Question and answer: the same on the Create and Edit pages *@
 <div class="mb-4">
     <label asp-for="Question" class="form-label">@Localizer["CardsQuestion"]</label>
-    <textarea asp-for="Question" class="form-control" rows="3" maxlength="@Card.QuestionMaxLength"></textarea>
+    <textarea asp-for="Question" class="form-control" rows="3" maxlength="@Card.QuestionMaxLength"
+              aria-describedby="question-counter"></textarea>
+    @* "32 / 300", filled in by card-form.js (hidden without JavaScript). Not a live region: it would be read out
+       on every key press; it is read once when the field gets focus *@
+    <p id="question-counter" class="form-text text-end mb-0" data-counter-for="Question" hidden></p>
     <span asp-validation-for="Question" class="orbit-field-error"></span>
 </div>
 

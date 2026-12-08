@@ -436,4 +436,12 @@
     <value>Åtgärder</value>
     <comment>Card list: heading of the buttons column (screen readers only)</comment>
   </data>
+  <data name="CardAddOption" xml:space="preserve">
+    <value>Lägg till alternativ</value>
+    <comment>Card form: shows one more wrong-option field (card-form.js)</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Ta bort</value>
+    <comment>Card form: removes a wrong-option field (followed by the field's name for screen readers)</comment>
+  </data>
 </root>
