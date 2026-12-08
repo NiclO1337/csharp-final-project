@@ -52,6 +52,39 @@ public class ApplicationDbContextTests
         Assert.Equal(DeleteBehavior.Cascade, foreignKey.DeleteBehavior);
     }
 
+    // §16 #66: a double submit must not answer the same card twice
+    [Fact]
+    public void Card_LastReviewedAt_IsConcurrencyToken()
+    {
+        var property = Entity(BuildModel(), typeof(Card)).FindProperty(nameof(Card.LastReviewedAt));
+
+        Assert.NotNull(property);
+        Assert.True(property.IsConcurrencyToken);
+    }
+
+    // Two requests read the same card, both answer it; only the first save may go through
+    [Fact]
+    public async Task SaveChangesAsync_CardAnsweredByTwoRequestsAtOnce_SecondThrowsAsync()
+    {
+        using var database = new TestDatabase();
+        using (var setup = database.CreateContext())
+        {
+            setup.Cards.Add(new Card { UserId = TestDatabase.UserA, Question = "Q?", Answer = "A" });
+            await setup.SaveChangesAsync();
+        }
+
+        using var first = database.CreateContext();
+        using var second = database.CreateContext();
+        var firstCopy = await first.Cards.SingleAsync();
+        var secondCopy = await second.Cards.SingleAsync();
+        firstCopy.LastReviewedAt = new DateTime(2026, 12, 8, 9, 0, 0, DateTimeKind.Utc);
+        secondCopy.LastReviewedAt = new DateTime(2026, 12, 8, 9, 0, 1, DateTimeKind.Utc);
+
+        await first.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => second.SaveChangesAsync());
+    }
+
     [Fact]
     public void ReviewLog_Owner_IsOnlyReachedThroughTheCard()
     {

@@ -407,7 +407,7 @@ Card                                                          Cards
   NextReviewDate   date (DateOnly), nullable      ← null = in the waiting room
   CreatedAt        datetime2 (UTC)
   IntroducedAt     datetime2 (UTC), nullable
-  LastReviewedAt   datetime2 (UTC), nullable
+  LastReviewedAt   datetime2 (UTC), nullable      ← concurrency token: a double submit can't answer a card twice (§16 #66)
   IsArchived       bool
   ArchivedAt       datetime2 (UTC), nullable
   Index (UserId, IsArchived, NextReviewDate)
@@ -841,6 +841,10 @@ Checked on 2026-12-01 by reading the advisories (`dotnet list package
   address they don't own. Accepted because easy sign-up for recruiters matters
   more, and we store nothing sensitive. Revisit if the app goes commercial.
 - *TODO, to be agreed:* no rate limiting beyond Identity lockout on the free tier.
+- **Opening the dashboard or study page (a GET) creates today's plan** (R11, §16 #65;
+  agreed 2026-12-08): a write on a GET. Accepted because it is idempotent: every
+  later GET that day returns the same plan, so a forged request (CSRF) can only do
+  what the user's own first visit would have done.
 
 ---
 
@@ -1083,7 +1087,11 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | # | Step | Covers | Check before committing | Suggested commit |
 |---|------|--------|-------------------------|------------------|
 | 25 | ✅ (2026-12-08) `StudyService` part 1: `GetOrCreatePlanAsync` (R11) and `GetTodayRoundAsync` (R12–R13), registered as scoped, no interface. The plan's goal counts the cards created in the last 14 app days **today included** (from 04:00 Stockholm on day −13, §16 #63), via the new `IClock.StartOf(appDay)` / `AppDay.StartInstant` (DST-tested) and `DailyGoalCalculator.AddRateWindowDays`. Introduced cards (oldest first) and the plan are saved in **one** `SaveChangesAsync`, so a failed save leaves nothing half done. **Race** (two requests create the same day's plan, §16 #64): the unique index refuses the second plan, the database rolls back its whole save (incl. the introduced cards), the service clears the change tracker and returns the plan that won; if no plan exists after the error it is rethrown. Tested with a `SaveChangesInterceptor` that saves a competing plan just before the service does (`TestDatabase.CreateContext(interceptors)`). The round: answered today = Today-mode logs on the user's cards on today's app day; due cards are loaded as `DueCard` (few columns) and picked in memory; the round's cards come back with their options in R13 order as `StudyRound(Cards, StudyProgress)`. The cards include the answer: the API's DTO must leave it out (step 27) | M5, R9–R14, X1 | Tests green | `add daily plan and rounds` |
-| 26 | `StudyService`: submit answer (R2–R7, R20, R21), one save (no hand-written transaction: with `EnableRetryOnFailure` it would need `CreateExecutionStrategy()`), practice mode (R16), bonus round + limit (R15) + tests | M4–M6, X1, X4, X11 | Tests green | `add answer handling` |
+| 26 | Split into 26a–26d (2026-12-08): answers, bonus rounds and practice are too much for one commit. Every answer is **one save** (no hand-written transaction: with `EnableRetryOnFailure` it would need `CreateExecutionStrategy()`). R7 (re-activate) is used in step 32, not here | | | |
+| 26a | ✅ (2026-12-08) `Card.LastReviewedAt` is a **concurrency token** (§16 #66): EF only saves a card when it still has the value EF read, so the second of two simultaneous answers throws `DbUpdateConcurrencyException`. Migration `MakeLastReviewedAtConcurrencyToken` is **empty** (no schema change; only the model snapshot changes). Tests: the model setting, and two contexts answering the same card on SQLite (the second save throws). Side effect: editing a card at the very moment it is answered also fails the edit; accepted (practically impossible) | X4, X11 | Tests green; `dotnet ef database update` (Niclas) | `add card concurrency token` |
+| 26b | `StudyService.SubmitAnswerAsync` in **Today** mode: the card must be the user's and due, and the mission not complete (§16 #67); R20 answer check (typed / multiple choice), `LeitnerScheduler` (R2–R6, fuzz from `IRandomSource`), timestamps from `IClock` (`LastReviewedAt`, `ArchivedAt`), a `ReviewLog` (source `Today`, `AppDate` = today), all in one save. Result: correct?, the correct answer, new orbit, next date, mastered, progress. Double submit → "already answered" (§16 #66) + tests | M4–M6, R2–R6, R20, R21, X1, X4, X11 | Tests green | `add answer handling` |
+| 26c | Bonus rounds (R15): `GetExtraRoundAsync` **lists** leftover due cards first, then the oldest waiting cards up to the remaining limit, and changes nothing (§16 #65); answering in **Extra** mode (only after the mission) introduces a waiting card at that moment and raises `ExtraNewIntroduced` in the same save; log source `Extra` + tests | M6, R15, X1 | Tests green; limit respected | `add bonus rounds` |
+| 26d | Free practice (R16): `GetPracticeRoundAsync` = 10 random mastered cards, shuffled with `IRandomSource` (§16 #69); answering in **Practice** mode checks the answer and logs source `Practice`, nothing else changes + tests | M6, R16, X1 | Tests green; card unchanged | `add free practice` |
 | 27 | `StudyApiController` (round + answer), DTOs, antiforgery, 404 for foreign cards | M6, API req., X3, X4 | Manual calls; no answer leaked in round JSON | `add study api` |
 | 28 | Study page + `study.js`: rounds of 5, typed + MC, feedback with the right answer, progress | M6, X5 | Full round on phone + keyboard only | `add study page` |
 | 29 | Round complete / mission complete screens; bonus round, free practice, "Add new cards" | M6, R15, R16 | Goal reached → choices; limit respected | `add bonus and practice rounds` |
@@ -1301,8 +1309,13 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 60 | 2026-12-08 | Deleting: a **dialog** with JavaScript (Bootstrap modal, focus starts on Cancel and goes back to the Delete button), the confirmation **page** without it (Niclas). Both post to the same action. Button icons are **Bootstrap Icons** "pencil" and "trash3" (Niclas), copied as SVG path data, not the icon font or package |
 | 61 | 2026-12-08 | Async controller actions end in `Async` too (`IndexAsync`, `CreateAsync`); MVC drops the suffix, so routes, `asp-action` and `Url.Action` use the plain name ("Index"), and `RedirectToAction` takes `"Index"`, never `nameof(IndexAsync)`. When a GET and a POST have the same parameters, the POST gets its own C# name plus `[ActionName]` (`DeleteConfirmedAsync`). A Razor local function that contains a tag helper must be async, so row links use `Url.Action`. **Razor always writes `data-*` attributes** (a null value becomes `""`; only normal attributes like `class` are left out when null), so never switch a `data-*` marker on and off with null: write it only where it belongs (bug fixed after step 24b, `TESTING.md`) |
 | 62 | 2026-12-08 | The card list shows **cards on every screen size** (no table): they are cards, so they look like cards (Niclas). 1 column on phones, 2 on tablets, 3 on small and 4 on large computers. In each card the type is an eyebrow label at the top; Orbit and Next visit stay under each other (side by side looked worse). Differs from the `your-cards.png` wireframe, which has a table |
-| 63 | 2026-12-08 | **Proposed:** R9's "cards added in the last 14 app days" = today and the 13 app days before it (from 04:00 Stockholm on day −13), counting every card the user still has, mastered ones included (deleted cards are gone and no longer count). With a plan made early in the day, today's cards hardly matter either way |
+| 63 | 2026-12-08 | (Confirmed 2026-12-08) R9's "cards added in the last 14 app days" = today and the 13 app days before it (from 04:00 Stockholm on day −13), counting every card the user still has, mastered ones included (deleted cards are gone and no longer count). With a plan made early in the day, today's cards hardly matter either way |
 | 64 | 2026-12-08 | Two requests creating the same day's plan (a second tab, a double click): no lock or hand-written transaction. The unique index `(UserId, AppDate)` is the guard; the plan and its introduced cards are one save, so the losing request's save is rolled back as a whole. The service catches `DbUpdateException`, clears the change tracker (the failed changes would otherwise be saved again by the next `SaveChanges`) and reloads the winning plan; when no plan exists the error was something else and is rethrown. Provider-neutral (no SQL Server error numbers 2601/2627), so the same code is tested on SQLite |
+| 65 | 2026-12-08 | **Bonus rounds introduce new cards when they are answered, not when the round is loaded.** `GET` round only lists the candidates (leftover due cards first, then the oldest waiting cards up to the remaining limit); the answer (`POST`, antiforgery) moves the card out of the waiting room and raises `DailyPlan.ExtraNewIntroduced` in the same save. Reason: no state changes on GET (X3), and reloading the page must not use up the bonus limit. Creating today's plan on a GET stays (R11): it is idempotent (Accepted risks, §9) |
+| 66 | 2026-12-08 | **Double submits:** `Card.LastReviewedAt` is a concurrency token (every answer changes it), so of two simultaneous answers to one card only the first is saved; the second gets `DbUpdateConcurrencyException` and the API answers **409** ("already answered"). The disabled submit button in `study.js` is only a convenience, not the protection. Empty migration (snapshot only), step 26a |
+| 67 | 2026-12-08 | **The server checks the client's `mode`, it never trusts it** (R21): *Today* = the card is due and the mission isn't complete; *Extra* = the mission is complete and the card is a leftover due card or a waiting card while the bonus limit has room; *Practice* = mastered cards only. A card that is missing, someone else's, or not answerable in that mode → **404** (X1, the same answer for all). The right card in the wrong mission state (Today after the mission is complete, Extra before) → **409**. Answers are never silently moved to another mode |
+| 68 | 2026-12-08 | Still open #5 (UTC on read) stays open: step 26 sends only `DateOnly` dates, no timestamps |
+| 69 | 2026-12-08 | Free practice (R16) picks its 10 random cards with the injected `IRandomSource` (shuffled in the service), not SQL `NEWID()`, so tests are deterministic |
 
 ### Still open – do not invent answers
 
@@ -1317,7 +1330,8 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 5. **UTC on read:** EF Core reads `datetime2` back as `DateTimeKind.Unspecified`, not
    `Utc`. Harmless while we only store timestamps; decide how to handle it (for example
    a value converter that marks them as UTC) before the first timestamp is shown or sent
-   as JSON (step 26 or 30).
+   as JSON (step 26 or 30). *2026-12-08:* step 26 sends no timestamps (only `DateOnly`
+   dates), so this stays open until a timestamp is actually shown, maybe never in the MVP.
 6. ~~**`wwwroot/js/site.js`**~~ ✅ Resolved 2026-12-05: the template's empty script and its `<script>` tag
    were removed.
 7. **`OrbitInterval` name:** since step 20c it also turns cookie lifetimes into words.

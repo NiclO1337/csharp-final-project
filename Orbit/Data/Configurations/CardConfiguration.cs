@@ -13,6 +13,10 @@ public class CardConfiguration : IEntityTypeConfiguration<Card>
         builder.Property(c => c.Question).HasMaxLength(Card.QuestionMaxLength);
         builder.Property(c => c.Answer).HasMaxLength(Card.AnswerMaxLength);
 
+        // Every answer changes LastReviewedAt, so EF saves a card only if it still has the value EF read.
+        // Two answers to the same card at once (a double submit): the second save fails instead of moving it twice
+        builder.Property(c => c.LastReviewedAt).IsConcurrencyToken();
+
         // Deleting a user deletes their cards. No navigation property: cards never need to load the user.
         builder.HasOne<IdentityUser>()
             .WithMany()
