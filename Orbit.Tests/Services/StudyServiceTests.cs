@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Time.Testing;
+using Orbit.Data;
 using Orbit.Models;
 using Orbit.Options;
 using Orbit.Services;
@@ -19,18 +20,26 @@ public sealed class StudyServiceTests : IDisposable
     // Long before the 14-day add-rate window, so these cards don't raise the goal above 10
     private static readonly DateTime _longAgo = new(2026, 10, 1, 12, 0, 0, DateTimeKind.Utc);
 
+    private static readonly IntervalFuzzer _fuzzer = new(fuzzPercent: 10, minIntervalDays: 7);
+
     private readonly TestDatabase _database = new();
     private readonly FakeTimeProvider _time = new(_now);
 
+    // 0.5 → fuzz factor 1.0, so intervals are exactly the configured days unless a test changes it
+    private FixedRandomSource _random = new(0.5);
+
     public void Dispose() => _database.Dispose();
 
-    // The settings from appsettings.json: goal 10–50 over 14 days, rounds of 5 (up to 7)
+    // The settings from appsettings.json: goal 10–50 over 14 days, rounds of 5 (up to 7), orbits 1-3-7-14-30-90 days
     private StudyService CreateService(params IInterceptor[] interceptors) =>
         new(
             _database.CreateContext(interceptors),
             new AppClock(_time, OptionsFactory.Create(new TimeOptions { TimeZoneId = "Europe/Stockholm", DayStartHour = 4 })),
+            _random,
             new DailyGoalCalculator(minGoal: 10, maxGoal: 50, addRateWindowDays: 14, roundSize: 5, reviewsPerNewCard: 10),
-            new ReviewQueue(roundSize: 5, mergeRemainderUpTo: 2));
+            new ReviewQueue(roundSize: 5, mergeRemainderUpTo: 2),
+            new LeitnerScheduler([1, 3, 7, 14, 30, 90], reactivateBox: 2, _fuzzer),
+            _fuzzer);
 
     private static Card NewCard(
         string userId = TestDatabase.UserA,
@@ -73,6 +82,15 @@ public sealed class StudyServiceTests : IDisposable
         using var context = _database.CreateContext();
         return await context.Cards.SingleAsync(c => c.Id == card.Id);
     }
+
+    private async Task<List<ReviewLog>> LoadLogsAsync()
+    {
+        using var context = _database.CreateContext();
+        return await context.ReviewLogs.ToListAsync();
+    }
+
+    private Task<AnswerOutcome> AnswerAsync(Card card, string answer, params IInterceptor[] interceptors) =>
+        CreateService(interceptors).SubmitTodayAnswerAsync(TestDatabase.UserA, card.Id, answer, CancellationToken.None);
 
     private async Task<List<DailyPlan>> LoadPlansAsync()
     {
@@ -211,12 +229,8 @@ public sealed class StudyServiceTests : IDisposable
     {
         var waiting = WaitingCards(3);
         await SaveAsync(waiting);
-        var otherRequest = new SaveFirstInterceptor(_database, new DailyPlan
-        {
-            UserId = TestDatabase.UserA,
-            AppDate = _today,
-            Goal = 25,
-        });
+        var otherRequest = new OtherRequestSavesFirst(_database, other =>
+            other.DailyPlans.Add(new DailyPlan { UserId = TestDatabase.UserA, AppDate = _today, Goal = 25 }));
 
         var plan = await CreateService(otherRequest).GetOrCreatePlanAsync(TestDatabase.UserA, CancellationToken.None);
 
@@ -331,8 +345,198 @@ public sealed class StudyServiceTests : IDisposable
         Assert.Empty(round.Cards);
     }
 
-    /// <summary>Saves the given plan through another context just before the service saves, once.</summary>
-    private sealed class SaveFirstInterceptor(TestDatabase database, DailyPlan otherPlan) : SaveChangesInterceptor
+    // R2 + R20: "  the SUN! " is the same answer as "The Sun"; orbit 1 → 2, back in 7 days
+    [Fact]
+    public async Task SubmitTodayAnswerAsync_CorrectTypedAnswer_MovesUpOneOrbitAndLogsAsync()
+    {
+        var card = NewCard(due: _today, box: 1);
+        card.Answer = "The Sun";
+        await SaveAsync(card);
+
+        var outcome = await AnswerAsync(card, "  the SUN! ");
+
+        var answered = Assert.IsType<AnswerOutcome.Answered>(outcome);
+        Assert.True(answered.IsCorrect);
+        Assert.Equal("The Sun", answered.CorrectAnswer);
+        Assert.Equal(2, answered.Box);
+        Assert.Equal(_today.AddDays(7), answered.NextReviewDate);
+        Assert.False(answered.IsMastered);
+
+        var saved = await LoadAsync(card);
+        Assert.Equal(2, saved.Box);
+        Assert.Equal(_today.AddDays(7), saved.NextReviewDate);
+        Assert.Equal(_now.UtcDateTime, saved.LastReviewedAt);
+
+        var log = Assert.Single(await LoadLogsAsync());
+        Assert.Equal(card.Id, log.CardId);
+        Assert.True(log.WasCorrect);
+        Assert.Equal(1, log.BoxBefore);
+        Assert.Equal(2, log.BoxAfter);
+        Assert.Equal(ReviewSource.Today, log.Source);
+        Assert.Equal(_today, log.AppDate);
+        Assert.Equal(_now.UtcDateTime, log.AnsweredAt);
+    }
+
+    // R8: random 0 → factor 0.9; orbit 2 → 3 waits 14 × 0.9 = 12.6 → 13 days
+    [Fact]
+    public async Task SubmitTodayAnswerAsync_CorrectIntoLongOrbit_FuzzesIntervalAsync()
+    {
+        _random = new FixedRandomSource(0);
+        var card = NewCard(due: _today, box: 2);
+        await SaveAsync(card);
+
+        var outcome = await AnswerAsync(card, "Answer");
+
+        Assert.Equal(_today.AddDays(13), Assert.IsType<AnswerOutcome.Answered>(outcome).NextReviewDate);
+    }
+
+    // R4: orbit 4 → 3, relearning, back tomorrow; the feedback still gets the right answer
+    [Fact]
+    public async Task SubmitTodayAnswerAsync_WrongAnswer_MovesDownAndComesBackTomorrowAsync()
+    {
+        var card = NewCard(due: _today, box: 4);
+        await SaveAsync(card);
+
+        var outcome = await AnswerAsync(card, "Something else");
+
+        var answered = Assert.IsType<AnswerOutcome.Answered>(outcome);
+        Assert.False(answered.IsCorrect);
+        Assert.Equal("Answer", answered.CorrectAnswer);
+        var saved = await LoadAsync(card);
+        Assert.Equal(3, saved.Box);
+        Assert.True(saved.IsRelearning);
+        Assert.Equal(_today.AddDays(1), saved.NextReviewDate);
+        Assert.False(Assert.Single(await LoadLogsAsync()).WasCorrect);
+    }
+
+    // R3: correct in the last orbit → a star in the Constellation, with no due date (§16 #46)
+    [Fact]
+    public async Task SubmitTodayAnswerAsync_CorrectInLastOrbit_MastersCardAsync()
+    {
+        var card = NewCard(due: _today, box: 5);
+        await SaveAsync(card);
+
+        var outcome = await AnswerAsync(card, "Answer");
+
+        var answered = Assert.IsType<AnswerOutcome.Answered>(outcome);
+        Assert.True(answered.IsMastered);
+        Assert.Null(answered.NextReviewDate);
+        var saved = await LoadAsync(card);
+        Assert.True(saved.IsArchived);
+        Assert.Equal(_now.UtcDateTime, saved.ArchivedAt);
+        Assert.Null(saved.NextReviewDate);
+    }
+
+    // R20: multiple choice compares the chosen option exactly
+    [Theory]
+    [InlineData("Mars", true)]
+    [InlineData("Venus", false)]
+    [InlineData("mars", false)]
+    public async Task SubmitTodayAnswerAsync_MultipleChoice_ChecksChosenOptionAsync(string chosen, bool expectedCorrect)
+    {
+        var card = NewCard(due: _today);
+        card.Type = CardType.MultipleChoice;
+        card.Answer = "Mars";
+        card.Options.Add(new CardOption { Text = "Venus" });
+        await SaveAsync(card);
+
+        var outcome = await AnswerAsync(card, chosen);
+
+        Assert.Equal(expectedCorrect, Assert.IsType<AnswerOutcome.Answered>(outcome).IsCorrect);
+    }
+
+    // 3 due, nothing answered → after one answer: 1 answered, 2 left
+    [Fact]
+    public async Task SubmitTodayAnswerAsync_Answered_ReturnsProgressAfterAnswerAsync()
+    {
+        var due = DueCards(3);
+        await SaveAsync(due);
+
+        var outcome = await AnswerAsync(due[0], "Answer");
+
+        Assert.Equal(
+            new StudyProgress(Goal: 10, AnsweredToday: 1, Remaining: 2),
+            Assert.IsType<AnswerOutcome.Answered>(outcome).Progress);
+    }
+
+    public static TheoryData<string, Card> NotAnswerableToday => new()
+    {
+        { "someone else's card", NewCard(TestDatabase.UserB, due: _today) },
+        { "due tomorrow", NewCard(due: _today.AddDays(1)) },
+        { "in the waiting room", NewCard() },
+        { "mastered", NewCard(isArchived: true) },
+    };
+
+    // X1 + §16 #67: all look like a missing card, and nothing is changed or logged.
+    // Today's plan already exists, so the waiting card isn't introduced by the answer's plan check (R11)
+    [Theory]
+    [MemberData(nameof(NotAnswerableToday))]
+    public async Task SubmitTodayAnswerAsync_CardNotAnswerableToday_ReturnsNotFoundAsync(string reason, Card card)
+    {
+        await SaveAsync(card, new DailyPlan { UserId = TestDatabase.UserA, AppDate = _today, Goal = 10 });
+
+        var outcome = await AnswerAsync(card, "Answer");
+
+        Assert.True(outcome is AnswerOutcome.CardNotFound, reason);
+        var saved = await LoadAsync(card);
+        Assert.Equal(card.Box, saved.Box);
+        Assert.Equal(card.NextReviewDate, saved.NextReviewDate);
+        Assert.Null(saved.LastReviewedAt);
+        Assert.Empty(await LoadLogsAsync());
+    }
+
+    [Fact]
+    public async Task SubmitTodayAnswerAsync_CardDoesNotExist_ReturnsNotFoundAsync()
+    {
+        var outcome = await CreateService().SubmitTodayAnswerAsync(
+            TestDatabase.UserA, cardId: 999, "Answer", CancellationToken.None);
+
+        Assert.IsType<AnswerOutcome.CardNotFound>(outcome);
+    }
+
+    // §16 #67: a leftover due card after the goal belongs to a bonus round, not to today's mission
+    [Fact]
+    public async Task SubmitTodayAnswerAsync_MissionComplete_ChangesNothingAsync()
+    {
+        var due = DueCards(11);
+        await SaveAsync(due);
+        await SaveAsync([.. due.Take(10).Select(card => Log(card, _today))]);
+        var leftover = due[10];
+
+        var outcome = await AnswerAsync(leftover, "Answer");
+
+        Assert.IsType<AnswerOutcome.MissionComplete>(outcome);
+        Assert.Null((await LoadAsync(leftover)).LastReviewedAt);
+        Assert.Equal(10, (await LoadLogsAsync()).Count);
+    }
+
+    // §16 #66: a double submit. Both requests read the card as due; the other one saves first
+    [Fact]
+    public async Task SubmitTodayAnswerAsync_OtherRequestAnsweredFirst_ReturnsAlreadyAnsweredAsync()
+    {
+        var card = NewCard(due: _today, box: 1);
+        // The plan exists, so the answer is the service's first save
+        await SaveAsync(card, new DailyPlan { UserId = TestDatabase.UserA, AppDate = _today, Goal = 10 });
+        var otherRequest = new OtherRequestSavesFirst(_database, other =>
+        {
+            var copy = other.Cards.Single(c => c.Id == card.Id);
+            copy.Box = 2;
+            copy.LastReviewedAt = _now.UtcDateTime.AddSeconds(-1);
+        });
+
+        var outcome = await AnswerAsync(card, "Answer", otherRequest);
+
+        Assert.IsType<AnswerOutcome.AlreadyAnswered>(outcome);
+        Assert.Equal(2, (await LoadAsync(card)).Box);
+        Assert.Empty(await LoadLogsAsync());
+    }
+
+    /// <summary>
+    /// Plays another request that saves just before the service does (once): <c>otherRequest</c> changes a
+    /// second context, which is then saved.
+    /// </summary>
+    private sealed class OtherRequestSavesFirst(TestDatabase database, Action<ApplicationDbContext> otherRequest)
+        : SaveChangesInterceptor
     {
         private bool _done;
 
@@ -343,7 +547,7 @@ public sealed class StudyServiceTests : IDisposable
             {
                 _done = true;
                 using var other = database.CreateContext();
-                other.DailyPlans.Add(otherPlan);
+                otherRequest(other);
                 await other.SaveChangesAsync(cancellationToken);
             }
 

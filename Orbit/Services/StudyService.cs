@@ -6,12 +6,18 @@ using Orbit.Services.Scheduling;
 namespace Orbit.Services;
 
 /// <summary>
-/// Studying (M4–M6): today's plan and the rounds of today's mission. Loads and saves through the DbContext and
+/// Studying (M4–M6): today's plan, the rounds of today's mission and the answers to them. Loads and saves through the DbContext and
 /// leaves the rules to the pure classes in Services/Scheduling. Every query filters on <c>userId</c>, which the
 /// caller takes from the logged-in user, never from the request (X1).
 /// </summary>
 public sealed class StudyService(
-    ApplicationDbContext db, IClock clock, DailyGoalCalculator goalCalculator, ReviewQueue reviewQueue)
+    ApplicationDbContext db,
+    IClock clock,
+    IRandomSource random,
+    DailyGoalCalculator goalCalculator,
+    ReviewQueue reviewQueue,
+    LeitnerScheduler scheduler,
+    IntervalFuzzer fuzzer)
 {
     /// <summary>
     /// R11: today's plan. The first call on an app day fixes the goal and moves new cards out of the waiting
@@ -56,11 +62,7 @@ public sealed class StudyService(
         var plan = await GetOrCreatePlanAsync(userId, cancellationToken);
         var today = plan.AppDate;
 
-        var answeredToday = await db.ReviewLogs.CountAsync(
-            log => log.AppDate == today
-                && log.Source == ReviewSource.Today
-                && db.Cards.Any(card => card.Id == log.CardId && card.UserId == userId),
-            cancellationToken);
+        var answeredToday = await CountAnsweredTodayAsync(userId, today, cancellationToken);
 
         // Only the columns the priority order needs (R13); the round is picked in memory
         var dueCards = await DueCards(userId, today)
@@ -81,6 +83,97 @@ public sealed class StudyService(
 
         return new StudyRound(round, new StudyProgress(plan.Goal, answeredToday, remaining));
     }
+
+    /// <summary>
+    /// Checks and saves an answer to a card in today's mission (R2–R6, R20, R21). The card must be the user's and
+    /// due, and the mission not complete yet (§16 #67). The card, its new schedule and the log are one save (X11).
+    /// </summary>
+    /// <param name="answer">Typed text, or the chosen option's text. Never empty: the API rejects that first (R20).</param>
+    public async Task<AnswerOutcome> SubmitTodayAnswerAsync(
+        string userId, int cardId, string answer, CancellationToken cancellationToken)
+    {
+        var plan = await GetOrCreatePlanAsync(userId, cancellationToken);
+        var today = plan.AppDate;
+
+        // Tracked, so the changes below are saved
+        var card = await DueCards(userId, today).SingleOrDefaultAsync(c => c.Id == cardId, cancellationToken);
+        if (card is null)
+        {
+            return new AnswerOutcome.CardNotFound();
+        }
+
+        var answeredBefore = await CountAnsweredTodayAsync(userId, today, cancellationToken);
+        var dueBefore = await DueCards(userId, today).CountAsync(cancellationToken);
+        if (ReviewQueue.RemainingToday(plan.Goal, answeredBefore, dueBefore) == 0)
+        {
+            return new AnswerOutcome.MissionComplete();
+        }
+
+        var isCorrect = card.Type == CardType.MultipleChoice
+            ? AnswerChecker.IsCorrectChoice(answer, card.Answer)
+            : AnswerChecker.IsCorrectTyped(answer, card.Answer);
+        var boxBefore = card.Box;
+        ApplyAnswer(card, isCorrect, today);
+        db.ReviewLogs.Add(new ReviewLog
+        {
+            CardId = card.Id,
+            AnsweredAt = clock.UtcNow.UtcDateTime,
+            AppDate = today,
+            WasCorrect = isCorrect,
+            BoxBefore = boxBefore,
+            BoxAfter = card.Box,
+            Source = ReviewSource.Today,
+        });
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // LastReviewedAt changed since we read the card: another request answered it first. Nothing of ours
+            // was saved; forget it so a later save in this request doesn't try again
+            db.ChangeTracker.Clear();
+            return new AnswerOutcome.AlreadyAnswered();
+        }
+
+        var answeredAfter = await CountAnsweredTodayAsync(userId, today, cancellationToken);
+        var dueAfter = await DueCards(userId, today).CountAsync(cancellationToken);
+        var progress = new StudyProgress(
+            plan.Goal, answeredAfter, ReviewQueue.RemainingToday(plan.Goal, answeredAfter, dueAfter));
+
+        return new AnswerOutcome.Answered(
+            isCorrect, card.Answer, card.Box, card.NextReviewDate, card.IsArchived, progress);
+    }
+
+    // The Leitner rules decide the new schedule; the clock gives the timestamps (§7: LeitnerScheduler)
+    private void ApplyAnswer(Card card, bool isCorrect, DateOnly today)
+    {
+        var next = scheduler.ApplyAnswer(
+            new CardSchedule(card.Box, card.IsRelearning, card.NextReviewDate, card.IsArchived),
+            isCorrect,
+            today,
+            fuzzer.FactorFrom(random.NextDouble()));
+
+        var now = clock.UtcNow.UtcDateTime;
+        card.Box = next.Box;
+        card.IsRelearning = next.IsRelearning;
+        card.NextReviewDate = next.NextReviewDate;
+        card.LastReviewedAt = now;
+        if (next.IsArchived)
+        {
+            card.IsArchived = true;
+            card.ArchivedAt = now;
+        }
+    }
+
+    // Answers in Today mode on the user's cards; bonus rounds and practice don't count toward the mission (R12)
+    private Task<int> CountAnsweredTodayAsync(string userId, DateOnly today, CancellationToken cancellationToken) =>
+        db.ReviewLogs.CountAsync(
+            log => log.AppDate == today
+                && log.Source == ReviewSource.Today
+                && db.Cards.Any(card => card.Id == log.CardId && card.UserId == userId),
+            cancellationToken);
 
     private Task<DailyPlan?> FindPlanAsync(string userId, DateOnly today, CancellationToken cancellationToken) =>
         db.DailyPlans.SingleOrDefaultAsync(plan => plan.UserId == userId && plan.AppDate == today, cancellationToken);
