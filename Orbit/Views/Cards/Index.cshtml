@@ -9,27 +9,31 @@
     string NextVisitText(CardListItem card) =>
         Localizer[$"NextVisit{card.NextVisit.Kind}", card.NextVisit.Days];
 
-    // Edit and Delete on every row. The question, hidden from sight, tells screen-reader users which card each link is
-    // for. Url.Action instead of asp-action: a local function with a tag helper inside would have to be async.
-    // data-question is only set on Delete (Razor leaves out an attribute whose value is null): delete-dialog.js shows it
-    void RowLink(CardListItem card, string action, string label, string iconPath, string extraClass = "", bool opensDeleteDialog = false)
+    // The inside of the Edit and Delete buttons: icon and label. The question, hidden from sight, tells screen-reader
+    // users which card each button is for
+    void RowLinkContent(CardListItem card, string label, string iconPath)
     {
-        <a class="btn btn-secondary orbit-btn-small @extraClass" href="@Url.Action(action, new { id = card.Id })"
-           data-delete-link="@(opensDeleteDialog ? "" : null)" data-question="@(opensDeleteDialog ? card.Question : null)">
-            <svg class="orbit-btn-icon" viewBox="@BootstrapIcons.ViewBox" aria-hidden="true" focusable="false">
-                <path d="@iconPath" />
-            </svg>
-            @label<span class="visually-hidden">: @card.Question</span>
-        </a>
+        <svg class="orbit-btn-icon" viewBox="@BootstrapIcons.ViewBox" aria-hidden="true" focusable="false">
+            <path d="@iconPath" />
+        </svg>
+        @label<span class="visually-hidden">: @card.Question</span>
     }
 
+    // Url.Action instead of asp-action: a local function with a tag helper inside would have to be async.
+    // The data-* attributes are written out on the Delete link only: Razor always writes a data-* attribute, even when
+    // its value is null (unlike class or href), so it can't be switched on and off with a null value
     void RowActions(CardListItem card)
     {
         <div class="orbit-row-actions">
-            @{ RowLink(card, "Edit", Localizer["Edit"], BootstrapIcons.Pencil); }
-            @* Without JavaScript: opens the confirmation page. With it: the dialog below. Nothing is deleted until the
-               confirm button is pressed *@
-            @{ RowLink(card, "Delete", Localizer["Delete"], BootstrapIcons.Trash3, "orbit-btn-danger", opensDeleteDialog: true); }
+            <a class="btn btn-secondary orbit-btn-small" href="@Url.Action("Edit", new { id = card.Id })">
+                @{ RowLinkContent(card, Localizer["Edit"], BootstrapIcons.Pencil); }
+            </a>
+            @* Without JavaScript: opens the confirmation page. With it: the dialog below (delete-dialog.js). Nothing is
+               deleted until the confirm button is pressed *@
+            <a class="btn btn-secondary orbit-btn-small orbit-btn-danger" href="@Url.Action("Delete", new { id = card.Id })"
+               data-delete-link data-question="@card.Question">
+                @{ RowLinkContent(card, Localizer["Delete"], BootstrapIcons.Trash3); }
+            </a>
         </div>
     }
 

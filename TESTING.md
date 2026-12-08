@@ -244,6 +244,7 @@ app's own code.
 | Delete with JavaScript off | The confirmation page opens instead, and works the same | Not tested yet |
 | Delete dialog: a question with `<b>bold</b>` in it | Shown as plain text in the dialog (X5) | Not tested yet |
 | Edit and Delete icons | Pencil and trash can (Bootstrap Icons) in the button colour, both themes | Not tested yet |
+| Edit on a row, with JavaScript on | Opens the edit page, never the delete dialog (bug fixed after step 24b) | Not tested yet |
 
 ### Study session
 
@@ -502,6 +503,14 @@ TODO: findings and what was done about them. A finding that was fixed also goes 
 ### Fixed bugs
 
 One entry per bug: what happened, why, and how it was fixed.
+
+- **Edit opened the delete dialog** (step 24b, found by Niclas in the browser). The row links
+  shared one Razor function that switched the dialog's `data-delete-link` attribute on with `""`
+  and off with `null`. Razor leaves out a normal attribute (`class`, `href`) whose value is null,
+  but **always writes `data-*` attributes**, so Edit also got `data-delete-link=""` and the script
+  (which looks for the attribute) caught its clicks. Confirmed in the C# that Razor generates
+  (`EmitCompilerGeneratedFiles`). Fixed by writing the data attributes out on the Delete link only;
+  the two links share just their inside (icon, label, hidden question).
 
 - **A pasted question was cut off without a word** (step 23d, found while reviewing 23c). The
   browser's `maxlength` silently drops everything after 300 characters when you paste, so the end
