@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Orbit.Services;
 using Orbit.ViewModels;
 
@@ -15,18 +16,32 @@ public class AnswerResponseTests
         var response = AnswerResponse.From(answered);
 
         Assert.Equal(
-            new AnswerResponse(true, "Mars", Orbit: 3, new DateOnly(2026, 12, 23), Mastered: false, progress),
+            new AnswerResponse(true, "Mars", Orbit: 3, new DateOnly(2026, 12, 23), NewlyMastered: false, progress),
             response);
     }
 
-    // R16: practice changes nothing, so there is no orbit, date, star or mission progress to report
+    // R3: the study page celebrates a new star when it reads "newlyMastered": true
+    [Fact]
+    public void From_AnsweredIntoConstellation_WritesNewlyMasteredInJson()
+    {
+        var answered = new AnswerOutcome.Answered(
+            IsCorrect: true, CorrectAnswer: "Mars", Box: 5, NextReviewDate: null, IsMastered: true,
+            new StudyProgress(Goal: 10, AnsweredToday: 1, Remaining: 9));
+
+        var json = JsonSerializer.Serialize(AnswerResponse.From(answered), JsonSerializerOptions.Web);
+
+        using var document = JsonDocument.Parse(json);
+        Assert.True(document.RootElement.GetProperty("newlyMastered").GetBoolean());
+    }
+
+    // R16: practice changes nothing, so there is no orbit, date, new star or mission progress to report
     [Fact]
     public void From_Practiced_HasOnlyVerdictAndCorrectAnswer()
     {
         var response = AnswerResponse.From(new AnswerOutcome.Practiced(IsCorrect: false, CorrectAnswer: "Mars"));
 
         Assert.Equal(
-            new AnswerResponse(false, "Mars", Orbit: null, NextReviewDate: null, Mastered: false, Progress: null),
+            new AnswerResponse(false, "Mars", Orbit: null, NextReviewDate: null, NewlyMastered: false, Progress: null),
             response);
     }
 }

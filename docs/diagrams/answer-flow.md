@@ -43,7 +43,7 @@ sequenceDiagram
             API-->>JS: 409
         else
             S-->>API: Answered / Practiced (+ progress)
-            API-->>JS: 200 {correct, correctAnswer, orbit, nextReviewDate, mastered, progress}
+            API-->>JS: 200 {correct, correctAnswer, orbit, nextReviewDate, newlyMastered, progress}
             JS-->>U: feedback, Ping mood, progress ring
         end
     end
