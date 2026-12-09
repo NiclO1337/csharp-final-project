@@ -15,25 +15,37 @@ sequenceDiagram
     participant DB as ApplicationDbContext
 
     U->>JS: types answer, presses Enter
-    Note over JS: empty answer → button disabled, nothing sent (R20)
-    JS->>API: POST /api/study/answer {cardId, mode, answer} + antiforgery token
-    API->>API: [Authorize], validate model (400 if invalid)
-    API->>S: SubmitAnswerAsync(userId from login, cardId, mode, answer)
-    S->>DB: load card WHERE Id = cardId AND UserId = userId
-    alt not found / not own card / not due in this mode
-        S-->>API: NotFound
+    Note over JS: empty answer → button disabled, nothing sent (R20)<br/>button also disabled while sending
+    JS->>API: POST /api/study/answer {cardId, mode, answer}<br/>+ RequestVerificationToken header
+    API->>API: [Authorize] (401), [ValidateAntiForgeryToken] (400),<br/>validate mode + answer (400)
+    API->>S: Submit{Today|Extra|Practice}AnswerAsync(userId from login, cardId, answer)
+    S->>DB: load card WHERE Id = cardId AND UserId = userId<br/>AND answerable in this mode
+    alt not found / not own card / not answerable in this mode
+        S-->>API: CardNotFound
         API-->>JS: 404
+    else mission state doesn't fit the mode
+        S-->>API: MissionComplete / MissionNotComplete
+        API-->>JS: 409
     else
-        S->>P: AnswerChecker.Check(answer, card)
+        S->>P: AnswerChecker (R20)
         P-->>S: correct / wrong
-        S->>P: LeitnerScheduler.Apply(state, correct, today, fuzzFactor)
-        P-->>S: new orbit, relearning, next date, archived?
-        Note over S,P: Practice mode skips Apply (R16)
-        S->>DB: update card + add ReviewLog (AppDate snapshot, Source)
-        S->>DB: SaveChangesAsync
-        S-->>API: AnswerResult + progress
-        API-->>JS: 200 {correct, correctAnswer, orbit, nextReviewDate, mastered, progress}
-        JS-->>U: feedback, Ping mood, progress ring
+        alt Today or Extra
+            S->>P: LeitnerScheduler.ApplyAnswer(schedule, correct, today, fuzzFactor)
+            P-->>S: new orbit, relearning, next date, archived?
+            S->>DB: update card (+ introduce a waiting card in Extra) + add ReviewLog
+        else Practice (R16)
+            S->>DB: add ReviewLog only, the card doesn't change
+        end
+        S->>DB: SaveChangesAsync (one save)
+        alt another request answered the card first (LastReviewedAt changed)
+            DB-->>S: DbUpdateConcurrencyException
+            S-->>API: AlreadyAnswered
+            API-->>JS: 409
+        else
+            S-->>API: Answered / Practiced (+ progress)
+            API-->>JS: 200 {correct, correctAnswer, orbit, nextReviewDate, mastered, progress}
+            JS-->>U: feedback, Ping mood, progress ring
+        end
     end
 ```
 
@@ -42,3 +54,6 @@ sequenceDiagram
   **into** the pure scheduler, so tests can fix them.
 - Another user's card and a card that doesn't exist both return **404**, so the API
   never reveals which card ids exist.
+- `AnswerOutcome` is a C# 15 `closed` record: the API's `switch` over it has no default arm, and
+  the compiler warns if a new case isn't mapped to a status code.
+- A 409 tells `study.js` to load the next round (§16 #66, #67).

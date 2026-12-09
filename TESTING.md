@@ -22,6 +22,7 @@
     * [Register, log in and log out](#register-log-in-and-log-out)
     * [Try the demo](#try-the-demo)
     * [Cards](#cards)
+    * [Study API](#study-api)
     * [Study session](#study-session)
     * [Today's mission and bonus rounds](#todays-mission-and-bonus-rounds)
     * [Dashboard](#dashboard)
@@ -247,6 +248,38 @@ app's own code.
 | Delete dialog: a question with `<b>bold</b>` in it | Shown as plain text in the dialog (X5) | Not tested yet |
 | Edit and Delete icons | Pencil and trash can (Bootstrap Icons) in the button colour, both themes | Not tested yet |
 | Edit on a row, with JavaScript on | Opens the edit page, never the delete dialog (bug fixed after step 24b) | Not tested yet |
+
+### Study API
+
+The JSON endpoints the study page uses (step 27), tested before the page exists. GET requests can be opened
+in the address bar. For POST, open `/Cards` while logged in (its delete dialog has an antiforgery token),
+then run this in the browser console (DevTools → Console), changing the card id, mode and answer:
+
+```js
+const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+const response = await fetch('/api/study/answer', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
+    body: JSON.stringify({ cardId: 1, mode: 'today', answer: 'Mercury' }),
+});
+console.log(response.status, await response.text());
+```
+
+| Action | Expected result | Result |
+|--------|-----------------|--------|
+| Open `/api/study/round?mode=today` | JSON: up to 5 (7) cards with `id`, `type`, `question`, `options`; `progress` with `goal`, `answeredToday`, `remaining`, `isMissionComplete` | Not tested yet |
+| Look for the answers in that JSON | Typed cards have `options: []`; a multiple-choice answer only appears mixed in among its options; no `answer`, `userId`, orbit or dates (X4) | Not tested yet |
+| Reload the multiple-choice round a few times | The options come in a different order | Not tested yet |
+| Open `/api/study/round?mode=extra` before the mission is complete | 409 | Not tested yet |
+| Open `/api/study/round?mode=practice` | Up to 10 mastered cards (empty list if there are none), `progress: null` | Not tested yet |
+| Open `/api/study/round?mode=bonus`, `?mode=Today`, `?mode=0` and no mode | 400 for all | Not tested yet |
+| Open `/api/study/round?mode=today` logged out | 401, not the login page (an `[ApiController]` endpoint, .NET 10+) | Not tested yet |
+| POST a right answer for a card in the round | 200: `correct: true`, `correctAnswer`, `orbit` one higher, `nextReviewDate`, `progress.answeredToday` up by one; `/Cards` shows the new orbit | Not tested yet |
+| POST the same request again | 404 (the card isn't due any more) | Not tested yet |
+| POST with `answer: '   '` | 400 "Write an answer first."; nothing changed (R20) | Not tested yet |
+| POST another user's card id | 404 (X1) | Not tested yet |
+| POST without the `RequestVerificationToken` header | 400, nothing changed (X3) | Not tested yet |
+| POST with extra fields (`"box": 5, "userId": "x", "correct": true`) | Ignored; the server's result is used (X4) | Not tested yet |
 
 ### Study session
 

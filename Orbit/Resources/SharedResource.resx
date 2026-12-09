@@ -460,4 +460,12 @@
     <value>Close</value>
     <comment>Dialogs: the × button (screen readers)</comment>
   </data>
+  <data name="StudyAnswerRequired" xml:space="preserve">
+    <value>Write an answer first.</value>
+    <comment>Study API: validation, the answer is empty or only spaces (R20); not counted</comment>
+  </data>
+  <data name="StudyModeUnknown" xml:space="preserve">
+    <value>Unknown study mode.</value>
+    <comment>Study API: validation, mode is not today/extra/practice (only a broken or tampered request)</comment>
+  </data>
 </root>
