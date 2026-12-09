@@ -531,6 +531,180 @@ public sealed class StudyServiceTests : IDisposable
         Assert.Empty(await LoadLogsAsync());
     }
 
+    // Today's plan (goal 10) and 10 answers in Today mode on cards that aren't due again yet: the mission is complete
+    private async Task CompleteMissionAsync(int extraNewIntroduced = 0)
+    {
+        var answered = Enumerable.Range(0, 10).Select(_ => NewCard(due: _today.AddDays(3), box: 1)).ToArray();
+        await SaveAsync(
+        [
+            .. answered,
+            new DailyPlan { UserId = TestDatabase.UserA, AppDate = _today, Goal = 10, ExtraNewIntroduced = extraNewIntroduced },
+        ]);
+        await SaveAsync([.. answered.Select(card => Log(card, _today))]);
+    }
+
+    private Task<AnswerOutcome> AnswerExtraAsync(Card card, string answer = "Answer") =>
+        CreateService().SubmitExtraAnswerAsync(TestDatabase.UserA, card.Id, answer, CancellationToken.None);
+
+    [Fact]
+    public async Task GetExtraRoundAsync_MissionNotComplete_ReturnsEmptyRoundAsync()
+    {
+        await SaveAsync(DueCards(3));
+
+        var round = await CreateService().GetExtraRoundAsync(TestDatabase.UserA, CancellationToken.None);
+
+        Assert.Empty(round.Cards);
+        Assert.False(round.Progress.IsMissionComplete);
+    }
+
+    // R15: leftovers first (R13 order), then waiting cards oldest first. 2 + 5 (the limit at goal 10) = 7 → one round.
+    // Loading the round changes nothing (§16 #65)
+    [Fact]
+    public async Task GetExtraRoundAsync_LeftoversAndWaitingCards_ServesLeftoversFirstAsync()
+    {
+        await CompleteMissionAsync();
+        var leftover = NewCard(due: _today);
+        var relearning = NewCard(due: _today, box: 1, isRelearning: true);
+        var waiting = WaitingCards(6);
+        await SaveAsync([leftover, relearning, .. waiting.Reverse()]);
+
+        var round = await CreateService().GetExtraRoundAsync(TestDatabase.UserA, CancellationToken.None);
+
+        Assert.Equal(
+            [relearning.Id, leftover.Id, .. waiting[..5].Select(c => c.Id)],
+            round.Cards.Select(c => c.Id));
+        Assert.True(round.Progress.IsMissionComplete);
+        Assert.Null((await LoadAsync(waiting[0])).NextReviewDate);
+        Assert.Equal(0, Assert.Single(await LoadPlansAsync()).ExtraNewIntroduced);
+    }
+
+    // R15: goal 10 → at most 5 new cards in bonus rounds per day, already used
+    [Fact]
+    public async Task GetExtraRoundAsync_NewCardLimitUsed_ServesOnlyLeftoversAsync()
+    {
+        await CompleteMissionAsync(extraNewIntroduced: 5);
+        var leftover = NewCard(due: _today);
+        await SaveAsync([leftover, .. WaitingCards(3)]);
+
+        var round = await CreateService().GetExtraRoundAsync(TestDatabase.UserA, CancellationToken.None);
+
+        Assert.Equal([leftover.Id], round.Cards.Select(c => c.Id));
+    }
+
+    // R12 also applies to bonus rounds: 12 → a round of 5
+    [Fact]
+    public async Task GetExtraRoundAsync_ManyLeftovers_ServesFullRoundAsync()
+    {
+        await CompleteMissionAsync();
+        await SaveAsync(DueCards(12));
+
+        var round = await CreateService().GetExtraRoundAsync(TestDatabase.UserA, CancellationToken.None);
+
+        Assert.Equal(5, round.Cards.Count);
+    }
+
+    // Nothing left: the page offers "Add new cards" instead (R15)
+    [Fact]
+    public async Task GetExtraRoundAsync_NothingLeft_ReturnsEmptyRoundAsync()
+    {
+        await CompleteMissionAsync();
+
+        var round = await CreateService().GetExtraRoundAsync(TestDatabase.UserA, CancellationToken.None);
+
+        Assert.Empty(round.Cards);
+        Assert.True(round.Progress.IsMissionComplete);
+    }
+
+    // §16 #65: the waiting card is introduced by the answer, and counted toward the limit, in the same save
+    [Fact]
+    public async Task SubmitExtraAnswerAsync_WaitingCard_IntroducesAndAnswersItAsync()
+    {
+        await CompleteMissionAsync();
+        var waiting = NewCard();
+        await SaveAsync(waiting);
+
+        var outcome = await AnswerExtraAsync(waiting);
+
+        var answered = Assert.IsType<AnswerOutcome.Answered>(outcome);
+        Assert.True(answered.IsCorrect);
+        Assert.Equal(1, answered.Box);
+        Assert.Equal(_today.AddDays(3), answered.NextReviewDate);
+        var saved = await LoadAsync(waiting);
+        Assert.Equal(_now.UtcDateTime, saved.IntroducedAt);
+        Assert.Equal(1, Assert.Single(await LoadPlansAsync()).ExtraNewIntroduced);
+        var log = Assert.Single(await LoadLogsAsync(), l => l.CardId == waiting.Id);
+        Assert.Equal(ReviewSource.Extra, log.Source);
+        Assert.Equal(0, log.BoxBefore);
+    }
+
+    // Bonus answers follow R2–R6 but don't count toward the mission (R12), and leftovers don't use the new-card limit
+    [Fact]
+    public async Task SubmitExtraAnswerAsync_LeftoverDueCard_MovesUpWithoutCountingAsync()
+    {
+        await CompleteMissionAsync();
+        var leftover = NewCard(due: _today, box: 2);
+        await SaveAsync(leftover);
+
+        var outcome = await AnswerExtraAsync(leftover);
+
+        var answered = Assert.IsType<AnswerOutcome.Answered>(outcome);
+        Assert.Equal(3, answered.Box);
+        Assert.Equal(10, answered.Progress.AnsweredToday);
+        Assert.Equal(0, Assert.Single(await LoadPlansAsync()).ExtraNewIntroduced);
+        Assert.Equal(ReviewSource.Extra, Assert.Single(await LoadLogsAsync(), l => l.CardId == leftover.Id).Source);
+    }
+
+    // §16 #67: the right card at the wrong time; nothing changes
+    [Fact]
+    public async Task SubmitExtraAnswerAsync_MissionNotComplete_ChangesNothingAsync()
+    {
+        var due = NewCard(due: _today);
+        await SaveAsync(due);
+
+        var outcome = await AnswerExtraAsync(due);
+
+        Assert.IsType<AnswerOutcome.MissionNotComplete>(outcome);
+        Assert.Null((await LoadAsync(due)).LastReviewedAt);
+        Assert.Empty(await LoadLogsAsync());
+    }
+
+    [Fact]
+    public async Task SubmitExtraAnswerAsync_WaitingCardOverLimit_ReturnsNotFoundAsync()
+    {
+        await CompleteMissionAsync(extraNewIntroduced: 5);
+        var waiting = NewCard();
+        await SaveAsync(waiting);
+
+        var outcome = await AnswerExtraAsync(waiting);
+
+        Assert.IsType<AnswerOutcome.CardNotFound>(outcome);
+        Assert.Null((await LoadAsync(waiting)).NextReviewDate);
+        Assert.Equal(5, Assert.Single(await LoadPlansAsync()).ExtraNewIntroduced);
+    }
+
+    public static TheoryData<string, Card> NotAnswerableInBonusRound => new()
+    {
+        { "someone else's card", NewCard(TestDatabase.UserB, due: _today) },
+        { "someone else's waiting card", NewCard(TestDatabase.UserB) },
+        { "due tomorrow", NewCard(due: _today.AddDays(1)) },
+        { "mastered", NewCard(isArchived: true) },
+    };
+
+    // X1 + §16 #67
+    [Theory]
+    [MemberData(nameof(NotAnswerableInBonusRound))]
+    public async Task SubmitExtraAnswerAsync_CardNotAnswerable_ReturnsNotFoundAsync(string reason, Card card)
+    {
+        await CompleteMissionAsync();
+        await SaveAsync(card);
+
+        var outcome = await AnswerExtraAsync(card);
+
+        Assert.True(outcome is AnswerOutcome.CardNotFound, reason);
+        Assert.Null((await LoadAsync(card)).LastReviewedAt);
+        Assert.Equal(0, Assert.Single(await LoadPlansAsync()).ExtraNewIntroduced);
+    }
+
     /// <summary>
     /// Plays another request that saves just before the service does (once): <c>otherRequest</c> changes a
     /// second context, which is then saved.

@@ -6,9 +6,9 @@ using Orbit.Services.Scheduling;
 namespace Orbit.Services;
 
 /// <summary>
-/// Studying (M4–M6): today's plan, the rounds of today's mission and the answers to them. Loads and saves through the DbContext and
-/// leaves the rules to the pure classes in Services/Scheduling. Every query filters on <c>userId</c>, which the
-/// caller takes from the logged-in user, never from the request (X1).
+/// Studying (M4–M6): today's plan, the rounds of today's mission and of bonus rounds, and the answers to them.
+/// Loads and saves through the DbContext and leaves the rules to the pure classes in Services/Scheduling. Every
+/// query filters on <c>userId</c>, which the caller takes from the logged-in user, never from the request (X1).
 /// </summary>
 public sealed class StudyService(
     ApplicationDbContext db,
@@ -63,25 +63,45 @@ public sealed class StudyService(
         var today = plan.AppDate;
 
         var answeredToday = await CountAnsweredTodayAsync(userId, today, cancellationToken);
-
-        // Only the columns the priority order needs (R13); the round is picked in memory
-        var dueCards = await DueCards(userId, today)
-            // Never null here: DueCards only takes cards that have a date
-            .Select(card => new DueCard(card.Id, card.Box, card.IsRelearning, card.NextReviewDate!.Value))
-            .ToListAsync(cancellationToken);
+        var dueCards = await LoadDueCardsAsync(userId, today, cancellationToken);
 
         var remaining = ReviewQueue.RemainingToday(plan.Goal, answeredToday, dueCards.Count);
         var roundIds = ReviewQueue.PickInPriorityOrder(dueCards, reviewQueue.NextRoundSize(remaining));
 
-        var cardsById = await db.Cards.AsNoTracking()
-            .Include(card => card.Options.OrderBy(option => option.SortOrder))
-            .Where(card => card.UserId == userId && roundIds.Contains(card.Id))
-            .ToDictionaryAsync(card => card.Id, cancellationToken);
-
-        // The database returns the cards in any order; the round keeps the priority order
-        Card[] round = [.. roundIds.Select(id => cardsById[id])];
-
+        var round = await LoadRoundAsync(userId, roundIds, cancellationToken);
         return new StudyRound(round, new StudyProgress(plan.Goal, answeredToday, remaining));
+    }
+
+    /// <summary>
+    /// R15: the next bonus round, only after today's mission is complete: leftover due cards first (R13 order),
+    /// then the oldest waiting cards while the day's limit on new bonus cards has room. Changes nothing: a waiting
+    /// card is introduced when it is answered (§16 #65). Empty when nothing is left, and also while the mission
+    /// isn't complete (the progress tells which).
+    /// </summary>
+    public async Task<StudyRound> GetExtraRoundAsync(string userId, CancellationToken cancellationToken)
+    {
+        var plan = await GetOrCreatePlanAsync(userId, cancellationToken);
+        var progress = await GetProgressAsync(userId, plan, cancellationToken);
+        if (!progress.IsMissionComplete)
+        {
+            return new StudyRound([], progress);
+        }
+
+        var dueCards = await LoadDueCardsAsync(userId, plan.AppDate, cancellationToken);
+        var waitingCount = await WaitingRoom(userId).CountAsync(cancellationToken);
+        var available = dueCards.Count + Math.Min(waitingCount, NewBonusCardsLeft(plan));
+        var roundSize = reviewQueue.NextRoundSize(available);
+
+        var dueIds = ReviewQueue.PickInPriorityOrder(dueCards, roundSize);
+        var newIds = await WaitingRoom(userId)
+            .OrderBy(card => card.CreatedAt)
+            .ThenBy(card => card.Id)
+            .Take(roundSize - dueIds.Count)
+            .Select(card => card.Id)
+            .ToListAsync(cancellationToken);
+
+        var round = await LoadRoundAsync(userId, [.. dueIds, .. newIds], cancellationToken);
+        return new StudyRound(round, progress);
     }
 
     /// <summary>
@@ -93,36 +113,79 @@ public sealed class StudyService(
         string userId, int cardId, string answer, CancellationToken cancellationToken)
     {
         var plan = await GetOrCreatePlanAsync(userId, cancellationToken);
-        var today = plan.AppDate;
 
-        // Tracked, so the changes below are saved
-        var card = await DueCards(userId, today).SingleOrDefaultAsync(c => c.Id == cardId, cancellationToken);
+        // Tracked, so the changes are saved
+        var card = await DueCards(userId, plan.AppDate).SingleOrDefaultAsync(c => c.Id == cardId, cancellationToken);
         if (card is null)
         {
             return new AnswerOutcome.CardNotFound();
         }
 
-        var answeredBefore = await CountAnsweredTodayAsync(userId, today, cancellationToken);
-        var dueBefore = await DueCards(userId, today).CountAsync(cancellationToken);
-        if (ReviewQueue.RemainingToday(plan.Goal, answeredBefore, dueBefore) == 0)
+        if ((await GetProgressAsync(userId, plan, cancellationToken)).IsMissionComplete)
         {
             return new AnswerOutcome.MissionComplete();
         }
 
+        return await SaveAnswerAsync(card, answer, ReviewSource.Today, plan, cancellationToken);
+    }
+
+    /// <summary>
+    /// Checks and saves an answer in a bonus round (R15; the normal rules R2–R6 apply). Only after the mission is
+    /// complete (§16 #67). The card must be the user's and either due, or in the waiting room while the day's limit
+    /// on new bonus cards has room; then it is introduced now and counted in the plan, in the same save (§16 #65).
+    /// </summary>
+    /// <param name="answer">Typed text, or the chosen option's text. Never empty: the API rejects that first (R20).</param>
+    public async Task<AnswerOutcome> SubmitExtraAnswerAsync(
+        string userId, int cardId, string answer, CancellationToken cancellationToken)
+    {
+        var plan = await GetOrCreatePlanAsync(userId, cancellationToken);
+        var today = plan.AppDate;
+
+        // Tracked, so the changes are saved
+        var card = await db.Cards.SingleOrDefaultAsync(
+            c => c.Id == cardId && c.UserId == userId && !c.IsArchived
+                && (c.NextReviewDate == null || c.NextReviewDate <= today),
+            cancellationToken);
+        var isWaiting = card?.NextReviewDate is null;
+        if (card is null || (isWaiting && NewBonusCardsLeft(plan) == 0))
+        {
+            return new AnswerOutcome.CardNotFound();
+        }
+
+        if (!(await GetProgressAsync(userId, plan, cancellationToken)).IsMissionComplete)
+        {
+            return new AnswerOutcome.MissionNotComplete();
+        }
+
+        if (isWaiting)
+        {
+            // R10 + R15: out of the waiting room into orbit 0, due today, counted toward the bonus limit
+            card.NextReviewDate = today;
+            card.IntroducedAt = clock.UtcNow.UtcDateTime;
+            plan.ExtraNewIntroduced++;
+        }
+
+        return await SaveAnswerAsync(card, answer, ReviewSource.Extra, plan, cancellationToken);
+    }
+
+    // The answer check, the new schedule and the log, saved together. The card (and the plan, if changed) are tracked
+    private async Task<AnswerOutcome> SaveAnswerAsync(
+        Card card, string answer, ReviewSource source, DailyPlan plan, CancellationToken cancellationToken)
+    {
         var isCorrect = card.Type == CardType.MultipleChoice
             ? AnswerChecker.IsCorrectChoice(answer, card.Answer)
             : AnswerChecker.IsCorrectTyped(answer, card.Answer);
         var boxBefore = card.Box;
-        ApplyAnswer(card, isCorrect, today);
+        ApplyAnswer(card, isCorrect, plan.AppDate);
         db.ReviewLogs.Add(new ReviewLog
         {
             CardId = card.Id,
             AnsweredAt = clock.UtcNow.UtcDateTime,
-            AppDate = today,
+            AppDate = plan.AppDate,
             WasCorrect = isCorrect,
             BoxBefore = boxBefore,
             BoxAfter = card.Box,
-            Source = ReviewSource.Today,
+            Source = source,
         });
 
         try
@@ -137,11 +200,7 @@ public sealed class StudyService(
             return new AnswerOutcome.AlreadyAnswered();
         }
 
-        var answeredAfter = await CountAnsweredTodayAsync(userId, today, cancellationToken);
-        var dueAfter = await DueCards(userId, today).CountAsync(cancellationToken);
-        var progress = new StudyProgress(
-            plan.Goal, answeredAfter, ReviewQueue.RemainingToday(plan.Goal, answeredAfter, dueAfter));
-
+        var progress = await GetProgressAsync(card.UserId, plan, cancellationToken);
         return new AnswerOutcome.Answered(
             isCorrect, card.Answer, card.Box, card.NextReviewDate, card.IsArchived, progress);
     }
@@ -167,6 +226,18 @@ public sealed class StudyService(
         }
     }
 
+    // R12: where the user is in today's mission
+    private async Task<StudyProgress> GetProgressAsync(string userId, DailyPlan plan, CancellationToken cancellationToken)
+    {
+        var answeredToday = await CountAnsweredTodayAsync(userId, plan.AppDate, cancellationToken);
+        var dueCount = await DueCards(userId, plan.AppDate).CountAsync(cancellationToken);
+        return new StudyProgress(plan.Goal, answeredToday, ReviewQueue.RemainingToday(plan.Goal, answeredToday, dueCount));
+    }
+
+    // R15: how many more waiting cards bonus rounds may introduce today
+    private int NewBonusCardsLeft(DailyPlan plan) =>
+        Math.Max(0, goalCalculator.BonusNewCardLimit(plan.Goal) - plan.ExtraNewIntroduced);
+
     // Answers in Today mode on the user's cards; bonus rounds and practice don't count toward the mission (R12)
     private Task<int> CountAnsweredTodayAsync(string userId, DateOnly today, CancellationToken cancellationToken) =>
         db.ReviewLogs.CountAsync(
@@ -174,6 +245,25 @@ public sealed class StudyService(
                 && log.Source == ReviewSource.Today
                 && db.Cards.Any(card => card.Id == log.CardId && card.UserId == userId),
             cancellationToken);
+
+    // Only the columns the priority order needs (R13); rounds are picked in memory
+    private Task<List<DueCard>> LoadDueCardsAsync(string userId, DateOnly today, CancellationToken cancellationToken) =>
+        DueCards(userId, today)
+            // Never null here: DueCards only takes cards that have a date
+            .Select(card => new DueCard(card.Id, card.Box, card.IsRelearning, card.NextReviewDate!.Value))
+            .ToListAsync(cancellationToken);
+
+    // The round's cards with their options, in the order of the ids
+    private async Task<Card[]> LoadRoundAsync(string userId, IReadOnlyList<int> ids, CancellationToken cancellationToken)
+    {
+        var cardsById = await db.Cards.AsNoTracking()
+            .Include(card => card.Options.OrderBy(option => option.SortOrder))
+            .Where(card => card.UserId == userId && ids.Contains(card.Id))
+            .ToDictionaryAsync(card => card.Id, cancellationToken);
+
+        // The database returns the cards in any order
+        return [.. ids.Select(id => cardsById[id])];
+    }
 
     private Task<DailyPlan?> FindPlanAsync(string userId, DateOnly today, CancellationToken cancellationToken) =>
         db.DailyPlans.SingleOrDefaultAsync(plan => plan.UserId == userId && plan.AppDate == today, cancellationToken);

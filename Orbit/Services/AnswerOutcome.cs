@@ -24,6 +24,9 @@ public closed record AnswerOutcome
     /// <summary>Today's mission is already complete, so the answer can't count for it (§16 #67).</summary>
     public sealed record MissionComplete : AnswerOutcome;
 
+    /// <summary>Bonus rounds open only after today's mission is complete (R15, §16 #67).</summary>
+    public sealed record MissionNotComplete : AnswerOutcome;
+
     /// <summary>Another request answered the card first, for example a double submit (§16 #66).</summary>
     public sealed record AlreadyAnswered : AnswerOutcome;
 }
