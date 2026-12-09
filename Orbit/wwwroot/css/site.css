@@ -1040,10 +1040,12 @@ p.orbit-card-question {
   color: var(--orbit-text-muted);
 }
 
+/* No outline box around the line (it looked out of place); instead the line turns blue and twice as thick, so focus
+   is still clearly visible (§8, WCAG 2.4.7). A shadow, not a wider border, so the field doesn't move */
 .orbit-answer-input:focus-visible {
   border-bottom-color: var(--orbit-primary);
-  outline: var(--orbit-focus-width) solid var(--orbit-focus);
-  outline-offset: var(--orbit-focus-offset);
+  outline: 0;
+  box-shadow: 0 2.5px 0 var(--orbit-primary);
 }
 
 .orbit-feedback-slot {

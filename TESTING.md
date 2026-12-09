@@ -553,6 +553,13 @@ TODO: findings and what was done about them. A finding that was fixed also goes 
 
 One entry per bug: what happened, why, and how it was fixed.
 
+- **Both the tick and the cross showed in the study feedback** (step 28a, found by Niclas in the
+  browser). `study.js` hid the unused icons with `icon.hidden = true`, but the icons are `<svg>`
+  elements, and the `hidden` property only exists on HTML elements: on an SVG element the line
+  just added a plain JavaScript property and nothing was hidden. Fixed with
+  `toggleAttribute("hidden", …)`, which sets the real attribute (Bootstrap hides `[hidden]` on any
+  element).
+
 - **Edit opened the delete dialog** (step 24b, found by Niclas in the browser). The row links
   shared one Razor function that switched the dialog's `data-delete-link` attribute on with `""`
   and off with `null`. Razor leaves out a normal attribute (`class`, `href`) whose value is null,

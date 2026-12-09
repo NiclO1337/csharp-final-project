@@ -192,9 +192,10 @@
     }
 
     ui.feedback.className = `orbit-feedback is-${state}`;
-    ui.iconCorrect.hidden = state !== "correct";
-    ui.iconWrong.hidden = state !== "wrong";
-    ui.iconStar.hidden = state !== "star";
+    // The icons are <svg> elements, which have no .hidden property (only HTML elements do), so set the attribute
+    ui.iconCorrect.toggleAttribute("hidden", state !== "correct");
+    ui.iconWrong.toggleAttribute("hidden", state !== "wrong");
+    ui.iconStar.toggleAttribute("hidden", state !== "star");
     ui.feedbackLabel.textContent = state === "wrong" ? texts.textWrong : texts.textCorrect;
     ui.feedbackText.textContent = text;
     ui.feedback.hidden = false;
