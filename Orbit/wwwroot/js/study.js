@@ -30,6 +30,8 @@
     form: find("[data-answer-form]"),
     answer: find("[data-answer]"),
     check: find("[data-check]"),
+    options: find("[data-options]"),
+    optionTemplate: find("[data-option-template]"),
     feedback: find("[data-feedback]"),
     feedbackLabel: find("[data-feedback-label]"),
     feedbackText: find("[data-feedback-text]"),
@@ -56,7 +58,15 @@
 
   ui.form.addEventListener("submit", (event) => {
     event.preventDefault();
-    submitAnswer();
+    submitAnswer(ui.answer.value);
+  });
+
+  // One listener for all option buttons (event delegation): the chosen option's text is the answer (R20)
+  ui.options.addEventListener("click", (event) => {
+    const option = event.target.closest("button");
+    if (option) {
+      submitAnswer(option.dataset.option, option);
+    }
   });
 
   ui.next.addEventListener("click", () => {
@@ -113,27 +123,41 @@
       card.type === "MultipleChoice" ? texts.textTypeMultipleChoice : texts.textTypeTypedAnswer;
     ui.question.textContent = card.question;
 
+    const isChoice = card.type === "MultipleChoice";
+    ui.form.hidden = isChoice;
+    ui.options.hidden = !isChoice;
     ui.answer.value = "";
     ui.answer.disabled = false;
     ui.check.disabled = true;
+    ui.options.replaceChildren(...card.options.map(createOption));
     ui.feedback.hidden = true;
     ui.next.hidden = true;
 
     updateProgress();
-    ui.answer.focus();
+    (isChoice ? ui.options.querySelector("button") : ui.answer).focus();
   }
 
-  async function submitAnswer() {
-    const answer = ui.answer.value;
+  function createOption(text) {
+    const option = ui.optionTemplate.content.firstElementChild.cloneNode(true);
+    option.dataset.option = text;
+    option.querySelector("[data-option-text]").textContent = text;
+    return option;
+  }
+
+  // chosenOption: the clicked button for multiple choice, nothing for a typed answer
+  async function submitAnswer(answer, chosenOption = null) {
     if (sending || answer.trim() === "") {
       return;
     }
 
     // Disabled while the answer is on its way, so a second Enter or click can't send it again (the server refuses a
-    // double submit too, §16 #66)
+    // double submit too, §16 #66). They stay disabled after the answer: each card is answered once
     sending = true;
     ui.answer.disabled = true;
     ui.check.disabled = true;
+    for (const option of ui.options.querySelectorAll("button")) {
+      option.disabled = true;
+    }
 
     const card = cards[index];
     const response = await send(page.dataset.answerUrl, {
@@ -164,7 +188,25 @@
     answeredInRound++;
 
     updateProgress();
+    markOptions(chosenOption, result.correctAnswer);
     showFeedback(card, result);
+  }
+
+  // Multiple choice: the right option gets "Correct", a wrong choice gets "Your answer" (phone wireframe)
+  function markOptions(chosenOption, correctAnswer) {
+    for (const option of ui.options.querySelectorAll("button")) {
+      const isCorrect = option.dataset.option === correctAnswer;
+      const isWrongChoice = option === chosenOption && !isCorrect;
+      option.classList.toggle("is-correct", isCorrect);
+      option.classList.toggle("is-wrong", isWrongChoice);
+      option.querySelector("[data-option-icon-correct]").toggleAttribute("hidden", !isCorrect);
+      option.querySelector("[data-option-icon-wrong]").toggleAttribute("hidden", !isWrongChoice);
+      option.querySelector("[data-option-mark]").textContent = isCorrect
+        ? texts.textOptionCorrect
+        : isWrongChoice
+          ? texts.textOptionChosen
+          : "";
+    }
   }
 
   // The sentence depends on what the server did with the card: compare its orbit before (round) and after (answer)

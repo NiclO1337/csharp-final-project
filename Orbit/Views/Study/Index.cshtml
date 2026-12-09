@@ -28,6 +28,8 @@
      data-text-round="@Localizer["StudyRoundLabel"]"
      data-text-type-typed-answer="@Localizer["CardTypeTypedAnswer"]"
      data-text-type-multiple-choice="@Localizer["CardTypeMultipleChoice"]"
+     data-text-option-chosen="@Localizer["StudyYourAnswer"]"
+     data-text-option-correct="@Localizer["StudyOptionCorrect"]"
      data-text-correct="@Localizer["StudyCorrect"]"
      data-text-wrong="@Localizer["StudyWrong"]"
      data-text-moved-up="@Localizer["StudyMovedUp"]"
@@ -83,7 +85,24 @@
                 <p class="form-text" id="study-answer-hint">@Localizer["StudyAnswerHint"]</p>
                 <button type="submit" class="btn btn-primary" data-check disabled>@Localizer["StudyCheck"]</button>
             </form>
+
+            @* Multiple choice: one button per option, made by study.js from the template below. The group is named by
+               the question, so a screen reader reads the question when focus moves into it *@
+            <div class="orbit-options" role="group" aria-labelledby="study-question" data-options hidden></div>
         </div>
+
+        @* After the answer the chosen option is marked "Your answer" and the right one "Correct": icon + text, never
+           colour alone (§8) *@
+        <template data-option-template>
+            <button type="button" class="orbit-option">
+                <span class="orbit-option-icon" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" focusable="false" data-option-icon-correct><path d="M3.5 8.5l3 3 6-7" /></svg>
+                    <svg viewBox="0 0 16 16" focusable="false" data-option-icon-wrong><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>
+                </span>
+                <span class="orbit-option-text" data-option-text></span>
+                <span class="orbit-option-mark" data-option-mark></span>
+            </button>
+        </template>
 
         @* Always in the page and empty until an answer is checked: screen readers only announce changes to a live
            region that already exists *@

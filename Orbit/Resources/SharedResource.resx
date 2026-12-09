@@ -572,4 +572,8 @@
     <value>Something went wrong. Reload the page and try again.</value>
     <comment>Study page: the server couldn't be reached or answered with an error</comment>
   </data>
+  <data name="StudyOptionCorrect" xml:space="preserve">
+    <value>Correct</value>
+    <comment>Study page, multiple choice: mark on the right option after answering (the chosen wrong one gets StudyYourAnswer)</comment>
+  </data>
 </root>

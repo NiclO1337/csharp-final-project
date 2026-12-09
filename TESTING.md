@@ -304,6 +304,12 @@ console.log(response.status, await response.text());
 | Type a wrong answer | Marked wrong with icon + text, the right answer shown, "Gravity pulled it back one orbit" | Not tested yet |
 | Press Enter with an empty answer field | Nothing happens; the card is not counted | Not tested yet |
 | Tap a multiple-choice option | Answered in one tap; right/wrong option marked | Not tested yet |
+| A multiple-choice card | No text field; the options as large buttons, in a new random order each time the round loads; focus on the first option | Not tested yet |
+| Choose a wrong option | It gets a red border, a cross and "Your answer"; the right one a green border, a tick and "Correct"; the feedback says "Not quite. …"; no option can be clicked again | Not tested yet |
+| Choose the right option | Only that one is marked "Correct"; "Correct! Out to …" | Not tested yet |
+| Multiple choice with the keyboard only | Tab moves between the options, Enter or Space answers, focus then goes to Next card | Not tested yet |
+| Multiple choice with a screen reader | Entering the options reads the question; after answering, the feedback is read out | Not tested yet |
+| An option with a long text at 375 px | It wraps inside the button; "Correct" / "Your answer" stays at the end | Not tested yet |
 | Answer a card correctly in orbit 6 (Jupiter) | "A new star in your Constellation" with the gold badge | Not tested yet |
 | Reload the page in the middle of a round | Continues where it was; no card is counted twice | Not tested yet |
 | The whole round with the keyboard only | Possible; focus is always visible | Not tested yet |

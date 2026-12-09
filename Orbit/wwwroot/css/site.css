@@ -1048,6 +1048,96 @@ p.orbit-card-question {
   box-shadow: 0 2.5px 0 var(--orbit-primary);
 }
 
+/* Multiple-choice options: big buttons, one tap answers (44 px tap target, §8) */
+.orbit-options {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.orbit-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: var(--orbit-tap-target);
+  padding: 0.75rem 1rem;
+  color: var(--orbit-text);
+  font-weight: 700;
+  text-align: start;
+  background-color: var(--orbit-surface);
+  border: var(--orbit-border-width) solid var(--orbit-border-strong);
+  border-radius: 16px;
+  box-shadow: 0 3px 0 var(--orbit-shadow);
+}
+
+.orbit-option:hover:not(:disabled),
+.orbit-option:focus-visible {
+  border-color: var(--orbit-primary);
+}
+
+.orbit-option:focus-visible {
+  outline: var(--orbit-focus-width) solid var(--orbit-focus);
+  outline-offset: var(--orbit-focus-offset);
+}
+
+/* Answered: the options stay readable (no greyed-out look), they just can't be pressed again */
+.orbit-option:disabled {
+  cursor: default;
+}
+
+.orbit-option-text {
+  overflow-wrap: anywhere;
+}
+
+/* "Correct" / "Your answer" at the end of the row */
+.orbit-option-mark {
+  margin-inline-start: auto;
+  font-size: 0.875rem;
+}
+
+.orbit-option-icon {
+  display: none;
+  flex: 0 0 auto;
+}
+
+.orbit-option-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.orbit-option.is-correct,
+.orbit-option.is-wrong {
+  border-width: 2px;
+}
+
+.orbit-option.is-correct .orbit-option-icon,
+.orbit-option.is-wrong .orbit-option-icon {
+  display: inline-flex;
+}
+
+.orbit-option.is-correct {
+  border-color: var(--orbit-success);
+}
+
+.orbit-option.is-correct .orbit-option-icon,
+.orbit-option.is-correct .orbit-option-mark {
+  color: var(--orbit-success);
+}
+
+.orbit-option.is-wrong {
+  border-color: var(--orbit-danger);
+}
+
+.orbit-option.is-wrong .orbit-option-icon,
+.orbit-option.is-wrong .orbit-option-mark {
+  color: var(--orbit-danger);
+}
+
 .orbit-feedback-slot {
   margin-top: 1rem;
 }
