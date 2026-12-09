@@ -19,6 +19,7 @@ public class SchedulerOptionsTests
         ReviewsPerNewCard = 10,
         RoundSize = 5,
         MergeRemainderUpTo = 2,
+        PracticeRoundSize = 10,
         ReactivateBox = 2,
     };
 
@@ -37,6 +38,8 @@ public class SchedulerOptionsTests
         { "missing round size", options => options.RoundSize = null },
         { "round size 0", options => options.RoundSize = 0 },
         { "negative merge", options => options.MergeRemainderUpTo = -1 },
+        { "missing practice round size", options => options.PracticeRoundSize = null },
+        { "practice round size 0", options => options.PracticeRoundSize = 0 },
         { "missing reviews per card", options => options.ReviewsPerNewCard = null },
         { "max goal below min goal", options => options.MaxDailyGoal = 5 },
         { "re-activate orbit that doesn't exist", options => options.ReactivateBox = 6 },

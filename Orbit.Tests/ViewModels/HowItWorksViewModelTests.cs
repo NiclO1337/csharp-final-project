@@ -6,7 +6,7 @@ namespace Orbit.Tests.ViewModels;
 
 public class HowItWorksViewModelTests
 {
-    // The values from the rules (R1, R7, R9, R12, §11), as in appsettings.json
+    // The values from the rules (R1, R7, R9, R12, R16, §11), as in appsettings.json
     private static HowItWorksViewModel FromRuleSettings()
     {
         var scheduler = new SchedulerOptions
@@ -14,6 +14,7 @@ public class HowItWorksViewModelTests
             IntervalsInDays = [1, 3, 7, 14, 30, 90],
             ReactivateBox = 2,
             RoundSize = 5,
+            PracticeRoundSize = 10,
             MinDailyGoal = 10,
             MaxDailyGoal = 50,
             ReviewsPerNewCard = 10,

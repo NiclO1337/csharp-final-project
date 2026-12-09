@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace Orbit.Options;
 
 /// <summary>
-/// The numbers behind the scheduling rules (R1, R8, R9, R12, R15, R7), bound from the "Scheduler"
+/// The numbers behind the scheduling rules (R1, R8, R9, R12, R15, R16, R7), bound from the "Scheduler"
 /// section of appsettings.json and checked at startup. Nullable, so a missing setting fails
 /// [Required] instead of silently becoming 0.
 /// </summary>
@@ -54,6 +54,11 @@ public sealed class SchedulerOptions : IValidatableObject
     [Required]
     [Range(0, int.MaxValue)]
     public int? MergeRemainderUpTo { get; set; }
+
+    /// <summary>R16: mastered cards per free-practice round, for example 10.</summary>
+    [Required]
+    [Range(1, int.MaxValue)]
+    public int? PracticeRoundSize { get; set; }
 
     /// <summary>R7: the orbit a re-activated card goes back to, for example 2.</summary>
     [Required]

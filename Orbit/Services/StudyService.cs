@@ -1,12 +1,14 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Orbit.Data;
 using Orbit.Models;
+using Orbit.Options;
 using Orbit.Services.Scheduling;
 
 namespace Orbit.Services;
 
 /// <summary>
-/// Studying (M4–M6): today's plan, the rounds of today's mission and of bonus rounds, and the answers to them.
+/// Studying (M4–M6): today's plan, the rounds of today's mission, bonus rounds and free practice, and the answers.
 /// Loads and saves through the DbContext and leaves the rules to the pure classes in Services/Scheduling. Every
 /// query filters on <c>userId</c>, which the caller takes from the logged-in user, never from the request (X1).
 /// </summary>
@@ -17,8 +19,14 @@ public sealed class StudyService(
     DailyGoalCalculator goalCalculator,
     ReviewQueue reviewQueue,
     LeitnerScheduler scheduler,
-    IntervalFuzzer fuzzer)
+    IntervalFuzzer fuzzer,
+    IOptions<SchedulerOptions> options)
 {
+    // Never null after startup validation; the throw only guards against skipping it
+    private readonly int _practiceRoundSize = options.Value.PracticeRoundSize
+        ?? throw new InvalidOperationException(
+            $"{SchedulerOptions.SectionName}:{nameof(SchedulerOptions.PracticeRoundSize)} is not set.");
+
     /// <summary>
     /// R11: today's plan. The first call on an app day fixes the goal and moves new cards out of the waiting
     /// room; every later call that day returns the same plan.
@@ -168,13 +176,60 @@ public sealed class StudyService(
         return await SaveAnswerAsync(card, answer, ReviewSource.Extra, plan, cancellationToken);
     }
 
+    /// <summary>
+    /// R16: a free-practice round: random mastered cards from the Constellation, shuffled with the injected random
+    /// source (§16 #69). Empty when the user has no mastered cards. Needs no daily plan and changes nothing.
+    /// </summary>
+    public async Task<IReadOnlyList<Card>> GetPracticeRoundAsync(string userId, CancellationToken cancellationToken)
+    {
+        var masteredIds = await db.Cards
+            .Where(card => card.UserId == userId && card.IsArchived)
+            // A fixed order in, so only the random source decides the order out
+            .OrderBy(card => card.Id)
+            .Select(card => card.Id)
+            .ToListAsync(cancellationToken);
+
+        int[] roundIds = [.. random.Shuffle(masteredIds).Take(_practiceRoundSize)];
+        return await LoadRoundAsync(userId, roundIds, cancellationToken);
+    }
+
+    /// <summary>
+    /// R16: checks and logs a free-practice answer (source <c>Practice</c>). The card must be the user's and mastered.
+    /// Nothing about the card changes, so it can't be "answered twice" in a harmful way.
+    /// </summary>
+    /// <param name="answer">Typed text, or the chosen option's text. Never empty: the API rejects that first (R20).</param>
+    public async Task<AnswerOutcome> SubmitPracticeAnswerAsync(
+        string userId, int cardId, string answer, CancellationToken cancellationToken)
+    {
+        // Not tracked: the card is only read
+        var card = await db.Cards.AsNoTracking().SingleOrDefaultAsync(
+            c => c.Id == cardId && c.UserId == userId && c.IsArchived, cancellationToken);
+        if (card is null)
+        {
+            return new AnswerOutcome.CardNotFound();
+        }
+
+        var isCorrect = IsCorrect(card, answer);
+        db.ReviewLogs.Add(new ReviewLog
+        {
+            CardId = card.Id,
+            AnsweredAt = clock.UtcNow.UtcDateTime,
+            AppDate = clock.Today,
+            WasCorrect = isCorrect,
+            BoxBefore = card.Box,
+            BoxAfter = card.Box,
+            Source = ReviewSource.Practice,
+        });
+        await db.SaveChangesAsync(cancellationToken);
+
+        return new AnswerOutcome.Practiced(isCorrect, card.Answer);
+    }
+
     // The answer check, the new schedule and the log, saved together. The card (and the plan, if changed) are tracked
     private async Task<AnswerOutcome> SaveAnswerAsync(
         Card card, string answer, ReviewSource source, DailyPlan plan, CancellationToken cancellationToken)
     {
-        var isCorrect = card.Type == CardType.MultipleChoice
-            ? AnswerChecker.IsCorrectChoice(answer, card.Answer)
-            : AnswerChecker.IsCorrectTyped(answer, card.Answer);
+        var isCorrect = IsCorrect(card, answer);
         var boxBefore = card.Box;
         ApplyAnswer(card, isCorrect, plan.AppDate);
         db.ReviewLogs.Add(new ReviewLog
@@ -204,6 +259,12 @@ public sealed class StudyService(
         return new AnswerOutcome.Answered(
             isCorrect, card.Answer, card.Box, card.NextReviewDate, card.IsArchived, progress);
     }
+
+    // R20: multiple choice compares the chosen option exactly; typed answers are normalized first
+    private static bool IsCorrect(Card card, string answer) =>
+        card.Type == CardType.MultipleChoice
+            ? AnswerChecker.IsCorrectChoice(answer, card.Answer)
+            : AnswerChecker.IsCorrectTyped(answer, card.Answer);
 
     // The Leitner rules decide the new schedule; the clock gives the timestamps (§7: LeitnerScheduler)
     private void ApplyAnswer(Card card, bool isCorrect, DateOnly today)

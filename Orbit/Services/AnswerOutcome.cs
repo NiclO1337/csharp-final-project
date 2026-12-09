@@ -18,6 +18,10 @@ public closed record AnswerOutcome
         bool IsMastered,
         StudyProgress Progress) : AnswerOutcome;
 
+    /// <summary>A free-practice answer (R16): checked and logged, but the card doesn't change.</summary>
+    /// <param name="CorrectAnswer">Always sent back, so the feedback can show it.</param>
+    public sealed record Practiced(bool IsCorrect, string CorrectAnswer) : AnswerOutcome;
+
     /// <summary>The card doesn't exist, isn't the user's, or can't be answered in this mode (X1: all look the same).</summary>
     public sealed record CardNotFound : AnswerOutcome;
 

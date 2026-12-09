@@ -39,7 +39,8 @@ public sealed class StudyServiceTests : IDisposable
             new DailyGoalCalculator(minGoal: 10, maxGoal: 50, addRateWindowDays: 14, roundSize: 5, reviewsPerNewCard: 10),
             new ReviewQueue(roundSize: 5, mergeRemainderUpTo: 2),
             new LeitnerScheduler([1, 3, 7, 14, 30, 90], reactivateBox: 2, _fuzzer),
-            _fuzzer);
+            _fuzzer,
+            OptionsFactory.Create(new SchedulerOptions { PracticeRoundSize = 10 }));
 
     private static Card NewCard(
         string userId = TestDatabase.UserA,
@@ -703,6 +704,101 @@ public sealed class StudyServiceTests : IDisposable
         Assert.True(outcome is AnswerOutcome.CardNotFound, reason);
         Assert.Null((await LoadAsync(card)).LastReviewedAt);
         Assert.Equal(0, Assert.Single(await LoadPlansAsync()).ExtraNewIntroduced);
+    }
+
+    private static Card Mastered(string userId = TestDatabase.UserA) =>
+        NewCard(userId, box: 5, isArchived: true);
+
+    private Task<AnswerOutcome> AnswerPracticeAsync(Card card, string answer = "Answer") =>
+        CreateService().SubmitPracticeAnswerAsync(TestDatabase.UserA, card.Id, answer, CancellationToken.None);
+
+    // R16: only the user's own mastered cards, at most the practice round size (10)
+    [Fact]
+    public async Task GetPracticeRoundAsync_ManyCards_ServesTenOwnMasteredCardsAsync()
+    {
+        var mastered = Enumerable.Range(0, 12).Select(_ => Mastered()).ToArray();
+        await SaveAsync([.. mastered, .. DueCards(3), .. WaitingCards(3), Mastered(TestDatabase.UserB)]);
+
+        var round = await CreateService().GetPracticeRoundAsync(TestDatabase.UserA, CancellationToken.None);
+
+        Assert.Equal(10, round.Count);
+        Assert.All(round, card => Assert.Contains(card.Id, mastered.Select(c => c.Id)));
+        Assert.Equal(10, round.Select(card => card.Id).Distinct().Count());
+    }
+
+    // §16 #69: the injected random source decides the order. 0 → [a, b, c] becomes [b, c, a] (RandomSourceExtensionsTests)
+    [Fact]
+    public async Task GetPracticeRoundAsync_RandomSource_DecidesOrderAsync()
+    {
+        _random = new FixedRandomSource(0);
+        Card[] mastered = [Mastered(), Mastered(), Mastered()];
+        await SaveAsync(mastered);
+
+        var round = await CreateService().GetPracticeRoundAsync(TestDatabase.UserA, CancellationToken.None);
+
+        Assert.Equal([mastered[1].Id, mastered[2].Id, mastered[0].Id], round.Select(card => card.Id));
+    }
+
+    // Practice needs no daily plan, so opening it doesn't create one
+    [Fact]
+    public async Task GetPracticeRoundAsync_NoMasteredCards_ReturnsEmptyRoundAsync()
+    {
+        await SaveAsync(DueCards(3));
+
+        var round = await CreateService().GetPracticeRoundAsync(TestDatabase.UserA, CancellationToken.None);
+
+        Assert.Empty(round);
+        Assert.Empty(await LoadPlansAsync());
+    }
+
+    // R16: checked and logged, but the card stays exactly as it was
+    [Theory]
+    [InlineData("answer!", true)]
+    [InlineData("Something else", false)]
+    public async Task SubmitPracticeAnswerAsync_MasteredCard_LogsAndChangesNothingAsync(string answer, bool expectedCorrect)
+    {
+        var card = Mastered();
+        card.ArchivedAt = _longAgo;
+        await SaveAsync(card);
+
+        var outcome = await AnswerPracticeAsync(card, answer);
+
+        Assert.Equal(new AnswerOutcome.Practiced(expectedCorrect, "Answer"), outcome);
+        var saved = await LoadAsync(card);
+        Assert.True(saved.IsArchived);
+        Assert.Equal(5, saved.Box);
+        Assert.False(saved.IsRelearning);
+        Assert.Null(saved.NextReviewDate);
+        Assert.Null(saved.LastReviewedAt);
+        Assert.Equal(_longAgo, saved.ArchivedAt);
+
+        var log = Assert.Single(await LoadLogsAsync());
+        Assert.Equal(ReviewSource.Practice, log.Source);
+        Assert.Equal(expectedCorrect, log.WasCorrect);
+        Assert.Equal(5, log.BoxBefore);
+        Assert.Equal(5, log.BoxAfter);
+        Assert.Equal(_today, log.AppDate);
+        Assert.Empty(await LoadPlansAsync());
+    }
+
+    public static TheoryData<string, Card> NotPractisable => new()
+    {
+        { "someone else's mastered card", Mastered(TestDatabase.UserB) },
+        { "a card still in orbit (R16)", NewCard(due: _today, box: 3) },
+        { "in the waiting room", NewCard() },
+    };
+
+    // X1 + R16: practising a card still in orbit would undermine spacing; all look like a missing card
+    [Theory]
+    [MemberData(nameof(NotPractisable))]
+    public async Task SubmitPracticeAnswerAsync_CardNotMastered_ReturnsNotFoundAsync(string reason, Card card)
+    {
+        await SaveAsync(card);
+
+        var outcome = await AnswerPracticeAsync(card);
+
+        Assert.True(outcome is AnswerOutcome.CardNotFound, reason);
+        Assert.Empty(await LoadLogsAsync());
     }
 
     /// <summary>
