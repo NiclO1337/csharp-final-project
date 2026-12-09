@@ -32,6 +32,10 @@
                     <ul class="navbar-nav">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
+                            @* TODO step 31: remove; the dashboard's Start button opens the study page (wireframe) *@
+                            <li class="nav-item">
+                                <a class="nav-link" orbit-nav-link asp-area="" asp-controller="Study" asp-action="Index">@Localizer["StudyNav"]</a>
+                            </li>
                             <li class="nav-item">
                                 <a class="nav-link" orbit-nav-link asp-area="" asp-controller="Cards" asp-action="Index">@Localizer["CardsTitle"]</a>
                             </li>

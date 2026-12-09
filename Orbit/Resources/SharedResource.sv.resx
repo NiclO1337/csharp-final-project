@@ -468,4 +468,108 @@
     <value>Okänt studieläge.</value>
     <comment>Study API: validation, mode is not today/extra/practice (only a broken or tampered request)</comment>
   </data>
+  <data name="StudyNav" xml:space="preserve">
+    <value>Plugga</value>
+    <comment>Navbar: the study page (temporary until the dashboard, step 31)</comment>
+  </data>
+  <data name="StudyTitleToday" xml:space="preserve">
+    <value>Dagens uppdrag</value>
+    <comment>Study page: heading in today's mode</comment>
+  </data>
+  <data name="StudyTitleExtra" xml:space="preserve">
+    <value>Bonusrunda</value>
+    <comment>Study page: heading in a bonus round (R15)</comment>
+  </data>
+  <data name="StudyTitlePractice" xml:space="preserve">
+    <value>Öva på dina stjärnor</value>
+    <comment>Study page: heading in free practice (R16)</comment>
+  </data>
+  <data name="StudyProgress" xml:space="preserve">
+    <value> · {0} av {1}</value>
+    <comment>Study page: after the heading; {0} = the card now, {1} = cards in total. Starts with a space and a middle dot</comment>
+  </data>
+  <data name="StudyRoundLabel" xml:space="preserve">
+    <value>Runda {0} · kort {1} av {2}</value>
+    <comment>Study page: label above the card; {0} = round number, {1} = card, {2} = cards in the round</comment>
+  </data>
+  <data name="StudyStop" xml:space="preserve">
+    <value>Sluta för nu</value>
+    <comment>Study page: leave the study page</comment>
+  </data>
+  <data name="StudyNeedsJavaScript" xml:space="preserve">
+    <value>Att plugga kräver JavaScript. Dina kort och allt annat fungerar utan det.</value>
+    <comment>Study page: shown when JavaScript is off</comment>
+  </data>
+  <data name="StudyYourAnswer" xml:space="preserve">
+    <value>Ditt svar</value>
+    <comment>Study page: label of the answer field</comment>
+  </data>
+  <data name="StudyAnswerPlaceholder" xml:space="preserve">
+    <value>Skriv här…</value>
+    <comment>Study page: placeholder in the answer field</comment>
+  </data>
+  <data name="StudyAnswerHint" xml:space="preserve">
+    <value>Tryck Enter för att rätta. Stora bokstäver och skiljetecken spelar ingen roll.</value>
+    <comment>Study page: hint under the answer field (R20)</comment>
+  </data>
+  <data name="StudyCheck" xml:space="preserve">
+    <value>Rätta svaret</value>
+    <comment>Study page: submit button</comment>
+  </data>
+  <data name="StudyNext" xml:space="preserve">
+    <value>Nästa kort</value>
+    <comment>Study page: after the feedback</comment>
+  </data>
+  <data name="StudyCorrect" xml:space="preserve">
+    <value>Rätt!</value>
+    <comment>Study feedback: bold label for a right answer</comment>
+  </data>
+  <data name="StudyWrong" xml:space="preserve">
+    <value>Inte riktigt.</value>
+    <comment>Study feedback: bold label for a wrong answer</comment>
+  </data>
+  <data name="StudyMovedUp" xml:space="preserve">
+    <value>Ut till {0}. Vi ses om {1}.</value>
+    <comment>Study feedback, right answer (R2); {0} = new orbit name, {1} = its interval ("1 month")</comment>
+  </data>
+  <data name="StudyStayed" xml:space="preserve">
+    <value>Det stannar i {0} och kommer tillbaka om {1}.</value>
+    <comment>Study feedback, right answer while relearning (R5); {0} = orbit name, {1} = its interval</comment>
+  </data>
+  <data name="StudyPulledBack" xml:space="preserve">
+    <value>Svaret är {0}. Gravitationen drog tillbaka det en omloppsbana, och det besöker dig igen i morgon.</value>
+    <comment>Study feedback, wrong answer (R4, R6); {0} = the right answer</comment>
+  </data>
+  <data name="StudyStaysOnLaunchPad" xml:space="preserve">
+    <value>Svaret är {0}. Det stannar på {1} och besöker dig igen i morgon.</value>
+    <comment>Study feedback, wrong answer in the first orbit (it can't go lower); {0} = the right answer, {1} = the orbit name</comment>
+  </data>
+  <data name="StudyNewStar" xml:space="preserve">
+    <value>Det är en ny stjärna i din stjärnbild!</value>
+    <comment>Study feedback, right answer in the last orbit (R3)</comment>
+  </data>
+  <data name="StudyAnswerWas" xml:space="preserve">
+    <value>Svaret är {0}.</value>
+    <comment>Study feedback in free practice, wrong answer; {0} = the right answer</comment>
+  </data>
+  <data name="StudyMissionComplete" xml:space="preserve">
+    <value>Uppdraget är klart! Ditt nästa uppdrag är redo i morgon.</value>
+    <comment>Study page: today's mission has nothing left (the full screen comes in step 29)</comment>
+  </data>
+  <data name="StudyNothingExtra" xml:space="preserve">
+    <value>Det finns inget kvar till en bonusrunda i dag.</value>
+    <comment>Study page: a bonus round with nothing left (R15)</comment>
+  </data>
+  <data name="StudyNoStars" xml:space="preserve">
+    <value>Du har inga stjärnor att öva på än.</value>
+    <comment>Study page: free practice without mastered cards (R16)</comment>
+  </data>
+  <data name="StudyFinishMissionFirst" xml:space="preserve">
+    <value>Gör klart dagens uppdrag först.</value>
+    <comment>Study page: a bonus round opened before the mission is complete</comment>
+  </data>
+  <data name="StudyError" xml:space="preserve">
+    <value>Något gick fel. Ladda om sidan och försök igen.</value>
+    <comment>Study page: the server couldn't be reached or answered with an error</comment>
+  </data>
 </root>

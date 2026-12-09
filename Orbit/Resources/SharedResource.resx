@@ -468,4 +468,108 @@
     <value>Unknown study mode.</value>
     <comment>Study API: validation, mode is not today/extra/practice (only a broken or tampered request)</comment>
   </data>
+  <data name="StudyNav" xml:space="preserve">
+    <value>Study</value>
+    <comment>Navbar: the study page (temporary until the dashboard, step 31)</comment>
+  </data>
+  <data name="StudyTitleToday" xml:space="preserve">
+    <value>Today's mission</value>
+    <comment>Study page: heading in today's mode</comment>
+  </data>
+  <data name="StudyTitleExtra" xml:space="preserve">
+    <value>Bonus round</value>
+    <comment>Study page: heading in a bonus round (R15)</comment>
+  </data>
+  <data name="StudyTitlePractice" xml:space="preserve">
+    <value>Practise your stars</value>
+    <comment>Study page: heading in free practice (R16)</comment>
+  </data>
+  <data name="StudyProgress" xml:space="preserve">
+    <value> · {0} of {1}</value>
+    <comment>Study page: after the heading; {0} = the card now, {1} = cards in total. Starts with a space and a middle dot</comment>
+  </data>
+  <data name="StudyRoundLabel" xml:space="preserve">
+    <value>Round {0} · card {1} of {2}</value>
+    <comment>Study page: label above the card; {0} = round number, {1} = card, {2} = cards in the round</comment>
+  </data>
+  <data name="StudyStop" xml:space="preserve">
+    <value>Stop for now</value>
+    <comment>Study page: leave the study page</comment>
+  </data>
+  <data name="StudyNeedsJavaScript" xml:space="preserve">
+    <value>Studying needs JavaScript. Your cards and everything else work without it.</value>
+    <comment>Study page: shown when JavaScript is off</comment>
+  </data>
+  <data name="StudyYourAnswer" xml:space="preserve">
+    <value>Your answer</value>
+    <comment>Study page: label of the answer field</comment>
+  </data>
+  <data name="StudyAnswerPlaceholder" xml:space="preserve">
+    <value>Type here…</value>
+    <comment>Study page: placeholder in the answer field</comment>
+  </data>
+  <data name="StudyAnswerHint" xml:space="preserve">
+    <value>Press Enter to check. Capital letters and punctuation don't matter.</value>
+    <comment>Study page: hint under the answer field (R20)</comment>
+  </data>
+  <data name="StudyCheck" xml:space="preserve">
+    <value>Check answer</value>
+    <comment>Study page: submit button</comment>
+  </data>
+  <data name="StudyNext" xml:space="preserve">
+    <value>Next card</value>
+    <comment>Study page: after the feedback</comment>
+  </data>
+  <data name="StudyCorrect" xml:space="preserve">
+    <value>Correct!</value>
+    <comment>Study feedback: bold label for a right answer</comment>
+  </data>
+  <data name="StudyWrong" xml:space="preserve">
+    <value>Not quite.</value>
+    <comment>Study feedback: bold label for a wrong answer</comment>
+  </data>
+  <data name="StudyMovedUp" xml:space="preserve">
+    <value>Out to {0}. See you in {1}.</value>
+    <comment>Study feedback, right answer (R2); {0} = new orbit name, {1} = its interval ("1 month")</comment>
+  </data>
+  <data name="StudyStayed" xml:space="preserve">
+    <value>It stays in {0} and comes back in {1}.</value>
+    <comment>Study feedback, right answer while relearning (R5); {0} = orbit name, {1} = its interval</comment>
+  </data>
+  <data name="StudyPulledBack" xml:space="preserve">
+    <value>The answer is {0}. Gravity pulled it back one orbit, and it visits you again tomorrow.</value>
+    <comment>Study feedback, wrong answer (R4, R6); {0} = the right answer</comment>
+  </data>
+  <data name="StudyStaysOnLaunchPad" xml:space="preserve">
+    <value>The answer is {0}. It stays on {1} and visits you again tomorrow.</value>
+    <comment>Study feedback, wrong answer in the first orbit (it can't go lower); {0} = the right answer, {1} = the orbit name</comment>
+  </data>
+  <data name="StudyNewStar" xml:space="preserve">
+    <value>It's a new star in your Constellation!</value>
+    <comment>Study feedback, right answer in the last orbit (R3)</comment>
+  </data>
+  <data name="StudyAnswerWas" xml:space="preserve">
+    <value>The answer is {0}.</value>
+    <comment>Study feedback in free practice, wrong answer; {0} = the right answer</comment>
+  </data>
+  <data name="StudyMissionComplete" xml:space="preserve">
+    <value>Mission complete! Your next mission is ready tomorrow.</value>
+    <comment>Study page: today's mission has nothing left (the full screen comes in step 29)</comment>
+  </data>
+  <data name="StudyNothingExtra" xml:space="preserve">
+    <value>Nothing is left for a bonus round today.</value>
+    <comment>Study page: a bonus round with nothing left (R15)</comment>
+  </data>
+  <data name="StudyNoStars" xml:space="preserve">
+    <value>You have no stars to practise yet.</value>
+    <comment>Study page: free practice without mastered cards (R16)</comment>
+  </data>
+  <data name="StudyFinishMissionFirst" xml:space="preserve">
+    <value>Finish today's mission first.</value>
+    <comment>Study page: a bonus round opened before the mission is complete</comment>
+  </data>
+  <data name="StudyError" xml:space="preserve">
+    <value>Something went wrong. Reload the page and try again.</value>
+    <comment>Study page: the server couldn't be reached or answered with an error</comment>
+  </data>
 </root>

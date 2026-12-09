@@ -286,6 +286,20 @@ console.log(response.status, await response.text());
 | Action | Expected result | Result |
 |--------|-----------------|--------|
 | Start today's mission | A round of 5 cards (or up to 7 if that is all that is left) | Not tested yet |
+| Click **Study** in the navbar (temporary until the dashboard, step 31) | The study page opens in today's mode; "Today's mission · 1 of N" and one segment per card in the mission | Not tested yet |
+| Answer a card in orbit 1 correctly | "Correct! Out to High Orbit. See you in 1 week." in green with a tick; one more segment filled; focus on Next card | Not tested yet |
+| Answer a relearning card correctly (one answered wrong yesterday) | "Correct! It stays in … and comes back in …" (R5) | Not tested yet |
+| Answer a Launch Pad card wrong | "Not quite. The answer is …. It stays on Launch Pad and visits you again tomorrow." in red with a cross | Not tested yet |
+| The Check answer button | Disabled while the field is empty or only spaces; disabled again while the answer is being sent (click twice fast: one answer only) | Not tested yet |
+| Answer all cards of a round, press Next card | The next round loads ("Round 2 · card 1 of …"); when nothing is left: "Mission complete! Your next mission is ready tomorrow." | Not tested yet |
+| Open `/Study?mode=extra` before the mission is complete | "Finish today's mission first." | Not tested yet |
+| Open `/Study?mode=practice` with no mastered cards | "You have no stars to practise yet." | Not tested yet |
+| Open `/Study?mode=bonus` | 400 Bad Request | Not tested yet |
+| A question with `<b>bold</b>` and an answer with `<img src=x onerror=alert(1)>` | Shown as plain text in the question and the feedback; no script runs (X5) | Not tested yet |
+| Turn JavaScript off and open the study page | "Studying needs JavaScript. Your cards and everything else work without it." | Not tested yet |
+| Stop the dev server, then press Check answer | "Something went wrong. Reload the page and try again." (no frozen page) | Not tested yet |
+| "Stop for now" | Opens the card list (the dashboard from step 31) | Not tested yet |
+| The study page in Swedish | Every text is Swedish ("Dagens uppdrag", "Rätta svaret", "Ut till Mars. Vi ses om 1 månad."); orbit names stay English | Not tested yet |
 | Type the right answer with other capitals and a "!" ("mercury!") | Counted as correct | Not tested yet |
 | Type a wrong answer | Marked wrong with icon + text, the right answer shown, "Gravity pulled it back one orbit" | Not tested yet |
 | Press Enter with an empty answer field | Nothing happens; the card is not counted | Not tested yet |

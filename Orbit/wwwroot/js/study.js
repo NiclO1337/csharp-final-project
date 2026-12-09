@@ -1,0 +1,238 @@
+// Study page (M6): gets a round from the study API, shows one card at a time, posts each answer and shows the server's
+// verdict. The server decides everything (R21): correct or not, the new orbit, the date and the progress. This file
+// only shows what it says. All text comes from the page (translated by the server); card text and answers are put on
+// the page with textContent only, never innerHTML (X5).
+(() => {
+  "use strict";
+
+  const page = document.querySelector("[data-study]");
+  if (!page) {
+    return;
+  }
+
+  const texts = page.dataset; // data-text-progress → texts.textProgress
+  const mode = page.dataset.mode;
+  const token = page.querySelector('input[name="__RequestVerificationToken"]').value;
+  const orbits = [...page.querySelectorAll("[data-orbits] li")].map((item) => ({
+    name: item.dataset.name,
+    interval: item.dataset.interval,
+  }));
+
+  const find = (selector) => page.querySelector(selector);
+  const ui = {
+    progressText: find("[data-progress-text]"),
+    segments: find("[data-segments]"),
+    message: find("[data-message]"),
+    card: find("[data-card]"),
+    roundLabel: find("[data-round-label]"),
+    cardType: find("[data-card-type]"),
+    question: find("[data-question]"),
+    form: find("[data-answer-form]"),
+    answer: find("[data-answer]"),
+    check: find("[data-check]"),
+    feedback: find("[data-feedback]"),
+    feedbackLabel: find("[data-feedback-label]"),
+    feedbackText: find("[data-feedback-text]"),
+    iconCorrect: find("[data-icon-correct]"),
+    iconWrong: find("[data-icon-wrong]"),
+    iconStar: find("[data-icon-star]"),
+    next: find("[data-next]"),
+  };
+
+  let cards = []; // the current round, in the order the server chose (R13)
+  let index = 0; // the card on screen
+  let answeredInRound = 0;
+  let roundNumber = 0; // rounds loaded since the page opened
+  let progress = null; // today's mission, from the server (null in free practice)
+  let sending = false;
+
+  // "{0} of {1}" with the values filled in. The result always goes to textContent
+  const format = (template, ...values) => template.replace(/\{(\d+)\}/g, (match, i) => values[Number(i)] ?? match);
+
+  ui.answer.addEventListener("input", () => {
+    // Empty answers are never sent (R20), so the button only works when there is something to check
+    ui.check.disabled = ui.answer.value.trim() === "";
+  });
+
+  ui.form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    submitAnswer();
+  });
+
+  ui.next.addEventListener("click", () => {
+    index++;
+    if (index < cards.length) {
+      showCard();
+    } else {
+      loadRound();
+    }
+  });
+
+  loadRound();
+
+  async function loadRound() {
+    const response = await send(`${page.dataset.roundUrl}?mode=${encodeURIComponent(mode)}`);
+    if (!response) {
+      return;
+    }
+
+    if (response.status === 409) {
+      // A bonus round before today's mission is complete (§16 #67)
+      showMessage(texts.textFinishMissionFirst);
+      return;
+    }
+
+    if (!response.ok) {
+      showMessage(texts.textError);
+      return;
+    }
+
+    const round = await response.json();
+    cards = round.cards;
+    progress = round.progress;
+    index = 0;
+    answeredInRound = 0;
+
+    if (cards.length === 0) {
+      updateProgress();
+      showMessage(texts.textEmpty);
+      return;
+    }
+
+    roundNumber++;
+    showCard();
+  }
+
+  function showCard() {
+    const card = cards[index];
+
+    ui.message.hidden = true;
+    ui.card.hidden = false;
+    ui.roundLabel.textContent = format(texts.textRound, roundNumber, index + 1, cards.length);
+    ui.cardType.textContent =
+      card.type === "MultipleChoice" ? texts.textTypeMultipleChoice : texts.textTypeTypedAnswer;
+    ui.question.textContent = card.question;
+
+    ui.answer.value = "";
+    ui.answer.disabled = false;
+    ui.check.disabled = true;
+    ui.feedback.hidden = true;
+    ui.next.hidden = true;
+
+    updateProgress();
+    ui.answer.focus();
+  }
+
+  async function submitAnswer() {
+    const answer = ui.answer.value;
+    if (sending || answer.trim() === "") {
+      return;
+    }
+
+    // Disabled while the answer is on its way, so a second Enter or click can't send it again (the server refuses a
+    // double submit too, §16 #66)
+    sending = true;
+    ui.answer.disabled = true;
+    ui.check.disabled = true;
+
+    const card = cards[index];
+    const response = await send(page.dataset.answerUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", RequestVerificationToken: token },
+      body: JSON.stringify({ cardId: card.id, mode, answer }),
+    });
+    sending = false;
+    if (!response) {
+      return;
+    }
+
+    if (response.status === 404 || response.status === 409) {
+      // The card can't be answered any more (answered in another tab, or a new day started): ask the server again
+      loadRound();
+      return;
+    }
+
+    if (!response.ok) {
+      showMessage(texts.textError);
+      return;
+    }
+
+    const result = await response.json();
+    if (result.progress) {
+      progress = result.progress;
+    }
+    answeredInRound++;
+
+    updateProgress();
+    showFeedback(card, result);
+  }
+
+  // The sentence depends on what the server did with the card: compare its orbit before (round) and after (answer)
+  function showFeedback(card, result) {
+    let state;
+    let text;
+
+    if (result.newlyMastered) {
+      state = "star";
+      text = texts.textNewStar;
+    } else if (result.orbit === null) {
+      // Free practice (R16): nothing moves
+      state = result.correct ? "correct" : "wrong";
+      text = result.correct ? "" : format(texts.textAnswerWas, result.correctAnswer);
+    } else if (result.correct) {
+      const orbit = orbits[result.orbit];
+      state = "correct";
+      text = format(result.orbit > card.orbit ? texts.textMovedUp : texts.textStayed, orbit.name, orbit.interval);
+    } else {
+      state = "wrong";
+      text =
+        result.orbit < card.orbit
+          ? format(texts.textPulledBack, result.correctAnswer)
+          : format(texts.textStaysOnLaunchPad, result.correctAnswer, orbits[result.orbit].name);
+    }
+
+    ui.feedback.className = `orbit-feedback is-${state}`;
+    ui.iconCorrect.hidden = state !== "correct";
+    ui.iconWrong.hidden = state !== "wrong";
+    ui.iconStar.hidden = state !== "star";
+    ui.feedbackLabel.textContent = state === "wrong" ? texts.textWrong : texts.textCorrect;
+    ui.feedbackText.textContent = text;
+    ui.feedback.hidden = false;
+
+    ui.next.hidden = false;
+    ui.next.focus();
+  }
+
+  // Today: the whole mission ("6 of 15", one segment per card). Bonus rounds and practice: the current round
+  function updateProgress() {
+    const done = mode === "today" && progress ? progress.answeredToday : answeredInRound;
+    const total = mode === "today" && progress ? progress.answeredToday + progress.remaining : cards.length;
+
+    ui.progressText.textContent = total > 0 ? format(texts.textProgress, Math.min(done + 1, total), total) : "";
+    ui.segments.replaceChildren(
+      ...Array.from({ length: total }, (_, i) => {
+        const segment = document.createElement("span");
+        segment.className = i < done ? "orbit-segment is-done" : "orbit-segment";
+        return segment;
+      }),
+    );
+  }
+
+  function showMessage(text) {
+    ui.card.hidden = true;
+    ui.message.textContent = text;
+    ui.message.hidden = false;
+    ui.message.focus();
+  }
+
+  // fetch that never throws: a network error shows the error message and gives null
+  async function send(url, options = {}) {
+    try {
+      return await fetch(url, { ...options, headers: { Accept: "application/json", ...options.headers } });
+    } catch {
+      sending = false;
+      showMessage(texts.textError);
+      return null;
+    }
+  }
+})();

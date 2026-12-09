@@ -64,7 +64,7 @@ public class StudyCardResponseTests
 
         using var document = JsonDocument.Parse(json);
         Assert.Equal(
-            ["id", "type", "question", "options"],
+            ["id", "type", "orbit", "question", "options"],
             document.RootElement.EnumerateObject().Select(property => property.Name));
         Assert.Equal("MultipleChoice", document.RootElement.GetProperty("type").GetString());
     }

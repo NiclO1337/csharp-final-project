@@ -1,0 +1,109 @@
+@model StudyPageViewModel
+@{
+    var title = Model.Mode switch
+    {
+        StudyModes.Extra => Localizer["StudyTitleExtra"],
+        StudyModes.Practice => Localizer["StudyTitlePractice"],
+        _ => Localizer["StudyTitleToday"],
+    };
+    ViewData["Title"] = title;
+
+    // What study.js shows when a round comes back empty, by mode
+    var emptyText = Model.Mode switch
+    {
+        StudyModes.Extra => Localizer["StudyNothingExtra"],
+        StudyModes.Practice => Localizer["StudyNoStars"],
+        _ => Localizer["StudyMissionComplete"],
+    };
+}
+
+@* study.js drives everything inside. All the text it shows is written here by the server (translated); the script
+   has none of its own, and puts card text on the page with textContent only (X5). The antiforgery token goes into
+   the RequestVerificationToken header of every answer (X3) *@
+<div class="orbit-study" data-study
+     data-mode="@Model.Mode"
+     data-round-url="@Url.Action("GetRound", "StudyApi")"
+     data-answer-url="@Url.Action("Answer", "StudyApi")"
+     data-text-progress="@Localizer["StudyProgress"]"
+     data-text-round="@Localizer["StudyRoundLabel"]"
+     data-text-type-typed-answer="@Localizer["CardTypeTypedAnswer"]"
+     data-text-type-multiple-choice="@Localizer["CardTypeMultipleChoice"]"
+     data-text-correct="@Localizer["StudyCorrect"]"
+     data-text-wrong="@Localizer["StudyWrong"]"
+     data-text-moved-up="@Localizer["StudyMovedUp"]"
+     data-text-stayed="@Localizer["StudyStayed"]"
+     data-text-pulled-back="@Localizer["StudyPulledBack"]"
+     data-text-stays-on-launch-pad="@Localizer["StudyStaysOnLaunchPad"]"
+     data-text-new-star="@Localizer["StudyNewStar"]"
+     data-text-answer-was="@Localizer["StudyAnswerWas"]"
+     data-text-empty="@emptyText"
+     data-text-finish-mission-first="@Localizer["StudyFinishMissionFirst"]"
+     data-text-error="@Localizer["StudyError"]">
+    @Html.AntiForgeryToken()
+
+    @* Name and interval of every orbit, for the feedback ("Out to Mars. See you in 1 month.") *@
+    <ul hidden data-orbits>
+        @for (var box = 0; box < Model.Orbits.Count; box++)
+        {
+            var interval = Model.Orbits[box];
+            <li data-name="@Localizer[$"OrbitName{box}"]" data-interval="@Localizer[interval.ResourceKey, interval.Count]"></li>
+        }
+    </ul>
+
+    <div class="orbit-study-header">
+        <div class="orbit-study-heading">
+            <h1 class="orbit-study-title">
+                @title<span data-progress-text></span>
+            </h1>
+            @* One segment per card; the same information as the text above, so hidden from screen readers *@
+            <div class="orbit-segments" data-segments aria-hidden="true"></div>
+        </div>
+        @* TODO step 31: back to the dashboard instead of the card list *@
+        <a class="btn btn-secondary" asp-controller="Cards" asp-action="Index">@Localizer["StudyStop"]</a>
+    </div>
+
+    <noscript>
+        <p class="orbit-notice">@Localizer["StudyNeedsJavaScript"]</p>
+    </noscript>
+
+    @* Focused when shown (tabindex -1), so screen readers read it *@
+    <p class="orbit-notice" tabindex="-1" data-message hidden></p>
+
+    <section class="orbit-study-card" data-card aria-labelledby="study-question" hidden>
+        <p class="orbit-eyebrow" data-round-label></p>
+        <div class="card orbit-question-card">
+            <p class="orbit-question-type" data-card-type></p>
+            <h2 class="orbit-question" id="study-question" data-question></h2>
+
+            <form data-answer-form>
+                <label class="form-label" for="study-answer">@Localizer["StudyYourAnswer"]</label>
+                <input class="orbit-answer-input" id="study-answer" type="text" maxlength="@AnswerRequest.AnswerMaxLength"
+                       autocomplete="off" autocapitalize="off" spellcheck="false"
+                       placeholder="@Localizer["StudyAnswerPlaceholder"]" aria-describedby="study-question study-answer-hint" data-answer />
+                <p class="form-text" id="study-answer-hint">@Localizer["StudyAnswerHint"]</p>
+                <button type="submit" class="btn btn-primary" data-check disabled>@Localizer["StudyCheck"]</button>
+            </form>
+        </div>
+
+        @* Always in the page and empty until an answer is checked: screen readers only announce changes to a live
+           region that already exists *@
+        <div class="orbit-feedback-slot" role="status">
+            <p class="orbit-feedback" data-feedback hidden>
+                <span class="orbit-feedback-badge" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" focusable="false" data-icon-correct><path d="M3.5 8.5l3 3 6-7" /></svg>
+                    <svg viewBox="0 0 16 16" focusable="false" data-icon-wrong><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>
+                    <svg class="orbit-star-icon" viewBox="0 0 24 24" focusable="false" data-icon-star>
+                        <path d="M12 2.8l2.8 5.8 6.4.8-4.7 4.4 1.2 6.3L12 17l-5.7 3.1 1.2-6.3-4.7-4.4 6.4-.8z" />
+                    </svg>
+                </span>
+                <span><strong data-feedback-label></strong> <span data-feedback-text></span></span>
+            </p>
+        </div>
+
+        <button type="button" class="btn btn-primary orbit-next" data-next hidden>@Localizer["StudyNext"]</button>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/study.js" asp-append-version="true"></script>
+}
