@@ -326,6 +326,13 @@ console.log(response.status, await response.text());
 | Action | Expected result | Result |
 |--------|-----------------|--------|
 | Finish the mission | "Mission complete" with a bonus round, practise your stars (if any) or stop | Not tested yet |
+| The Mission complete page | Ping, today's date, "Mission complete!", "N Learn-atunities today. M moved out to a wider orbit." (the second sentence missing when none moved out); "Nothing was due today." with no answers; in Swedish "torsdag 10 december" | Not tested yet |
+| Make a card a star, then finish the mission | A gold badge with its question: "“…” became a star in your Constellation"; a question with `<b>` in it shows as text (X5) | Not tested yet |
+| Open `/Study/Complete` before the mission is complete | Back on the study page | Not tested yet |
+| Mission complete with no waiting cards and nothing due | The first choice is "Add new cards" and opens the new-card form | Not tested yet |
+| Mission complete with no stars | "Practise your stars" says "You have no stars to practise yet." without a button | Not tested yet |
+| Mission complete at 375 / 992 px | One column of choices on phones; three side by side from 992 px, buttons lined up at the bottom; the bonus card in purple | Not tested yet |
+| "Done for today" | Opens the card list (the dashboard from step 31) | Not tested yet |
 | Finish with cards still left over | Gentle nudge without any number | Not tested yet |
 | Take bonus rounds until the new-card limit | Leftover reviews first, then new cards, then "Add new cards" | Not tested yet |
 | Practise your stars | 10 random mastered cards; nothing changes afterwards | Not tested yet |

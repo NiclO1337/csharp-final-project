@@ -1,0 +1,85 @@
+@model MissionCompleteViewModel
+@{
+    ViewData["Title"] = Localizer["MissionCompleteTitle"];
+    var summary = Model.Summary;
+}
+
+@* "Mission complete" (wireframe mission-complete.png). Every number comes from the server (DaySummary) and the
+   settings; questions of new stars are user text, encoded by Razor (X5) *@
+<div class="orbit-mission-complete">
+    @* TODO S2a: the celebrating Ping (stars in the visor, sparkles); the placeholder Ping until then *@
+    <div class="orbit-mission-ping">
+        <partial name="_PingLogo" />
+    </div>
+
+    <p class="orbit-eyebrow">@summary.AppDate.ToString("dddd d MMMM", System.Globalization.CultureInfo.CurrentCulture)</p>
+    <h1 class="orbit-mission-title">@Localizer["MissionCompleteTitle"]</h1>
+    <p class="orbit-lead">
+        @Localizer[Model.AnsweredResourceKey, summary.Answered]
+        @if (Model.MovedOutResourceKey is not null)
+        {
+            @Localizer[Model.MovedOutResourceKey, summary.MovedOut]
+        }
+    </p>
+
+    @if (summary.NewStars.Count > 0)
+    {
+        <ul class="orbit-new-stars">
+            @foreach (var question in summary.NewStars)
+            {
+                <li class="orbit-star-badge">
+                    <svg class="orbit-star-badge-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M12 2.8l2.8 5.8 6.4.8-4.7 4.4 1.2 6.3L12 17l-5.7 3.1 1.2-6.3-4.7-4.4 6.4-.8z" />
+                    </svg>
+                    <span>@Localizer["MissionNewStar", question]</span>
+                </li>
+            }
+        </ul>
+    }
+
+    @* R23: leftovers get a gentle nudge, never a number *@
+    @if (summary.HasLeftovers)
+    {
+        <p class="orbit-notice orbit-mission-nudge">@Localizer["MissionNudge"]</p>
+    }
+
+    <div class="orbit-choices">
+        @* R15: the bonus round, or "Add new cards" when it would have nothing to show *@
+        @if (summary.HasBonusCards)
+        {
+            <section class="card orbit-choice-card is-bonus" aria-labelledby="choice-bonus">
+                <h2 id="choice-bonus">@Localizer["StudyTitleExtra"]</h2>
+                <p>@Localizer["MissionBonusText", Model.BonusRoundSize]</p>
+                <a class="btn orbit-btn-accent" asp-action="Index" asp-route-mode="@StudyModes.Extra">@Localizer["MissionStartBonus"]</a>
+            </section>
+        }
+        else
+        {
+            <section class="card orbit-choice-card" aria-labelledby="choice-add">
+                <h2 id="choice-add">@Localizer["MissionAddCardsTitle"]</h2>
+                <p>@Localizer["MissionAddCardsText"]</p>
+                <a class="btn btn-secondary" asp-controller="Cards" asp-action="Create">@Localizer["MissionAddCardsTitle"]</a>
+            </section>
+        }
+
+        <section class="card orbit-choice-card" aria-labelledby="choice-practice">
+            <h2 id="choice-practice">@Localizer["StudyTitlePractice"]</h2>
+            @if (summary.HasStars)
+            {
+                <p>@Localizer["MissionPracticeText", Model.PracticeRoundSize]</p>
+                <a class="btn btn-secondary" asp-action="Index" asp-route-mode="@StudyModes.Practice">@Localizer["MissionStartPractice"]</a>
+            }
+            else
+            {
+                <p>@Localizer["StudyNoStars"]</p>
+            }
+        </section>
+
+        <section class="card orbit-choice-card" aria-labelledby="choice-done">
+            <h2 id="choice-done">@Localizer["MissionDoneTitle"]</h2>
+            <p>@Localizer["MissionDoneText", Model.NextMissionAt.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)]</p>
+            @* TODO step 31: back to the dashboard *@
+            <a class="btn btn-secondary" asp-controller="Cards" asp-action="Index">@Localizer["MissionBackToCards"]</a>
+        </section>
+    </div>
+</div>

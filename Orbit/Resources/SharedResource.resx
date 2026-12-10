@@ -552,14 +552,6 @@
     <value>The answer is {0}.</value>
     <comment>Study feedback in free practice, wrong answer; {0} = the right answer</comment>
   </data>
-  <data name="StudyMissionComplete" xml:space="preserve">
-    <value>Mission complete! Your next mission is ready tomorrow.</value>
-    <comment>Study page: today's mission has nothing left (the full screen comes in step 29)</comment>
-  </data>
-  <data name="StudyNothingExtra" xml:space="preserve">
-    <value>Nothing is left for a bonus round today.</value>
-    <comment>Study page: a bonus round with nothing left (R15)</comment>
-  </data>
   <data name="StudyNoStars" xml:space="preserve">
     <value>You have no stars to practise yet.</value>
     <comment>Study page: free practice without mastered cards (R16)</comment>
@@ -579,5 +571,73 @@
   <data name="StudyCardOrbit" xml:space="preserve">
     <value> · {0}, {1} orbit</value>
     <comment>Study page: after the card type ("Multiple choice · Mars, 1 month orbit"); {0} = orbit name, {1} = its interval. Starts with a space and a middle dot</comment>
+  </data>
+  <data name="MissionCompleteTitle" xml:space="preserve">
+    <value>Mission complete!</value>
+    <comment>Mission complete page: heading</comment>
+  </data>
+  <data name="MissionAnsweredOne" xml:space="preserve">
+    <value>1 Learn-atunity today.</value>
+    <comment>Mission complete: one answer today (mission + bonus rounds, §16 #73)</comment>
+  </data>
+  <data name="MissionAnsweredMany" xml:space="preserve">
+    <value>{0} Learn-atunities today.</value>
+    <comment>Mission complete: {0} = answers today (mission + bonus rounds, §16 #73)</comment>
+  </data>
+  <data name="MissionNothingDue" xml:space="preserve">
+    <value>Nothing was due today.</value>
+    <comment>Mission complete: no answers today (nothing was due)</comment>
+  </data>
+  <data name="MissionMovedOutOne" xml:space="preserve">
+    <value>1 moved out to a wider orbit.</value>
+    <comment>Mission complete: one card moved up or became a star today</comment>
+  </data>
+  <data name="MissionMovedOutMany" xml:space="preserve">
+    <value>{0} moved out to a wider orbit.</value>
+    <comment>Mission complete: {0} = cards moved up or made stars today</comment>
+  </data>
+  <data name="MissionNewStar" xml:space="preserve">
+    <value>“{0}” became a star in your Constellation</value>
+    <comment>Mission complete: gold badge per new star (R3); {0} = the card's question</comment>
+  </data>
+  <data name="MissionNudge" xml:space="preserve">
+    <value>A few cards are still waiting for you. A bonus round would help you catch up.</value>
+    <comment>Mission complete: due cards left over (R23); never a number</comment>
+  </data>
+  <data name="MissionBonusText" xml:space="preserve">
+    <value>{0} more cards. Cards still waiting come first, then new ones from your waiting room.</value>
+    <comment>Mission complete, bonus round choice (R15); {0} = round size</comment>
+  </data>
+  <data name="MissionStartBonus" xml:space="preserve">
+    <value>Start bonus round</value>
+    <comment>Mission complete: button</comment>
+  </data>
+  <data name="MissionAddCardsTitle" xml:space="preserve">
+    <value>Add new cards</value>
+    <comment>Mission complete: heading and button when a bonus round would be empty (R15)</comment>
+  </data>
+  <data name="MissionAddCardsText" xml:space="preserve">
+    <value>Nothing is left for a bonus round today. New cards join one of your next missions.</value>
+    <comment>Mission complete: text when a bonus round would be empty (R15)</comment>
+  </data>
+  <data name="MissionPracticeText" xml:space="preserve">
+    <value>{0} random mastered cards, just for fun. Nothing in your orbits changes.</value>
+    <comment>Mission complete, practice choice (R16); {0} = practice round size</comment>
+  </data>
+  <data name="MissionStartPractice" xml:space="preserve">
+    <value>Practise stars</value>
+    <comment>Mission complete: button</comment>
+  </data>
+  <data name="MissionDoneTitle" xml:space="preserve">
+    <value>Done for today</value>
+    <comment>Mission complete: heading of the third choice</comment>
+  </data>
+  <data name="MissionDoneText" xml:space="preserve">
+    <value>Your next mission is ready tomorrow from {0}.</value>
+    <comment>Mission complete; {0} = the time a new app day starts (04:00)</comment>
+  </data>
+  <data name="MissionBackToCards" xml:space="preserve">
+    <value>Back to your cards</value>
+    <comment>Mission complete: button (the dashboard from step 31)</comment>
   </data>
 </root>

@@ -7,14 +7,6 @@
         _ => Localizer["StudyTitleToday"],
     };
     ViewData["Title"] = title;
-
-    // What study.js shows when a round comes back empty, by mode
-    var emptyText = Model.Mode switch
-    {
-        StudyModes.Extra => Localizer["StudyNothingExtra"],
-        StudyModes.Practice => Localizer["StudyNoStars"],
-        _ => Localizer["StudyMissionComplete"],
-    };
 }
 @functions {
     // The orbit path's arc: a curve that rises from the left and comes down to the star on the right (SVG units)
@@ -46,6 +38,7 @@
      data-mode="@Model.Mode"
      data-round-url="@Url.Action("GetRound", "StudyApi")"
      data-answer-url="@Url.Action("Answer", "StudyApi")"
+     data-complete-url="@Url.Action("Complete")"
      data-text-progress="@Localizer["StudyProgress"]"
      data-text-round="@Localizer["StudyRoundLabel"]"
      data-text-card-orbit="@Localizer["StudyCardOrbit"]"
@@ -61,7 +54,7 @@
      data-text-stays-on-launch-pad="@Localizer["StudyStaysOnLaunchPad"]"
      data-text-new-star="@Localizer["StudyNewStar"]"
      data-text-answer-was="@Localizer["StudyAnswerWas"]"
-     data-text-empty="@emptyText"
+     data-text-no-stars="@Localizer["StudyNoStars"]"
      data-text-finish-mission-first="@Localizer["StudyFinishMissionFirst"]"
      data-text-error="@Localizer["StudyError"]">
     @Html.AntiForgeryToken()

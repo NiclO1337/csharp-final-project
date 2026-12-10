@@ -107,8 +107,12 @@
     answeredInRound = 0;
 
     if (cards.length === 0) {
-      updateProgress();
-      showMessage(texts.textEmpty);
+      if (mode === "practice") {
+        showMessage(texts.textNoStars);
+      } else {
+        // Today's mission or a bonus round has nothing left: the server-rendered "Mission complete" page
+        window.location.assign(page.dataset.completeUrl);
+      }
       return;
     }
 

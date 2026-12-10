@@ -552,14 +552,6 @@
     <value>Svaret är {0}.</value>
     <comment>Study feedback in free practice, wrong answer; {0} = the right answer</comment>
   </data>
-  <data name="StudyMissionComplete" xml:space="preserve">
-    <value>Uppdraget är klart! Ditt nästa uppdrag är redo i morgon.</value>
-    <comment>Study page: today's mission has nothing left (the full screen comes in step 29)</comment>
-  </data>
-  <data name="StudyNothingExtra" xml:space="preserve">
-    <value>Det finns inget kvar till en bonusrunda i dag.</value>
-    <comment>Study page: a bonus round with nothing left (R15)</comment>
-  </data>
   <data name="StudyNoStars" xml:space="preserve">
     <value>Du har inga stjärnor att öva på än.</value>
     <comment>Study page: free practice without mastered cards (R16)</comment>
@@ -579,5 +571,73 @@
   <data name="StudyCardOrbit" xml:space="preserve">
     <value> · {0}, omloppsbana på {1}</value>
     <comment>Study page: after the card type ("Multiple choice · Mars, 1 month orbit"); {0} = orbit name, {1} = its interval. Starts with a space and a middle dot</comment>
+  </data>
+  <data name="MissionCompleteTitle" xml:space="preserve">
+    <value>Uppdraget klart!</value>
+    <comment>Mission complete page: heading</comment>
+  </data>
+  <data name="MissionAnsweredOne" xml:space="preserve">
+    <value>1 Learn-atunity i dag.</value>
+    <comment>Mission complete: one answer today (mission + bonus rounds, §16 #73)</comment>
+  </data>
+  <data name="MissionAnsweredMany" xml:space="preserve">
+    <value>{0} Learn-atunities i dag.</value>
+    <comment>Mission complete: {0} = answers today (mission + bonus rounds, §16 #73)</comment>
+  </data>
+  <data name="MissionNothingDue" xml:space="preserve">
+    <value>Inget kort var på tur i dag.</value>
+    <comment>Mission complete: no answers today (nothing was due)</comment>
+  </data>
+  <data name="MissionMovedOutOne" xml:space="preserve">
+    <value>1 flyttade ut till en vidare omloppsbana.</value>
+    <comment>Mission complete: one card moved up or became a star today</comment>
+  </data>
+  <data name="MissionMovedOutMany" xml:space="preserve">
+    <value>{0} flyttade ut till en vidare omloppsbana.</value>
+    <comment>Mission complete: {0} = cards moved up or made stars today</comment>
+  </data>
+  <data name="MissionNewStar" xml:space="preserve">
+    <value>”{0}” blev en stjärna i din stjärnbild</value>
+    <comment>Mission complete: gold badge per new star (R3); {0} = the card's question</comment>
+  </data>
+  <data name="MissionNudge" xml:space="preserve">
+    <value>Några kort väntar fortfarande på dig. En bonusrunda hjälper dig att komma ikapp.</value>
+    <comment>Mission complete: due cards left over (R23); never a number</comment>
+  </data>
+  <data name="MissionBonusText" xml:space="preserve">
+    <value>{0} kort till. Kort som väntar kommer först, sedan nya från ditt väntrum.</value>
+    <comment>Mission complete, bonus round choice (R15); {0} = round size</comment>
+  </data>
+  <data name="MissionStartBonus" xml:space="preserve">
+    <value>Starta bonusrunda</value>
+    <comment>Mission complete: button</comment>
+  </data>
+  <data name="MissionAddCardsTitle" xml:space="preserve">
+    <value>Lägg till nya kort</value>
+    <comment>Mission complete: heading and button when a bonus round would be empty (R15)</comment>
+  </data>
+  <data name="MissionAddCardsText" xml:space="preserve">
+    <value>Det finns inget kvar till en bonusrunda i dag. Nya kort kommer med i ett av dina nästa uppdrag.</value>
+    <comment>Mission complete: text when a bonus round would be empty (R15)</comment>
+  </data>
+  <data name="MissionPracticeText" xml:space="preserve">
+    <value>{0} slumpade bemästrade kort, bara för skojs skull. Inget i dina omloppsbanor ändras.</value>
+    <comment>Mission complete, practice choice (R16); {0} = practice round size</comment>
+  </data>
+  <data name="MissionStartPractice" xml:space="preserve">
+    <value>Öva på stjärnor</value>
+    <comment>Mission complete: button</comment>
+  </data>
+  <data name="MissionDoneTitle" xml:space="preserve">
+    <value>Klart för i dag</value>
+    <comment>Mission complete: heading of the third choice</comment>
+  </data>
+  <data name="MissionDoneText" xml:space="preserve">
+    <value>Ditt nästa uppdrag är redo i morgon från kl. {0}.</value>
+    <comment>Mission complete; {0} = the time a new app day starts (04:00)</comment>
+  </data>
+  <data name="MissionBackToCards" xml:space="preserve">
+    <value>Tillbaka till dina kort</value>
+    <comment>Mission complete: button (the dashboard from step 31)</comment>
   </data>
 </root>
