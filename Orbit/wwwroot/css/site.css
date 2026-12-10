@@ -62,7 +62,7 @@
 :root,
 [data-bs-theme="light"] {
   --orbit-bg: #D8E1F0;
-  --orbit-surface: #E8EEF8;
+  --orbit-surface: #E2E9F5;
   --orbit-surface-2: #CCD7EA;
   --orbit-text: #1B2340;
   --orbit-text-rgb: 27, 35, 64;
@@ -90,9 +90,9 @@
 }
 
 [data-bs-theme="dark"] {
-  --orbit-bg: #161C33;
-  --orbit-surface: #1F2746;
-  --orbit-surface-2: #29335C;
+  --orbit-bg: #1A2140;
+  --orbit-surface: #252F55;
+  --orbit-surface-2: #2E3966;
   --orbit-text: #E9EDF8;
   --orbit-text-rgb: 233, 237, 248;
   --orbit-text-muted: #AEB8D6;

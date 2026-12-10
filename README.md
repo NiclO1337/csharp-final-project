@@ -161,8 +161,8 @@ an icon or a fill, never text, because gold text on blue-grey has too little con
 
 | Role | Light | Dark |
 |------|-------|------|
-| Background | `#D8E1F0` | `#161C33` |
-| Surface (cards, navbar, inputs) | `#E8EEF8` | `#1F2746` |
+| Background | `#D8E1F0` | `#1A2140` |
+| Surface (cards, navbar, inputs) | `#E2E9F5` | `#252F55` |
 | Text | `#1B2340` | `#E9EDF8` |
 | Muted text | `#465170` | `#AEB8D6` |
 | Primary (links, buttons, focus) | `#2A52C2` | `#86A9FF` |

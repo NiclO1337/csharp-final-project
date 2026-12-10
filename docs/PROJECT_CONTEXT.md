@@ -624,26 +624,27 @@ csharp-final-project/                (repo root)
 ### Colours (decided 2026-12-01)
 
 Contrast checked against WCAG AA (4.5:1 for text, 3:1 for input borders and
-focus rings) for every text/background pair below.
+focus rings) for every text/background pair below. The ranges are over all three backgrounds (`--orbit-bg`,
+`--orbit-surface`, `--orbit-surface-2`), as "light / dark"; re-checked 2026-12-10 after §16 #71–72.
 
 | Token | Light | Dark | Used for |
 |-------|-------|------|----------|
-| `--orbit-bg` | `#D8E1F0` | `#161C33` | Page background (light: soft blue-grey, never white; dark: deep navy, never black) |
-| `--orbit-surface` | `#E8EEF8` | `#1F2746` | Cards, panels, inputs |
-| `--orbit-surface-2` | `#CCD7EA` | `#29335C` | Progress track, subtle fills, table stripes |
-| `--orbit-text` | `#1B2340` | `#E9EDF8` | Body text (11.7–13.2:1 / 10.4–14.4:1) |
-| `--orbit-text-muted` | `#465170` | `#AEB8D6` | Labels, helper text (≥ 5.4:1 / ≥ 6.2:1) |
+| `--orbit-bg` | `#D8E1F0` | `#1A2140` | Page background (light: soft blue-grey, never white; dark: deep navy, never black) |
+| `--orbit-surface` | `#E2E9F5` | `#252F55` | Cards, panels, inputs |
+| `--orbit-surface-2` | `#CCD7EA` | `#2E3966` | Progress track, subtle fills, table stripes |
+| `--orbit-text` | `#1B2340` | `#E9EDF8` | Body text (10.6–12.6:1 / 9.5–13.4:1) |
+| `--orbit-text-muted` | `#465170` | `#AEB8D6` | Labels, helper text (≥ 5.4:1 / ≥ 5.6:1) |
 | `--orbit-border` | `#BCC8DE` | `#36416C` | Decorative card borders (no contrast requirement) |
-| `--orbit-border-strong` | `#6B7899` | `#7A86B4` | Input and control borders (≥ 3.3:1 / ≥ 4.1:1) |
-| `--orbit-primary` | `#2A52C2` | `#86A9FF` | Primary buttons, links, progress fill (≥ 5.2:1 / ≥ 6.4:1) |
+| `--orbit-border-strong` | `#6B7899` | `#7A86B4` | Input and control borders (≥ 3.0:1 / ≥ 3.1:1) |
+| `--orbit-primary` | `#2A52C2` | `#86A9FF` | Primary buttons, links, progress fill (≥ 4.7:1 / ≥ 4.8:1) |
 | `--orbit-primary-hover` | `#2246A8` | `#A4BEFF` | Primary button hover |
 | `--orbit-on-primary` | `#FFFFFF` | `#0F1530` | Text on primary buttons (6.8:1 / 7.8:1) |
-| `--orbit-accent` | `#6243CC` | `#B6A4FF` | Secondary accent: bonus rounds, "extra" things (≥ 5.0:1 / 6.8:1) |
+| `--orbit-accent` | `#6243CC` | `#B6A4FF` | Secondary accent: bonus rounds, "extra" things (≥ 4.5:1 / ≥ 5.1:1) |
 | `--orbit-star` | `#E0A93A` | `#F5C95C` | Star icons, Constellation, Ping's details. **Light mode: icon/fill only, never text** (1.6:1) |
 | `--orbit-star-badge-bg` | `#F6D47A` | `#F5C95C` | "Mastered" celebration badge background |
 | `--orbit-star-badge-text` | `#4A2E00` | `#3A2600` | Text on the gold badge (8.7:1 / 9.2:1) |
-| `--orbit-success` | `#18703F` | `#62D39D` | Correct answer (always + icon + text) (≥ 4.7:1 / 7.9:1) |
-| `--orbit-danger` | `#B02E2E` | `#FF8F8F` | Wrong answer, delete (always + icon + text) (≥ 4.9:1 / 6.7:1) |
+| `--orbit-success` | `#18703F` | `#62D39D` | Correct answer (always + icon + text) (≥ 4.6:1 on bg and surface / ≥ 6.0:1). **Light mode: never as text on surface-2** (4.2:1) |
+| `--orbit-danger` | `#B02E2E` | `#FF8F8F` | Wrong answer, delete (always + icon + text) (≥ 4.8:1 on bg and surface / ≥ 5.1:1). **Light mode: never as text on surface-2** (4.4:1) |
 | `--orbit-focus` | `#2A52C2` | `#9EBBFF` | Focus ring (3 px outline + offset) |
 
 **Gold rule:** gold is only ever an icon or a fill in light mode, never a text
@@ -1335,6 +1336,8 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 68 | 2026-12-08 | Still open #5 (UTC on read) stays open: step 26 sends only `DateOnly` dates, no timestamps |
 | 69 | 2026-12-08 | Free practice (R16) picks its 10 random cards with the injected `IRandomSource` (shuffled in the service), not SQL `NEWID()`, so tests are deterministic |
 | 70 | 2026-12-10 | **Navbar (Niclas):** the email is no longer shown (it took a lot of room for little benefit). The account pages (change email/password, delete the account, §6) are reached through a **round person-icon button** next to Log out, like the theme toggle (label "Manage your account" for screen readers and as a tooltip). The full navbar shows from **992 px** (`navbar-expand-lg`); tablets get the toggler. The button will be hidden for Trial users in step 34c |
+| 71 | 2026-12-10 | **Colours adjusted (Niclas):** dark `--orbit-bg` lighter, `#161C33` → `#1A2140`; light `--orbit-surface` a little darker, `#E8EEF8` → `#E2E9F5`. Every text colour still passes WCAG AA on both (lowest: light success green 5.0:1 on surface, dark primary 6.8:1 on bg); the cards stay lighter than the page in both modes, so the layers still read. Note (unchanged by this): light success/danger text is below 4.5:1 on `--orbit-surface-2` (4.2 / 4.4), so never put them there |
+| 72 | 2026-12-10 | **Dark surfaces lighter (Niclas),** so cards and fills stand out from the lighter page (#71): `--orbit-surface` `#1F2746` → `#252F55` (step from the page 1.08 → 1.21), `--orbit-surface-2` `#29335C` → `#2E3966` (1.29 → 1.42). The lightest surface-2 that keeps input borders ≥ 3:1 and primary text ≥ 4.5:1 (`#313D6C` would fail both). The §8 contrast ranges are now all measured over bg, surface and surface-2 (they were mixed before) |
 
 ### Still open – do not invent answers
 
