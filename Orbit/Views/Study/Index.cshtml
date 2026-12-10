@@ -16,6 +16,28 @@
         _ => Localizer["StudyMissionComplete"],
     };
 }
+@functions {
+    // The orbit path's arc: a curve that rises from the left and comes down to the star on the right (SVG units)
+    private static readonly (double X, double Y) PathStart = (14, 52);
+    private static readonly (double X, double Y) PathControl = (180, -10);
+    private static readonly (double X, double Y) PathEnd = (346, 52);
+
+    // A point on the arc (quadratic Bézier curve): t = 0 at the start, 1 at the star
+    private static (double X, double Y) PointOnPath(double t) =>
+        ((1 - t) * (1 - t) * PathStart.X + 2 * (1 - t) * t * PathControl.X + t * t * PathEnd.X,
+         (1 - t) * (1 - t) * PathStart.Y + 2 * (1 - t) * t * PathControl.Y + t * t * PathEnd.Y);
+
+    // The dashed line stops just short of the star's points (at 97 % of the curve), so no dash ends up inside or against
+    // the star. Cutting a quadratic curve at t keeps its shape: the control point moves t of the way towards the old
+    // one. Tuned by eye together with the dash pattern in site.css (.orbit-path-arc): change them together
+    private const double ArcEndT = 0.97;
+    private static readonly (double X, double Y) ArcEnd = PointOnPath(ArcEndT);
+    private static readonly (double X, double Y) ArcControl =
+        (PathStart.X + ArcEndT * (PathControl.X - PathStart.X), PathStart.Y + ArcEndT * (PathControl.Y - PathStart.Y));
+
+    // SVG needs "12.5" in every language: Razor would write "12,5" in Swedish
+    private static string Svg(double value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+}
 
 @* study.js drives everything inside. All the text it shows is written here by the server (translated); the script
    has none of its own, and puts card text on the page with textContent only (X5). The antiforgery token goes into
@@ -26,6 +48,7 @@
      data-answer-url="@Url.Action("Answer", "StudyApi")"
      data-text-progress="@Localizer["StudyProgress"]"
      data-text-round="@Localizer["StudyRoundLabel"]"
+     data-text-card-orbit="@Localizer["StudyCardOrbit"]"
      data-text-type-typed-answer="@Localizer["CardTypeTypedAnswer"]"
      data-text-type-multiple-choice="@Localizer["CardTypeMultipleChoice"]"
      data-text-option-chosen="@Localizer["StudyYourAnswer"]"
@@ -72,7 +95,22 @@
     <p class="orbit-notice" tabindex="-1" data-message hidden></p>
 
     <section class="orbit-study-card" data-card aria-labelledby="study-question" hidden>
-        <p class="orbit-eyebrow" data-round-label></p>
+        <div class="orbit-study-meta">
+            <p class="orbit-eyebrow" data-round-label></p>
+            @* The orbit path (§8): one node per orbit on a dashed arc, the card's orbit enlarged and named, a star at the
+               end. Decoration only: the orbit is also written in the card's type line, for screen readers and phones *@
+            <svg class="orbit-path" viewBox="-30 4 420 80" aria-hidden="true" focusable="false" data-orbit-path>
+                <path class="orbit-path-arc" d="M @Svg(PathStart.X) @Svg(PathStart.Y) Q @Svg(ArcControl.X) @Svg(ArcControl.Y) @Svg(ArcEnd.X) @Svg(ArcEnd.Y)" />
+                @for (var box = 0; box < Model.Orbits.Count; box++)
+                {
+                    var node = PointOnPath((double)box / Model.Orbits.Count);
+                    <circle class="orbit-path-node" cx="@Svg(node.X)" cy="@Svg(node.Y)" r="5" data-orbit-node />
+                }
+                <path class="orbit-path-star" transform="translate(@Svg(PathEnd.X - 12) @Svg(PathEnd.Y - 12))"
+                      d="M12 2.8l2.8 5.8 6.4.8-4.7 4.4 1.2 6.3L12 17l-5.7 3.1 1.2-6.3-4.7-4.4 6.4-.8z" data-orbit-star />
+                <text class="orbit-path-label" text-anchor="middle" data-orbit-label></text>
+            </svg>
+        </div>
         <div class="card orbit-question-card">
             <p class="orbit-question-type" data-card-type></p>
             <h2 class="orbit-question" id="study-question" data-question></h2>

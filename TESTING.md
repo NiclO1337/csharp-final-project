@@ -310,6 +310,11 @@ console.log(response.status, await response.text());
 | Multiple choice with the keyboard only | Tab moves between the options, Enter or Space answers, focus then goes to Next card | Not tested yet |
 | Multiple choice with a screen reader | Entering the options reads the question; after answering, the feedback is read out | Not tested yet |
 | An option with a long text at 375 px | It wraps inside the button; "Correct" / "Your answer" stays at the end | Not tested yet |
+| Orbit path at 768 px and wider | A dashed arc with six nodes beside "Round 1 · card 1 of 5": orbits before the card's filled, the card's orbit large and blue with its name under it, later ones hollow, a star at the end; it moves with each card | Not tested yet |
+| Orbit path in Swedish | Drawn exactly as in English (the coordinates don't turn into "12,5") | Not tested yet |
+| Orbit path at 375 px | Not shown; the type line says "Typed answer · The Moon, 2 weeks orbit" instead | Not tested yet |
+| Orbit path in practice mode | Every node filled and the star gold; the type line has no orbit | Not tested yet |
+| Orbit path in dark mode | Nodes, arc, label and star clearly visible | Not tested yet |
 | Answer a card correctly in orbit 6 (Jupiter) | "A new star in your Constellation" with the gold badge | Not tested yet |
 | Reload the page in the middle of a round | Continues where it was; no card is counted twice | Not tested yet |
 | The whole round with the keyboard only | Possible; focus is always visible | Not tested yet |

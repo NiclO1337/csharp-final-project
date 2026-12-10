@@ -39,6 +39,9 @@
     iconWrong: find("[data-icon-wrong]"),
     iconStar: find("[data-icon-star]"),
     next: find("[data-next]"),
+    orbitNodes: [...page.querySelectorAll("[data-orbit-node]")],
+    orbitStar: find("[data-orbit-star]"),
+    orbitLabel: find("[data-orbit-label]"),
   };
 
   let cards = []; // the current round, in the order the server chose (R13)
@@ -119,8 +122,11 @@
     ui.message.hidden = true;
     ui.card.hidden = false;
     ui.roundLabel.textContent = format(texts.textRound, roundNumber, index + 1, cards.length);
-    ui.cardType.textContent =
-      card.type === "MultipleChoice" ? texts.textTypeMultipleChoice : texts.textTypeTypedAnswer;
+    const type = card.type === "MultipleChoice" ? texts.textTypeMultipleChoice : texts.textTypeTypedAnswer;
+    // "Multiple choice · Mars, 1 month orbit". Practice cards are stars, not in an orbit
+    const orbit = orbits[card.orbit];
+    ui.cardType.textContent = mode === "practice" ? type : type + format(texts.textCardOrbit, orbit.name, orbit.interval);
+    showOrbitPath(card);
     ui.question.textContent = card.question;
 
     const isChoice = card.type === "MultipleChoice";
@@ -135,6 +141,22 @@
 
     updateProgress();
     (isChoice ? ui.options.querySelector("button") : ui.answer).focus();
+  }
+
+  // The card's place on the orbit path (decoration; the type line says the same in words). In practice the card is
+  // already a star, so every orbit is passed and the star is lit
+  function showOrbitPath(card) {
+    const isStar = mode === "practice";
+    ui.orbitNodes.forEach((node, box) => {
+      node.classList.toggle("is-passed", isStar || box < card.orbit);
+      node.classList.toggle("is-current", !isStar && box === card.orbit);
+    });
+    ui.orbitStar.classList.toggle("is-current", isStar);
+
+    const current = ui.orbitNodes[card.orbit];
+    ui.orbitLabel.textContent = isStar ? "" : orbits[card.orbit].name;
+    ui.orbitLabel.setAttribute("x", current.getAttribute("cx"));
+    ui.orbitLabel.setAttribute("y", Number(current.getAttribute("cy")) + 24);
   }
 
   function createOption(text) {

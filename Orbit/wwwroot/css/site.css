@@ -1009,6 +1009,76 @@ p.orbit-card-question {
   padding: 1.5rem;
 }
 
+/* Round label on the left, the orbit path on the right (the path only from 768 px: on phones the type line says it) */
+.orbit-study-meta {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.orbit-path {
+  display: none;
+  flex: 0 1 22rem;
+  min-width: 0;
+  overflow: visible;
+}
+
+@media (min-width: 768px) {
+  .orbit-path {
+    display: block;
+  }
+}
+
+.orbit-path-arc {
+  fill: none;
+  stroke: var(--orbit-border-strong);
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 4;
+  /* Shifts where the dashes fall, so the last dash sits close to the star instead of leaving a long gap. Tuned by eye
+     together with ArcEndT (0.97) in Views/Study/Index.cshtml: change them together. To end exactly on a dash, the offset
+     is (dash - line length) mod (dash + gap); the line is about 329 units long */
+  stroke-dashoffset: 3.8;
+}
+
+/* Later orbits hollow, passed ones filled, the card's orbit large in the primary colour (§8) */
+.orbit-path-node {
+  fill: var(--orbit-bg);
+  stroke: var(--orbit-border-strong);
+  stroke-width: 1.5px;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.orbit-path-node.is-passed {
+  fill: var(--orbit-border-strong);
+}
+
+.orbit-path-node.is-current {
+  fill: var(--orbit-primary);
+  stroke: var(--orbit-text);
+  transform: scale(1.7);
+}
+
+.orbit-path-star {
+  fill: none;
+  stroke: var(--orbit-border-strong);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+}
+
+/* Practice: the card is a star (gold fill: an icon, never text, so the gold rule holds) */
+.orbit-path-star.is-current {
+  fill: var(--orbit-star);
+  stroke: var(--orbit-star);
+}
+
+.orbit-path-label {
+  fill: var(--orbit-text);
+  font-family: var(--orbit-font-heading);
+  font-size: 13px;
+}
+
 .orbit-question-type {
   margin-bottom: 0.75rem;
   color: var(--orbit-text-muted);

@@ -576,4 +576,8 @@
     <value>Correct</value>
     <comment>Study page, multiple choice: mark on the right option after answering (the chosen wrong one gets StudyYourAnswer)</comment>
   </data>
+  <data name="StudyCardOrbit" xml:space="preserve">
+    <value> · {0}, {1} orbit</value>
+    <comment>Study page: after the card type ("Multiple choice · Mars, 1 month orbit"); {0} = orbit name, {1} = its interval. Starts with a space and a middle dot</comment>
+  </data>
 </root>
