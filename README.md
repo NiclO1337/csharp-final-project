@@ -266,10 +266,10 @@ TODO: rewrite as what was done after the accessibility pass (step 37).
 
 ### The navigation bar
 
-A floating rounded bar with the logo, the main pages, the language and theme toggles and the
-account menu. The current page is marked with a dark pill. Visitors, users and admins see
-different links. On phones the bar shows only the logo and a Menu button; the links, the
-language and theme buttons and the account menu fold out below it. A "Skip to main content"
+A floating rounded bar with the logo, the main pages, the language and theme toggles, a round
+account button (change email or password, delete the account) and Log out. The current page is
+marked with a dark pill. Visitors, users and admins see different links. On phones and tablets
+(below 992 px) the bar shows only the logo and a Menu button; everything else folds out below it. A "Skip to main content"
 link appears for keyboard users.
 
 ![Navigation bar with the logo, links to the main pages and the current page marked](readme-assets/screenshots/navbar.png)
@@ -305,10 +305,19 @@ backlog numbers, no streaks.
 
 ### Study session
 
-Cards come in **rounds of 5**. Type the answer and press Enter, or tap an option. You see right
-away whether you were right, and the correct answer. The round loads without reloading the page
-(our own JSON API), but the **server** checks every answer and decides where the card goes next.
-When the mission is done you can stop, take a **bonus round**, or practise your stars.
+Cards come in **rounds of 5** (up to 7, so there is never a tiny last round). Type the answer
+and press Enter, or tap one of the multiple-choice options. You see straight away whether you
+were right, the correct answer, and where the card went: *"Correct! Out to Mars. See you in 1
+month."* or *"Not quite. The answer is Saturn. Gravity pulled it back one orbit…"*. A progress
+bar shows today's mission, and an orbit path shows the card's orbit. The cards load without
+reloading the page (our own JSON API), but the **server** checks every answer and decides where
+the card goes next; the answer is never sent to the browser before you answer.
+
+Each round ends with "Round 2 complete!" and how far the mission has come: no score, because the
+hardest cards come first on purpose ("A perfect round!" when every card was right). When the
+mission is done, the **Mission complete** page shows what you did today, the cards that became
+stars, and three choices: a **bonus round** (leftover cards first, then new ones; "Add new cards"
+when there is nothing left), **practise your stars**, or done for today.
 
 ![A study round with a question, the answer field and the orbit path](readme-assets/screenshots/study.png)
 <!-- TODO: take screenshot -->

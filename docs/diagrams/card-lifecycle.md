@@ -7,7 +7,7 @@ How one Learn-atunity moves through Orbit. Matches the rules R2–R16 in
 stateDiagram-v2
     direction LR
     [*] --> WaitingRoom : card created
-    WaitingRoom --> Due : introduced by daily plan or bonus round (orbit 0, due today) R11 R15
+    WaitingRoom --> Due : introduced by the daily plan, or when answered in a bonus round (orbit 0, due today) R11 R15
     Scheduled --> Due : NextReviewDate reached
     Due --> Scheduled : correct, up one orbit R2
     Due --> Mastered : correct in orbit 5 R3

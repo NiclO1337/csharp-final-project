@@ -75,6 +75,44 @@ dotnet test --filter "FullyQualifiedName~Scheduling"   # only the scheduling rul
 
 Or **Test → Run All Tests** in Visual Studio's Test Explorer.
 
+#### Reset today's study (manual testing, local database only)
+
+To play today's mission again after finishing it, run this in Visual Studio's SQL Server Object
+Explorer against the **local** database (never production), with your own email in the first line.
+It works whether or not today's answers are still in `ReviewLogs`:
+
+```sql
+DECLARE @UserId nvarchar(450) = (SELECT Id FROM AspNetUsers WHERE Email = 'you@example.com');
+DECLARE @Today date = CAST(GETDATE() AS date);                                -- run after 04:00
+DECLARE @DayStartUtc datetime2 = DATEADD(hour, 3, CAST(@Today AS datetime2)); -- 04:00 Stockholm (winter) = 03:00 UTC
+
+BEGIN TRANSACTION;
+
+-- Cards answered today: due today again, in their current orbit. Stars made today come back out of the
+-- Constellation; older stars are left alone (practice never changes LastReviewedAt)
+UPDATE Cards
+SET NextReviewDate = @Today, IsArchived = 0, ArchivedAt = NULL
+WHERE UserId = @UserId
+  AND LastReviewedAt >= @DayStartUtc
+  AND (IsArchived = 0 OR ArchivedAt >= @DayStartUtc);
+
+-- Today's answers (if any are left) and today's plan; the next visit to /Study makes a new one
+DELETE l FROM ReviewLogs l
+JOIN Cards c ON c.Id = l.CardId
+WHERE c.UserId = @UserId AND l.AppDate = @Today;
+
+DELETE FROM DailyPlans WHERE UserId = @UserId AND AppDate = @Today;
+
+COMMIT;
+```
+
+- The cards stay in the orbit they reached today, so the feedback after the replay can differ
+  from the first time ("Out to The Moon" instead of "Out to High Orbit"). A card that became a
+  star today is due again in Jupiter, which is handy for testing the gold badge.
+- In summer time (late March – late October) 04:00 Stockholm is **02:00** UTC: change the `3` to `2`.
+- The new plan may introduce waiting-room cards, and its goal counts the cards added in the last
+  14 days (R9), so it can differ from this morning's.
+
 ### Unit tests
 
 Counts are the number of test cases in each file (each `[InlineData]` row counts as one).
@@ -84,14 +122,14 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 | `AppCulturesTests.cs` | Only exactly `en` and `sv` are accepted (not `SV`, `sv-SE`, `de`, empty); the flag switches to the other language; language names in their own language | 11 | ✅ Pass (2026-12-04) |
 | `SharedResourceTests.cs` | The English texts load through the app's localizer and none is empty; every English text has a non-empty Swedish translation, and Swedish has no extra keys; every key a view builds from data (interval units, an orbit name for each interval in `appsettings.json`, every card type, every kind of "next visit") exists; every validation message key on a view model exists | 4 | ✅ Pass (2026-12-07) |
 | `Controllers/CultureControllerTests.cs` | X8: the flag goes back to a local page (query string kept); foreign, protocol-relative, backslash, `javascript:` and missing return URLs go to the start page instead (no error); the cookie is HttpOnly, Secure, SameSite=Lax and lasts a year; an unsupported culture gives 400 and no cookie | 14 | ✅ Pass (2026-12-04) |
-| `Data/ApplicationDbContextTests.cs` | The EF model matches the data model (§6): the roles User, Admin and Trial are created by a migration; question 300 / answer 150 / option 150 characters, all required; deleting a user deletes their cards and daily plans, deleting a card deletes its options and answer history; the answer history has no user id (only reached through the card); a card without a due date (waiting room) is allowed; indexes: "due today" on cards, card and app day on the history, one daily plan per user and day (unique) | 14 | ✅ Pass (2026-12-04) |
+| `Data/ApplicationDbContextTests.cs` | The EF model matches the data model (§6): the roles User, Admin and Trial are created by a migration; question 300 / answer 150 / option 150 characters, all required; deleting a user deletes their cards and daily plans, deleting a card deletes its options and answer history; the answer history has no user id (only reached through the card); a card without a due date (waiting room) is allowed; indexes: "due today" on cards, card and app day on the history, one daily plan per user and day (unique); `LastReviewedAt` is a concurrency token, and two contexts answering the same card at once → the second save throws (§16 #66) | 16 | ✅ Pass (2026-12-10) |
 | `Models/ErrorViewModelTests.cs` | The error page shows the request id only when there is one (no other internals) | 3 | ✅ Pass (2026-12-03) |
 | `Options/SiteOptionsTests.cs` | The footer's source-code link in `appsettings.json` is a valid URL; a missing or invalid one stops the app at startup | 3 | ✅ Pass (2026-12-04) |
 | `Options/SeedOptionsTests.cs` | The admin seed settings: both empty (or left blank) = no seeding, both set = seeding; only one of them stops the app at startup | 6 | ✅ Pass (2026-12-04) |
-| `Options/SchedulerOptionsTests.cs` | The rule values pass startup validation; a missing setting, a 0-day interval, no intervals, 100 % fuzz, round size 0, a negative merge, max goal below min goal and a re-activate orbit that doesn't exist all fail | 12 | ✅ Pass (2026-12-03) |
-| `Services/AppClockTests.cs` | `UtcNow` comes from the `TimeProvider`; "today" changes to the next app day when time passes 04:00 | 2 | ✅ Pass (2026-12-03) |
+| `Options/SchedulerOptionsTests.cs` | The rule values pass startup validation; a missing setting, a 0-day interval, no intervals, 100 % fuzz, round size 0, a negative merge, a missing or 0 practice round size, max goal below min goal and a re-activate orbit that doesn't exist all fail | 14 | ✅ Pass (2026-12-10) |
+| `Services/AppClockTests.cs` | `UtcNow` comes from the `TimeProvider`; "today" changes to the next app day when time passes 04:00; `StartOf(day)` is 04:00 Stockholm in UTC | 3 | ✅ Pass (2026-12-10) |
 | `Services/SchedulingServiceCollectionExtensionsTests.cs` | The real `appsettings.json` gives the rules' numbers: R1 intervals, re-activate to orbit 2 (R7), ±10 % fuzz from 7 days (R8), goals 10/15/50 (R9), rounds of up to 7 (R12); a missing setting stops with an error that names it | 9 | ✅ Pass (2026-12-03) |
-| `Services/Scheduling/AppDayTests.cs` | A UTC time becomes the right app day in Stockholm: the day starts at 04:00, 00:30 still counts as the day before, input given in UTC, and both daylight saving changes (spring and autumn, including the hour that happens twice); a day that starts at midnight | 13 | ✅ Pass (2026-12-03) |
+| `Services/Scheduling/AppDayTests.cs` | A UTC time becomes the right app day in Stockholm: the day starts at 04:00, 00:30 still counts as the day before, input given in UTC, and both daylight saving changes (spring and autumn, including the hour that happens twice); a day that starts at midnight; the start instant of an app day (winter, summer, both DST days) and back again | 18 | ✅ Pass (2026-12-10) |
 | `Services/Scheduling/LeitnerSchedulerTests.cs` | R1–R7: correct moves up one orbit with the right interval for every orbit; correct in the last orbit archives; wrong moves down one orbit (never below 0), relearning, due tomorrow; correct while relearning stays; wrong twice drops twice; re-activate → orbit 2, due tomorrow, then 7 days; archived card can't be answered; out-of-range orbit and invalid settings throw; the full example trace from the research matches step by step; R8 fuzz is applied after a correct answer but not to "back tomorrow" | 35 | ✅ Pass (2026-12-03) |
 | `Services/Scheduling/IntervalFuzzerTests.cs` | R8: factor 0.9 / 1.0 / 1.1 on 7, 14, 30 and 90 days; 1 and 3 days untouched; rounding (27.9 → 28, exactly half a day rounds up: 8.5 → 9); a random value 0–1 becomes a factor 0.9–1.1; factors and settings outside the range are rejected | 31 | ✅ Pass (2026-12-03) |
 | `Services/Scheduling/DailyGoalCalculatorTests.cs` | R9 examples (0 → 10, 3 → 10, 24 → 15, 42 → 30, 140 → 50 cards in 14 days), the step from 10 to 15 (17 → 10, 18 → 15), never above 50; bonus-round limit (goal 5 → 5, 10 → 5, 15 → 5, 20 → 10, 25 → 10, 30 → 15, 50 → 25); negative counts and invalid settings are rejected | 22 | ✅ Pass (2026-12-03) |
@@ -106,9 +144,16 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 | `ViewModels/CardListViewModelTests.cs` | Each listed card gets its next visit from today's date, and a card without a due date counts as waiting; a search of only spaces is no search; the count line shows only for the full list (not while searching, not with no cards); "1 Learn-atunity" vs "2 Learn-atunities" | 12 | ✅ Pass (2026-12-07) |
 | `ViewModels/CardFormViewModelTests.cs` | The card form rules (§6): question and answer required (only spaces counts as empty) and at most 300 / 150 characters; an unknown card type is refused; multiple choice needs 1–5 filled-in wrong options (empty fields are skipped), each at most 150 characters; an option equal to the answer or a duplicate (letter case and spaces ignored) marks exactly that field; options typed before switching to a typed answer are dropped; saved text is trimmed and the options keep their order; editing a saved card shows its options in their saved order, then empty fields | 22 | ✅ Pass (2026-12-07) |
 | `ViewModels/OrbitIntervalTests.cs` | Days become the words people use: 1/3 days, 1/2 weeks, 1/3 months (30-day months, months win when both fit), 1/2 years (365 days); under 1 day is rejected; singular text only for 1 | 22 | ✅ Pass (2026-12-05) |
-| `Data/Seed/IdentitySeederTests.cs` | No settings → no database call; creates the admin with User + Admin; never promotes an existing account with the seed email; `CreateWithRolesAsync` deletes the new account if its roles fail | – | Not written yet (the test database exists since step 21; planned with step 25) |
+| `Data/Seed/IdentitySeederTests.cs` | No settings → no database call; creates the admin with User + Admin; never promotes an existing account with the seed email; `CreateWithRolesAsync` deletes the new account if its roles fail | – | Not written yet (moved to step 36 with the integration tests: it needs a real `UserManager`) |
 | `Services/CardServiceTests.cs` | R10: a new card goes to the waiting room (orbit 0, no due date); multiple-choice options keep their order; options that don't fit the card type are refused and nothing is saved; the list shows only the user's own active cards, newest first (mastered cards belong to the Constellation), and counts only those; search matches the question or the answer, ignores spaces around the term and treats `%` and `_` as plain text; paging (out-of-range pages move to the first/last page, no cards = one empty page); R22: editing changes the text and options but keeps the type, orbit and dates; deleting removes the card, its options and its answer history; X1: another user's card can't be read, edited or deleted (not found, nothing changes) | 22 | ✅ Pass (2026-12-06) |
-| `Services/StudyServiceTests.cs` | Daily plan made once per day; answer updates the card and the log in one save; practice changes nothing and only serves stars; bonus limit respected | – | Not written yet (steps 25–26) |
+| `Services/StudyServiceTests.cs` | R9/R11 daily plan: made once per app day (a second call and a new card don't change it; a new plan the next day), goal from the cards added in the last 14 app days incl. the 04:00 boundary, oldest waiting cards introduced up to the room under the goal, none when reviews fill it; **two requests at once** (an interceptor saves the other plan first) → the winning plan, nothing introduced twice. R12–R13 rounds: priority order, rounds of 5 or up to 7, answered today counts only Today mode on own cards today, empty when the goal is reached, options in order. Answers (R2–R6, R8, R20): up, fuzzed, down, mastered (archived, no date), typed normalised vs multiple choice exact, progress after the answer, not answerable (other user, not due, waiting, mastered, missing) → not found and nothing saved, mission complete → refused, **double submit** → already answered. R15 bonus rounds: only after the mission, leftovers first then waiting cards up to the limit, loading changes nothing, a waiting card is introduced by its answer and counted, over the limit → not found. R16 practice: own stars only, size from the settings, order from the random source, no plan made, the answer is logged and nothing else changes. Day summary: mission + bonus counted (not practice), stars by the 04:00 boundary, leftovers, bonus cards on both sides of the limit | 59 | ✅ Pass (2026-12-10) |
+| `Services/RandomSourceExtensionsTests.cs` | Fisher–Yates shuffle with a fixed random value: the highest value keeps the order, 0 gives a known order, every item stays exactly once and the input list isn't changed; an empty list | 6 | ✅ Pass (2026-12-09) |
+| `Controllers/Api/StudyApiControllerTests.cs` | X1, X3: the study API requires login on every endpoint and the answer POST validates the antiforgery token | 2 | ✅ Pass (2026-12-09) |
+| `ViewModels/AnswerRequestTests.cs` | The answer body (§6): the three modes pass; an empty or spaces-only answer, more than 300 characters, and any other mode (`Today`, `bonus`, `0`, empty) are refused (400) | 11 | ✅ Pass (2026-12-09) |
+| `ViewModels/AnswerResponseTests.cs` | The answer JSON copies the server's verdict, orbit, date and progress; `newlyMastered` is written under that name; practice has no orbit, date, new star or progress | 3 | ✅ Pass (2026-12-09) |
+| `ViewModels/StudyCardResponseTests.cs` | X4: a typed card's JSON has no options and **doesn't contain the answer**; a multiple-choice card has the answer mixed into its options, shuffled by the random source; the JSON has exactly id, type, orbit, question, options | 4 | ✅ Pass (2026-12-09) |
+| `ViewModels/StudyPageViewModelTests.cs` | The study page gets each orbit's interval in words for the feedback | 1 | ✅ Pass (2026-12-09) |
+| `ViewModels/MissionCompleteViewModelTests.cs` | The Mission complete page takes round size, practice size and 04:00 from the settings; "Nothing was due" / one / many Learn-atunities; "moved out" left out when 0 (positive only) | 7 | ✅ Pass (2026-12-10) |
 | `Services/DashboardServiceTests.cs` | Forecast capped at the goal; weekly summary Monday–Sunday; "good day to add cards" hint | – | Not written yet (step 30) |
 | `Services/AdminUserServiceTests.cs` | An admin can't lock, delete or remove the Admin role from themselves | – | Not written yet (steps 33–34) |
 | `Services/DemoAccountServiceTests.cs` | Demo content relative to today (due today, every orbit, stars, history this week, goal 15); cleanup after 24 h; the cap deletes the oldest demo | – | Not written yet (step 34a) |
@@ -137,6 +182,7 @@ suite is still run after every step (CLAUDE.md), but only the phase result is lo
 | 2026-12-03 | 1 (8–14) | 191 passed, 0 failed, 0 skipped |
 | 2026-12-05 | 2 (15–20c) | 285 passed, 0 failed, 0 skipped |
 | 2026-12-08 | 3 (21–24b) | 351 passed, 0 failed, 0 skipped |
+| 2026-12-10 | 4 (25–29c) | 454 passed, 0 failed, 0 skipped (34 test files) |
 
 TODO: record the final run before the presentation (step 40).
 

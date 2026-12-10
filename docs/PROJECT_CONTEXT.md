@@ -5,7 +5,7 @@ Proposal.pdf`, kept outside the repo) and the planning notes: everything that
 matters is summarised here. Read this before writing code. `CLAUDE.md` is the
 short rulebook for *how* we work. This file is *what* we build and *why*.
 
-> **Status (2026-12-08):**
+> **Status (2026-12-10):**
 >
 > - **Phase 0 done** (2026-12-03): docs, design, scaffold, Identity security,
 >   first deploy live (§13).
@@ -23,18 +23,28 @@ short rulebook for *how* we work. This file is *what* we build and *why*.
 >   confirmation page (no JS), Bootstrap Icons, cards shown as a grid (1–4 columns). In-memory SQLite test database
 >   (`Orbit.Tests/TestDatabase.cs`). 351 tests green. Manual checks for phase 3 are
 >   listed in `TESTING.md` ("Not tested yet" until Niclas runs them).
-> - **Next: phase 4, step 25**: `StudyService` part 1: the daily plan (R11: goal from
->   R9 with the add rate, due count, introduce `min(waiting, max(0, goal − due))`
->   waiting-room cards oldest first, one `DailyPlan` per user and app day) and the
->   next round (R12–R13 via `ReviewQueue`), with tests on `TestDatabase` and a fake
->   `IClock`. **Research first:** what happens when two requests create the same day's
->   plan at once (the unique index on `UserId` + `AppDate` throws a
->   `DbUpdateException`: catch that specific error and reload the plan). Nothing to
->   ask before: the SQLite package is already approved. Keep in mind Still open #5
->   (UTC on read) for step 26.
-> - **Waiting on Niclas:** the contact section of the Privacy page (step 20c).
+> - **Phase 4 done** (2026-12-10, a day ahead of plan): `StudyService` (daily plan with the
+>   two-requests race handled, rounds, answers in Today/Extra/Practice, bonus limit, day summary),
+>   `Card.LastReviewedAt` as a concurrency token (double submits → 409), the study API
+>   (`StudyApiController`, DTOs that never leak the answer, explicit antiforgery on the POST), the
+>   study page (`study.js`: typed answers, multiple choice, feedback sentences, orbit path, round
+>   complete with no score) and the server-rendered Mission complete page. C# 15 closed hierarchy
+>   (`AnswerOutcome`) and ASP.NET Core 11's automatic CSRF middleware are in §11. Navbar: email
+>   replaced by an account icon button, full navbar from 992 px; colours adjusted (§16 #70–72).
+>   454 tests green. Manual checks for phase 4 are in `TESTING.md` ("Not tested yet" until
+>   Niclas runs them).
+> - **Next: S2a** (Should, taken before S0 and S5 on Niclas's wish, §16 #75): the mascot SVG
+>   with three expressions (happy, encouraging, celebrating; §8 describes Ping) + reduced-motion
+>   handling. Replace the placeholder Ping on the Mission complete page (TODO in
+>   `Views/Study/Complete.cshtml`) and add Ping to the study feedback (the phone wireframe shows it
+>   in the feedback box). Then S2b (celebrations per correct answer, round and goal), then
+>   phase 5 (step 30). Nothing to ask before: no package is needed (inline SVG + CSS). Keep the
+>   gold rule (§8) and `prefers-reduced-motion` in mind.
+> - **Waiting on Niclas:** the empty migration `MakeLastReviewedAtConcurrencyToken` is applied
+>   locally (2026-12-10); Niclas applies it on Azure and publishes after S2. The Privacy page gets
+>   no contact section (§16 #76).
 >
-> Last review: 2026-12-08.
+> Last review: 2026-12-10.
 
 **From the brief:** "Focus on quality instead of too many features. Build a
 working and stable MVP. Plan realistic functionality for a 3-week period.
@@ -853,6 +863,10 @@ Checked on 2026-12-01 by reading the advisories (`dotnet list package
   agreed 2026-12-08): a write on a GET. Accepted because it is idempotent: every
   later GET that day returns the same plan, so a forged request (CSRF) can only do
   what the user's own first visit would have done.
+- **No published contact** (§16 #76; agreed 2026-12-10): the Privacy page names no way to reach
+  the site owner. Users manage and delete their own data themselves; a user who forgets their
+  password can't ask for the admin's reset link (R29) without knowing the admin. Accepted for a
+  school project; S5 (Forgot password by email) would fix the password part.
 - **The bonus limit can be passed by one card in a race** (R15, step 26c; agreed
   2026-12-09): two bonus answers on two different waiting cards at the same moment
   both read the same `ExtraNewIntroduced`, so one extra new card may be introduced
@@ -982,7 +996,7 @@ Phase 3 (steps 21–24b) used no new .NET 11 features either. Checked and not us
 aren't: the `Async` suffix being dropped from action names (`SuppressAsyncSuffixInActionNames`,
 since ASP.NET Core 3.0), `ExecuteDeleteAsync` (EF Core 7), filtered `Include` (EF Core 5).
 
-Phase 4 so far: C# 15 closed hierarchies (26b) and ASP.NET Core 11's automatic CSRF middleware (27, on by
+Phase 4 (steps 25–29c): C# 15 closed hierarchies (26b) and ASP.NET Core 11's automatic CSRF middleware (27, on by
 default) are in the table above. Not new although they appear in step 27: the 401 instead of a login redirect for
 `[ApiController]` endpoints (.NET 10), `[AllowedValues]` (.NET 8), `JsonStringEnumConverter<T>` (.NET 8).
 
@@ -1032,13 +1046,14 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 0 | Tue 1 – Wed 2 Dec | Docs, wireframes, diagrams, scaffold clean-up, tests, Identity security, first deploy | 1–7 |
 | 1 | Wed 2 – Fri 4 Dec | Scheduling logic, test-first | 8–14 |
 | 2 | Fri 4 – Sun 6 Dec | Entities, migrations, roles, layout, themes, localization, public pages | 15–20 |
-| 3 | Mon 7 – Tue 8 Dec | Cards CRUD | 21–24c |
-| 4 | Tue 8 – Fri 11 Dec | Study flow (service, API, UI) | 25–29 |
+| 3 | Mon 7 – Tue 8 Dec ✅ done 2026-12-08 (on plan) | Cards CRUD | 21–24c |
+| 4 | Tue 8 – Fri 11 Dec ✅ done 2026-12-10 (a day ahead) | Study flow (service, API, UI) | 25–29c |
+| S2 | Thu 10 – Fri 11 Dec | Mascot + celebrations, taken early (§16 #75) | S2a–S2b |
 | 5 | Fri 11 – Sat 12 Dec | Dashboard, Constellation | 30–32 |
 | 6 | Sun 13 – Mon 14 Dec | Admin + Try the demo | 33–34d |
 | 7 | Mon 14 – Wed 16 Dec | Swedish, integration tests, accessibility, security check, final deploy, README | 35–41 |
 | — | Thu 17 Dec (+ 18) | Finishing touches, presentation (17 or 18) | 40–41 |
-| S | Any time ahead of plan | Should features S0 → S5 → S2 → S1 → S3 → S4 | S-steps |
+| S | Any time ahead of plan | Should features S2 (early, §16 #75) → S0 → S5 → S1 → S3 → S4 | S-steps |
 
 ### Phase 0 – Setup
 
@@ -1126,7 +1141,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | # | Step | Covers | Check before committing | Suggested commit |
 |---|------|--------|-------------------------|------------------|
 | 30 | `DashboardService` (mission, forecast R17, weekly summary R18, hint R19) + tests | M7 | Tests green | `add dashboard service` |
-| 31 | Dashboard page | M7, §3 goals | Mission visible without scrolling at 375 px | `add dashboard` |
+| 31 | Dashboard page. **Also (TODOs from phase 4):** remove the temporary "Study" navbar link (`_Layout.cshtml`; the dashboard's Start button opens `/Study`), and point "Stop for now" (`Views/Study/Index.cshtml`), "Done for today" / "Back to your cards" (`Views/Study/Complete.cshtml`, rename the text) at the dashboard | M7, §3 goals | Mission visible without scrolling at 375 px | `add dashboard` |
 | 32 | Constellation: list + search, practice archived, re-activate (R7) | M8 | A re-activated card is due tomorrow in High Orbit (box 2) | `add constellation` |
 
 ### Phase 6 – Admin
@@ -1137,7 +1152,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 34 | Lock/unlock, delete user (with cards), give/remove Admin; never on yourself + tests | M10, X2 | Self-actions blocked | `add admin user actions` |
 | 34a | Demo content files (en/sv) + `DemoAccount` entity/migration + `DemoAccountService` creating a demo user with content relative to today (R25–R26) + tests | M16 | Tests green; content reviewed by Niclas | `add demo account seeding` |
 | 34b | "Try the demo" button + `/Demo/Start`: rate limiter, cap, lazy cleanup, logout deletes, demo banner (R25, R27) **Update the privacy page** (demo accounts, the 24 h demo cookie, IP-based rate limit). | M16, X16 | Click → logged in with a full dashboard; 4th start within an hour → friendly page | `add try the demo` |
-| 34c | Trial restrictions: `CanEditCards` + `CanManageAccount` policies, read-only card list, Manage pages blocked + tests. `CanEditCards` goes on `CardsController`'s Create, Edit and Delete actions (GET and POST), and the list hides New card / Edit / Delete for Trial (until then any logged-in user can use them; no Trial accounts exist before 34b) | M16, X17 | Trial can study but gets 403 on card create/edit and Manage | `restrict trial role` |
+| 34c | Trial restrictions (**also:** hide the navbar account button for Trial, TODO in `_LoginPartial.cshtml`, §16 #70): `CanEditCards` + `CanManageAccount` policies, read-only card list, Manage pages blocked + tests. `CanEditCards` goes on `CardsController`'s Create, Edit and Delete actions (GET and POST), and the list hides New card / Edit / Delete for Trial (until then any logged-in user can use them; no Trial accounts exist before 34b) | M16, X17 | Trial can study but gets 403 on card create/edit and Manage | `restrict trial role` |
 | 34d | Admin "Create reset link" (R29) + scaffold/translate the Reset password page + tests | M10, X18 | Link works once, then fails; not offered for demo/self | `add admin password reset link` |
 
 ### Phase 7 – Polish and ship
@@ -1152,15 +1167,15 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 40 | README (full template) with screenshots, "Try the demo" instructions + `TESTING.md` results | M15, M16 | Fresh clone runs by following the README | `complete readme and testing docs` |
 | 41 | Presentation (slides, demo script, ".NET 11 features we used" from §11) | M15 | Rehearsed 15–20 min | — |
 
-### Should steps (only when ahead of the plan, in this order: S0, S5, S2, S1, S3, S4)
+### Should steps (only when ahead of the plan, in this order: S2 (moved first, §16 #75), S0, S5, S1, S3, S4)
 
 | # | Step | Covers | Suggested commit |
 |---|------|--------|------------------|
 | S0 | `ExactSpelling` column + migration, typo-tolerant `AnswerChecker` (R24) + table-driven tests, "Almost!" feedback, setting on the card form | S0 | `add typo-tolerant answer check` |
 | S5a | Sign up for a free SMTP provider (Niclas), `IEmailSender` via SMTP, settings in user secrets / App Service **Update the privacy page** (emails are sent). | S5 | `add email sender` |
 | S5b | Scaffold + translate Forgot password; "Forgot password?" link on Login; test on the live site | S5 | `add forgot password` |
-| S2a | Mascot SVG with three expressions + reduced-motion handling | S2 | `add satellite mascot` |
-| S2b | Celebrations per correct answer, round and goal | S2 | `add celebrations` |
+| S2a | Mascot SVG with three expressions (happy, encouraging, celebrating) + reduced-motion handling. Replaces the placeholder Ping on the Mission complete page (TODO in `Views/Study/Complete.cshtml`, celebrating) and adds Ping to the study feedback (phone wireframe: encouraging after a wrong answer, happy after a right one) | S2 | `add satellite mascot` |
+| S2b | Celebrations per correct answer, round and goal: the feedback (`study.js`), the round-complete panel (a little extra for "A perfect round!") and the Mission complete page; all off or toned down under `prefers-reduced-motion` | S2 | `add celebrations` |
 | S1a | Research + choose an AI provider (free tier?), security review (X15) | S1 | — |
 | S1b | `IAnswerJudge` with an AI implementation behind `AnswerChecker`; per-card "exact spelling" flag | S1 | `add ai answer checking` |
 | S3 | Matching card type | S3 | `add matching cards` |
@@ -1175,8 +1190,10 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 5 | ✅ Approved `Microsoft.Extensions.TimeProvider.Testing` (2026-12-01) |
 | 7 | Azure account signed in; follow `docs/DEPLOYMENT.md` to create resources (Claude guides) |
 | 17 | Admin email + password in user secrets (dev) and App Service settings (prod) |
-| 20c | Privacy page: how people can contact you about their data (✅ region: app and database both in Sweden Central, confirmed 2026-12-05) |
+| 20c | ✅ Privacy page: region confirmed (app and database both in Sweden Central, 2026-12-05); no contact section (decided 2026-12-10, §16 #76) |
 | 21 | ✅ Approved `Microsoft.EntityFrameworkCore.Sqlite` for tests (2026-12-06, moved forward from step 25) |
+| 26a | `MakeLastReviewedAtConcurrencyToken` (empty migration): ✅ applied locally (2026-12-10); on Azure with the publish after S2 |
+| S2a | Approve the mascot's three expressions (look at them in both themes) |
 | 34a | Review the demo card texts (English + Swedish) |
 | 35 | Check the Swedish texts |
 | 36 | Approve `Microsoft.AspNetCore.Mvc.Testing` |
@@ -1346,6 +1363,8 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 72 | 2026-12-10 | **Dark surfaces lighter (Niclas),** so cards and fills stand out from the lighter page (#71): `--orbit-surface` `#1F2746` → `#252F55` (step from the page 1.08 → 1.21), `--orbit-surface-2` `#29335C` → `#2E3966` (1.29 → 1.42). The lightest surface-2 that keeps input borders ≥ 3:1 and primary text ≥ 4.5:1 (`#313D6C` would fail both). The §8 contrast ranges are now all measured over bg, surface and surface-2 (they were mixed before) |
 | 73 | 2026-12-10 | **Day summary numbers (Niclas):** "N Learn-atunities today" counts today's answers in the mission and in bonus rounds; free practice is not counted (it changes nothing). "Moved out to a wider orbit" = the answers that raised a card's orbit or made it a star. Positive only, like R18: nothing about wrong answers |
 | 74 | 2026-12-10 | **Round complete shows no score** (proposed by Claude, confirmed by Niclas 2026-12-10). Every round ends with "Round N complete!" and the mission progress. Reasons: R13 serves relearning and low-orbit cards first, so early rounds are the hardest by design and a low score would mostly reflect the schedule; 5 cards is too few for a meaningful rate; R18 and the no-stress rule keep the UI positive; each wrong answer already showed the right answer. Plus one extra line "A perfect round!" when every card in the round was right (users who miss some never see a "bad" message) |
+| 75 | 2026-12-10 | **S2 (mascot + celebrations) before S0 and S5** (Niclas): phase 4 finished a day early, and S2 adds most to the experience right after the study screens it decorates were built. New Should order: S2, S0, S5, S1, S3, S4. Phase 5 still starts Fri 11 Dec; if S2 runs late, it stops and phase 5 comes first (Musts before Shoulds) |
+| 76 | 2026-12-10 | **No contact section on the Privacy page** (Niclas): this is a school project, so no real contact details are published, and an invented example address would be misleading. Users can download and delete their own data themselves (Identity's Personal data page, linked on the Privacy page). The only thing that needs a person is a forgotten password (an admin's reset link, R29), and there is no published way to reach the admin: accepted (§9 Accepted risks). S5 (Forgot password by email) would remove that need |
 
 ### Still open – do not invent answers
 
