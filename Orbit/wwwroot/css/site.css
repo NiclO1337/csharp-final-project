@@ -483,16 +483,6 @@ body {
   color: var(--orbit-surface);
 }
 
-/* The account link shows the email: normal text weight, cut off with … if it is very long */
-.orbit-account-link {
-  max-width: 16rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--orbit-text-muted);
-  font-weight: 400;
-}
-
 /* ---------- How it works: "On this page" menu, sections, tables, chart ---------- */
 
 .orbit-toc .nav-link {
@@ -937,6 +927,11 @@ p.orbit-card-question {
 
 .orbit-icon-moon {
   stroke: none;
+}
+
+/* Line icons (the account button): only the outline is drawn */
+.orbit-icon-outline {
+  fill: none;
 }
 
 /* Language flag: a round crop of the flag inside the round button */

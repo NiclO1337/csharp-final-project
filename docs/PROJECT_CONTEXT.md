@@ -619,7 +619,7 @@ csharp-final-project/                (repo root)
   "On this page"** menu that highlights the current section while scrolling
   (Bootstrap's built-in Scrollspy, no extra library). On phones: a collapsible
   "On this page" menu at the top, plus a "Back to top" link.
-- **Breakpoints:** phone first, then 768 px and 1200 px (Bootstrap `md`, `xl`).
+- **Breakpoints:** phone first, then 768 px and 1200 px (Bootstrap `md`, `xl`). **The navbar** collapses behind the toggler below **992 px** (`lg`), so tablets get the menu button too (§16 #70).
 
 ### Colours (decided 2026-12-01)
 
@@ -1334,6 +1334,7 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 67 | 2026-12-08 | **The server checks the client's `mode`, it never trusts it** (R21): *Today* = the card is due and the mission isn't complete; *Extra* = the mission is complete and the card is a leftover due card or a waiting card while the bonus limit has room; *Practice* = mastered cards only. A card that is missing, someone else's, or not answerable in that mode → **404** (X1, the same answer for all). The right card in the wrong mission state (Today after the mission is complete, Extra before) → **409**. Answers are never silently moved to another mode |
 | 68 | 2026-12-08 | Still open #5 (UTC on read) stays open: step 26 sends only `DateOnly` dates, no timestamps |
 | 69 | 2026-12-08 | Free practice (R16) picks its 10 random cards with the injected `IRandomSource` (shuffled in the service), not SQL `NEWID()`, so tests are deterministic |
+| 70 | 2026-12-10 | **Navbar (Niclas):** the email is no longer shown (it took a lot of room for little benefit). The account pages (change email/password, delete the account, §6) are reached through a **round person-icon button** next to Log out, like the theme toggle (label "Manage your account" for screen readers and as a tooltip). The full navbar shows from **992 px** (`navbar-expand-lg`); tablets get the toggler. The button will be hidden for Trial users in step 34c |
 
 ### Still open – do not invent answers
 

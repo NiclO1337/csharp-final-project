@@ -34,7 +34,7 @@
   </data>
   <data name="ManageAccount" xml:space="preserve">
     <value>Manage your account</value>
-    <comment>Navbar: tooltip on the email link</comment>
+    <comment>Navbar: label (screen readers) and tooltip of the round account button</comment>
   </data>
   <data name="LogOut" xml:space="preserve">
     <value>Log out</value>

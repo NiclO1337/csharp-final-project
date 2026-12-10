@@ -173,6 +173,8 @@ app's own code.
 |---------|--------|-----------------|--------|
 | Navbar (visitor) | Click every link while logged out | Landing, How it works, Log in, Register open; current page marked | Not tested yet |
 | Navbar (user / admin) | Click every link while logged in | Dashboard, Study, Cards, Constellation, How it works (+ Admin for admins); current page marked | Not tested yet |
+| Account button | Logged in: a round person icon next to Log out; hover shows "Manage your account"; it opens the account page; a screen reader reads "Manage your account, link"; no email anywhere in the navbar | Not tested yet |
+| Navbar width | At 768 px (tablet) the menu button shows and the links fold away; from 992 px the full navbar shows, with the flag, theme and account buttons in one row | Not tested yet |
 | Logged-in landing | Open `/` while logged in | Redirected to the dashboard | Not tested yet |
 | External links | Click "Source code on GitHub" in the footer (the sources on How it works are plain citations, no links) | The repository opens | Not tested yet |
 | Skip link | Load any page and press Tab once; press Enter | "Skip to main content" appears top left; Enter moves focus past the navbar to the page content | Not tested yet |
