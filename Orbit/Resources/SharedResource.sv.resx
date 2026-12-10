@@ -640,4 +640,32 @@
     <value>Tillbaka till dina kort</value>
     <comment>Mission complete: button (the dashboard from step 31)</comment>
   </data>
+  <data name="StudyFinishRound" xml:space="preserve">
+    <value>Avsluta rundan</value>
+    <comment>Study page: the button after the last card of a round</comment>
+  </data>
+  <data name="StudyRoundComplete" xml:space="preserve">
+    <value>Runda {0} klar!</value>
+    <comment>Study page, between rounds; {0} = round number. No score (§16 #74)</comment>
+  </data>
+  <data name="StudyPerfectRound" xml:space="preserve">
+    <value>En perfekt runda!</value>
+    <comment>Study page, between rounds: only when every card in the round was right (§16 #74)</comment>
+  </data>
+  <data name="StudyMissionProgress" xml:space="preserve">
+    <value>{0} av {1} klara i dag.</value>
+    <comment>Study page, between rounds in today's mission; {0} = answered, {1} = cards in today's mission</comment>
+  </data>
+  <data name="StudyNextRound" xml:space="preserve">
+    <value>Nästa runda</value>
+    <comment>Study page, between rounds: button</comment>
+  </data>
+  <data name="StudyPracticeMore" xml:space="preserve">
+    <value>Öva på fler stjärnor</value>
+    <comment>Study page, after a practice round: button (R16)</comment>
+  </data>
+  <data name="StudyBackToMission" xml:space="preserve">
+    <value>Tillbaka till dagens uppdrag</value>
+    <comment>Study page, after a practice round: back to the Mission complete page (or today's mission while it isn't done)</comment>
+  </data>
 </root>

@@ -293,7 +293,13 @@ console.log(response.status, await response.text());
 | Answer a relearning card correctly (one answered wrong yesterday) | "Correct! It stays in … and comes back in …" (R5) | Not tested yet |
 | Answer a Launch Pad card wrong | "Not quite. The answer is …. It stays on Launch Pad and visits you again tomorrow." in red with a cross | Not tested yet |
 | The Check answer button | Disabled while the field is empty or only spaces; disabled again while the answer is being sent (click twice fast: one answer only) | Not tested yet |
-| Answer all cards of a round, press Next card | The next round loads ("Round 2 · card 1 of …"); when nothing is left: "Mission complete! Your next mission is ready tomorrow." | Not tested yet |
+| Answer all cards of a round | On the last card the button says "Finish round"; then "Round 1 complete!" and "5 of 15 done today." with a Next round button (focus on the heading); Next round loads "Round 2 · card 1 of …" | Not tested yet |
+| A round with every answer right | "A perfect round!" with a gold star under the heading | Not tested yet |
+| A round with a wrong answer | No score and no "perfect" line, just "Round N complete!" and the progress | Not tested yet |
+| The round that completes the mission | Straight to the Mission complete page, no round-complete screen | Not tested yet |
+| Finish a bonus round | "Round N complete!" without the mission progress; Next round loads more, or the Mission complete page when nothing is left | Not tested yet |
+| Finish a practice round | "Round N complete!", "Practise more stars" (loads 10 more random stars) and "Back to today's mission" (the Mission complete page) | Not tested yet |
+| Round complete and the Mission complete summary at 1440 px | The text under the heading is centred under it (the paragraph box too); the round-complete heading has no focus ring, but a screen reader still reads it | Not tested yet |
 | Open `/Study?mode=extra` before the mission is complete | "Finish today's mission first." | Not tested yet |
 | Open `/Study?mode=practice` with no mastered cards | "You have no stars to practise yet." | Not tested yet |
 | Open `/Study?mode=bonus` | 400 Bad Request | Not tested yet |

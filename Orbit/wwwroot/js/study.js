@@ -42,11 +42,18 @@
     orbitNodes: [...page.querySelectorAll("[data-orbit-node]")],
     orbitStar: find("[data-orbit-star]"),
     orbitLabel: find("[data-orbit-label]"),
+    roundComplete: find("[data-round-complete]"),
+    roundCompleteTitle: find("[data-round-complete-title]"),
+    perfect: find("[data-perfect]"),
+    roundCompleteProgress: find("[data-round-complete-progress]"),
+    nextRound: find("[data-next-round]"),
+    backToMission: find("[data-back-to-mission]"),
   };
 
   let cards = []; // the current round, in the order the server chose (R13)
   let index = 0; // the card on screen
   let answeredInRound = 0;
+  let correctInRound = 0;
   let roundNumber = 0; // rounds loaded since the page opened
   let progress = null; // today's mission, from the server (null in free practice)
   let sending = false;
@@ -77,9 +84,11 @@
     if (index < cards.length) {
       showCard();
     } else {
-      loadRound();
+      finishRound();
     }
   });
+
+  ui.nextRound.addEventListener("click", () => loadRound());
 
   loadRound();
 
@@ -105,6 +114,7 @@
     progress = round.progress;
     index = 0;
     answeredInRound = 0;
+    correctInRound = 0;
 
     if (cards.length === 0) {
       if (mode === "practice") {
@@ -124,6 +134,7 @@
     const card = cards[index];
 
     ui.message.hidden = true;
+    ui.roundComplete.hidden = true;
     ui.card.hidden = false;
     ui.roundLabel.textContent = format(texts.textRound, roundNumber, index + 1, cards.length);
     const type = card.type === "MultipleChoice" ? texts.textTypeMultipleChoice : texts.textTypeTypedAnswer;
@@ -212,6 +223,9 @@
       progress = result.progress;
     }
     answeredInRound++;
+    if (result.correct) {
+      correctInRound++;
+    }
 
     updateProgress();
     markOptions(chosenOption, result.correctAnswer);
@@ -268,8 +282,31 @@
     ui.feedbackText.textContent = text;
     ui.feedback.hidden = false;
 
+    // On the last card the button finishes the round instead
+    ui.next.textContent = index + 1 < cards.length ? texts.textNextCard : texts.textFinishRound;
     ui.next.hidden = false;
     ui.next.focus();
+  }
+
+  // Every round ends the same way, with no score (§16 #74); "A perfect round!" only when every card was right.
+  // When the last round completes today's mission, the "Mission complete" page is the celebration instead
+  function finishRound() {
+    if (mode === "today" && progress && progress.remaining === 0) {
+      window.location.assign(page.dataset.completeUrl);
+      return;
+    }
+
+    ui.card.hidden = true;
+    ui.roundCompleteTitle.textContent = format(texts.textRoundComplete, roundNumber);
+    ui.perfect.hidden = correctInRound < cards.length;
+    ui.roundCompleteProgress.textContent =
+      mode === "today" && progress
+        ? format(texts.textMissionProgress, progress.answeredToday, progress.answeredToday + progress.remaining)
+        : "";
+    ui.nextRound.textContent = mode === "practice" ? texts.textPracticeMore : texts.textNextRound;
+    ui.backToMission.hidden = mode !== "practice";
+    ui.roundComplete.hidden = false;
+    ui.roundCompleteTitle.focus();
   }
 
   // Today: the whole mission ("6 of 15", one segment per card). Bonus rounds and practice: the current round
@@ -289,6 +326,7 @@
 
   function showMessage(text) {
     ui.card.hidden = true;
+    ui.roundComplete.hidden = true;
     ui.message.textContent = text;
     ui.message.hidden = false;
     ui.message.focus();

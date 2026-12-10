@@ -171,6 +171,12 @@ h1, h2, h3, h4, h5, h6, .navbar-brand {
   outline-offset: var(--orbit-focus-offset);
 }
 
+/* Elements with tabindex="-1" only get focus from a script or the skip link (a heading or message we move screen
+   readers to, <main>), never from Tab, so they don't need the ring (2.4.7 is about what keyboard users reach) */
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
 /* Bootstrap draws focus as a box-shadow in its own blue; use our outline instead */
 .btn:focus-visible,
 .form-control:focus,
@@ -1296,6 +1302,37 @@ p.orbit-card-question {
   }
 }
 
+/* Between rounds: a card in the middle of the page with one button */
+.orbit-round-complete {
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+
+.orbit-round-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1rem;
+}
+
+.orbit-round-complete-title {
+  font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
+}
+
+/* "A perfect round!" with a gold star icon (an icon, never gold text: the gold rule) */
+.orbit-perfect {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+
+.orbit-perfect .orbit-star-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
 /* ---------- Mission complete page ---------- */
 
 .orbit-mission-complete {
@@ -1306,6 +1343,12 @@ p.orbit-card-question {
 
 .orbit-mission-complete .orbit-eyebrow {
   justify-content: center;
+}
+
+/* .orbit-lead has a max width, so the box itself must be centred too, not only its text */
+.orbit-mission-complete .orbit-lead,
+.orbit-round-complete .orbit-lead {
+  margin-inline: auto;
 }
 
 .orbit-mission-ping .orbit-logo {
