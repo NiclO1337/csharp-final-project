@@ -801,6 +801,110 @@ public sealed class StudyServiceTests : IDisposable
         Assert.Empty(await LoadLogsAsync());
     }
 
+    private static ReviewLog Answer(Card card, int boxBefore, int boxAfter, ReviewSource source = ReviewSource.Today, DateOnly? appDate = null) =>
+        new()
+        {
+            CardId = card.Id,
+            AppDate = appDate ?? _today,
+            Source = source,
+            BoxBefore = boxBefore,
+            BoxAfter = boxAfter,
+            WasCorrect = boxAfter > boxBefore,
+            AnsweredAt = _now.UtcDateTime,
+        };
+
+    private Task<DaySummary> SummaryAsync() =>
+        CreateService().GetDaySummaryAsync(TestDatabase.UserA, CancellationToken.None);
+
+    // Mission and bonus answers count; practice (changes nothing), yesterday and other users don't
+    [Fact]
+    public async Task GetDaySummaryAsync_TodaysAnswers_CountsMissionAndBonusOnlyAsync()
+    {
+        var card = NewCard(due: _today.AddDays(3), box: 2);
+        var othersCard = NewCard(TestDatabase.UserB, due: _today.AddDays(3));
+        await SaveAsync(card, othersCard);
+        await SaveAsync(
+            Answer(card, 1, 2),
+            Answer(card, 2, 1),
+            Answer(card, 0, 1, ReviewSource.Extra),
+            Answer(card, 5, 5, ReviewSource.Practice),
+            Answer(card, 1, 2, appDate: _today.AddDays(-1)),
+            Answer(othersCard, 1, 2));
+
+        var summary = await SummaryAsync();
+
+        Assert.Equal(3, summary.Answered);
+        Assert.Equal(2, summary.MovedOut);
+    }
+
+    // R3: stars are found by when they were archived; the app day starts at 04:00 Stockholm = 03:00 UTC.
+    // A new star also counts as moved out (its log keeps box 5 → 5)
+    [Fact]
+    public async Task GetDaySummaryAsync_StarsMasteredToday_ListsThemAndCountsThemAsMovedOutAsync()
+    {
+        var first = Mastered();
+        first.Question = "Speed of light?";
+        first.ArchivedAt = new DateTime(2026, 12, 8, 3, 0, 0, DateTimeKind.Utc);
+        var second = Mastered();
+        second.Question = "Closest star?";
+        second.ArchivedAt = _now.UtcDateTime;
+        var yesterday = Mastered();
+        yesterday.ArchivedAt = new DateTime(2026, 12, 8, 2, 59, 0, DateTimeKind.Utc);
+        await SaveAsync(second, first, yesterday);
+        await SaveAsync(Answer(first, 5, 5), Answer(second, 5, 5));
+
+        var summary = await SummaryAsync();
+
+        Assert.Equal(["Speed of light?", "Closest star?"], summary.NewStars);
+        Assert.Equal(2, summary.MovedOut);
+        Assert.True(summary.HasStars);
+    }
+
+    // R23 + R15: leftovers get the nudge and a bonus round has cards
+    [Fact]
+    public async Task GetDaySummaryAsync_DueCardsLeftAfterMission_HasLeftoversAndBonusCardsAsync()
+    {
+        await CompleteMissionAsync();
+        await SaveAsync(NewCard(due: _today));
+
+        var summary = await SummaryAsync();
+
+        Assert.True(summary.Progress.IsMissionComplete);
+        Assert.True(summary.HasLeftovers);
+        Assert.True(summary.HasBonusCards);
+    }
+
+    // R15: new cards can still come from the waiting room while the limit has room (goal 10 → 5 a day)
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(5, false)]
+    public async Task GetDaySummaryAsync_OnlyWaitingCards_HasBonusCardsWhileLimitHasRoomAsync(
+        int extraNewIntroduced, bool expectedBonusCards)
+    {
+        await CompleteMissionAsync(extraNewIntroduced);
+        await SaveAsync(NewCard());
+
+        var summary = await SummaryAsync();
+
+        Assert.False(summary.HasLeftovers);
+        Assert.Equal(expectedBonusCards, summary.HasBonusCards);
+    }
+
+    // Nothing left at all: the page offers "Add new cards" (R15), and practice only once there are stars
+    [Fact]
+    public async Task GetDaySummaryAsync_NothingLeftAndNoStars_OffersNeitherBonusNorPracticeAsync()
+    {
+        await CompleteMissionAsync();
+
+        var summary = await SummaryAsync();
+
+        Assert.False(summary.HasLeftovers);
+        Assert.False(summary.HasBonusCards);
+        Assert.False(summary.HasStars);
+        Assert.Empty(summary.NewStars);
+        Assert.Equal(10, summary.Answered);
+    }
+
     /// <summary>
     /// Plays another request that saves just before the service does (once): <c>otherRequest</c> changes a
     /// second context, which is then saved.

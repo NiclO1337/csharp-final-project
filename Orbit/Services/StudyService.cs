@@ -225,6 +225,47 @@ public sealed class StudyService(
         return new AnswerOutcome.Practiced(isCorrect, card.Answer);
     }
 
+    /// <summary>
+    /// Today in numbers for the "Mission complete" page (DaySummary). Creates today's plan first if needed. Changes
+    /// nothing else.
+    /// </summary>
+    public async Task<DaySummary> GetDaySummaryAsync(string userId, CancellationToken cancellationToken)
+    {
+        var plan = await GetOrCreatePlanAsync(userId, cancellationToken);
+        var today = plan.AppDate;
+
+        // Today's answers in the mission and bonus rounds (practice changes nothing, so it isn't counted)
+        var answers = db.ReviewLogs.Where(log => log.AppDate == today
+            && log.Source != ReviewSource.Practice
+            && db.Cards.Any(card => card.Id == log.CardId && card.UserId == userId));
+        var answered = await answers.CountAsync(cancellationToken);
+        var movedUp = await answers.CountAsync(log => log.BoxAfter > log.BoxBefore, cancellationToken);
+
+        // A card mastered in the last orbit keeps its box number, so stars are found by the day they were archived
+        var startOfToday = clock.StartOf(today).UtcDateTime;
+        var newStars = await db.Cards.AsNoTracking()
+            .Where(card => card.UserId == userId && card.IsArchived && card.ArchivedAt >= startOfToday)
+            .OrderBy(card => card.ArchivedAt)
+            .ThenBy(card => card.Id)
+            .Select(card => card.Question)
+            .ToListAsync(cancellationToken);
+
+        var dueCount = await DueCards(userId, today).CountAsync(cancellationToken);
+        var hasNewBonusCards = NewBonusCardsLeft(plan) > 0
+            && await WaitingRoom(userId).AnyAsync(cancellationToken);
+        var hasStars = await db.Cards.AnyAsync(card => card.UserId == userId && card.IsArchived, cancellationToken);
+
+        return new DaySummary(
+            today,
+            await GetProgressAsync(userId, plan, cancellationToken),
+            answered,
+            movedUp + newStars.Count,
+            newStars,
+            HasLeftovers: dueCount > 0,
+            HasBonusCards: dueCount > 0 || hasNewBonusCards,
+            hasStars);
+    }
+
     // The answer check, the new schedule and the log, saved together. The card (and the plan, if changed) are tracked
     private async Task<AnswerOutcome> SaveAnswerAsync(
         Card card, string answer, ReviewSource source, DailyPlan plan, CancellationToken cancellationToken)
