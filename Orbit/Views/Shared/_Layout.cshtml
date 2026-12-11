@@ -7,6 +7,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Orbit</title>
+    @* Ping (S2a-3). Browsers that read SVG icons pick the SVG ("sizes" marks the ICO as a small fixed size); Safari
+       prefers the ICO, which is Ping too. The version in the URL makes browsers fetch a changed icon *@
+    <link rel="icon" href="~/favicon.ico" sizes="32x32" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" asp-append-version="true" />
     @* Not deferred on purpose: sets the theme before the page is drawn *@
     <script src="~/js/theme.js" asp-append-version="true"></script>
     <script type="importmap"></script>

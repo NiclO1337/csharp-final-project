@@ -5,7 +5,7 @@ Proposal.pdf`, kept outside the repo) and the planning notes: everything that
 matters is summarised here. Read this before writing code. `CLAUDE.md` is the
 short rulebook for *how* we work. This file is *what* we build and *why*.
 
-> **Status (2026-12-10):**
+> **Status (2026-12-11):**
 >
 > - **Phase 0 done** (2026-12-03): docs, design, scaffold, Identity security,
 >   first deploy live (§13).
@@ -34,18 +34,17 @@ short rulebook for *how* we work. This file is *what* we build and *why*.
 >   454 tests green at the handoff; after it, 29d (round numbers survive leaving the study page,
 >   §16 #77): 472 tests green. Manual checks for phase 4 are in `TESTING.md` ("Not tested yet"
 >   until Niclas runs them).
-> - **Next: S2a** (Should, taken before S0 and S5 on Niclas's wish, §16 #75): the mascot SVG
->   with three expressions (happy, encouraging, celebrating; §8 describes Ping) + reduced-motion
->   handling. Replace the placeholder Ping on the Mission complete page (TODO in
->   `Views/Study/Complete.cshtml`) and add Ping to the study feedback (the phone wireframe shows it
->   in the feedback box). Then S2b (celebrations per correct answer, round and goal), then
->   phase 5 (step 30). Nothing to ask before: no package is needed (inline SVG + CSS). Keep the
->   gold rule (§8) and `prefers-reduced-motion` in mind.
+> - **S2a done** (2026-12-11, S2a-1–S2a-3): Ping redrawn as `_Ping.cshtml` with three expressions
+>   and fixed colours in both themes, Ping in the study feedback, Ping favicon (SVG + ICO). 472 tests green.
+> - **Next: S2b** (celebrations per correct answer, round and goal: the feedback in `study.js`, the
+>   round-complete panel, a little extra for "A perfect round!", the Mission complete page; all off or
+>   toned down under `prefers-reduced-motion`, §8). The gold sparkles are faint on the gold new-star box
+>   (accepted in S2a-2; S2b may fix it). Then phase 5 (step 30). No package needed (CSS + `study.js`).
 > - **Waiting on Niclas:** the empty migration `MakeLastReviewedAtConcurrencyToken` is applied
 >   locally (2026-12-10); Niclas applies it on Azure and publishes after S2. The Privacy page gets
 >   no contact section (§16 #76).
 >
-> Last review: 2026-12-10.
+> Last review: 2026-12-11.
 
 **From the brief:** "Focus on quality instead of too many features. Build a
 working and stable MVP. Plan realistic functionality for a 3-week period.
@@ -1179,7 +1178,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | S2a | Split into S2a-1–S2a-3 (2026-12-11, §16 #78) | S2 | |
 | S2a-1 | ✅ (2026-12-11) `Views/Shared/_Ping.cshtml` (model: a `PingExpressions` constant) replaces the placeholder `_PingLogo`. Redrawn to match the wireframe (`component-ping.png`): primary-coloured outlines, light body, panels with grid lines, sensor dish, gold antenna tip, dark visor with light-blue eyes; drawn level and tilted −14° as one group. **All three faces are in one SVG**; `data-expression` on the `<svg>` picks the face in CSS (and the gold sparkles, only when celebrating), so S2a-2's `study.js` only changes an attribute. Navbar, landing and card tips: happy; Mission complete: celebrating, with a gentle float (on the `<svg>`: a CSS transform on the tilted `<g>` would replace its `transform` attribute) and twinkling sparkles. Reduced motion: the global rule runs each animation once in 0.01 ms, and both keyframes end where they start, so Ping stands still. `.orbit-logo` renamed `.orbit-ping`. Ping has **his own fixed colour tokens** in the shared `:root` (`--orbit-ping-line`, `-panel`, `-body`, `-visor`, `-eye`, `-gold`, `-stroke`): the light-theme colours and 1.2-unit lines in both themes (Niclas; tried first: thinner light-blue lines and a light body in dark mode, which looked washed out); the panel colour is the light primary at 20 % over the light surface made solid (`#BDCBEB`), so it doesn't turn dark on a dark page; the celebrating **star eyes are gold** with slightly blunt points (curve control points off the centre), because thin light-blue points vanished on the dark visor; the antenna tip is a gold dot without an outline. Navbar logo enlarged to 4.5rem with no gap before "Orbit" (Niclas: the SVG has room around it) | S2 | Both themes; reduced motion on → still | `add satellite mascot` |
 | S2a-2 | ✅ (2026-12-11) Ping in the study feedback, beside the label (the small ✓/✗ icon stays, unlike the wireframe, §16 #78): happy after a right answer, encouraging after a wrong one, celebrating when the card becomes a star; practice the same by right/wrong. `study.js` only sets `data-expression` (a small map from its verdict to the `PingExpressions` values). The feedback is now a box with the card radius instead of a pill (multi-line text beside a 4.5rem Ping); the ✓/✗/star badge shrank to 1.5rem and sits inline before the label. No motion in the feedback yet (S2b). On the gold new-star box the celebrating Ping's gold sparkles are faint: accepted | S2 | `add ping to study feedback` |
-| S2a-3 | SVG favicon (happy Ping) that follows the **browser's** light/dark setting with its own `prefers-color-scheme` rule (the favicon is browser chrome, not the page, so not the site toggle; §16 #78); check the fallback for browsers without SVG favicons | S2 | `add ping favicon` |
+| S2a-3 | ✅ (2026-12-11) `wwwroot/favicon.svg`: the happy Ping, **one icon for both themes** (Ping's colours are fixed, §16 #78), linked in `_Layout.cshtml` (the Identity pages use it too) with `asp-append-version` so browsers fetch a changed icon. Simplified for 16–32 px: no line and dot under the visor (too small to see, Niclas), lines 2.4 units (grid lines 1.4), the visor a little taller with the eyes centred. The colours are written in the file (a favicon can't read `site.css`): keep them in step with the `--orbit-ping-*` tokens. Safari supports SVG favicons from Safari 26 but **prefers an ICO when there is one** (WebKit bug 315573), so `favicon.ico` is replaced by a **Ping ICO** (16/32/48 px, made by Niclas from `favicon.svg`; Niclas chose this over deleting it) and linked with `sizes="32x32"`: browsers that read SVG icons pick the SVG, Safari the ICO, both Ping. Manual checks: `TESTING.md` "Ping (mascot)" | S2 | `add ping favicon` |
 | S2b | Celebrations per correct answer, round and goal: the feedback (`study.js`), the round-complete panel (a little extra for "A perfect round!") and the Mission complete page; all off or toned down under `prefers-reduced-motion` | S2 | `add celebrations` |
 | S1a | Research + choose an AI provider (free tier?), security review (X15) | S1 | — |
 | S1b | `IAnswerJudge` with an AI implementation behind `AnswerChecker`; per-card "exact spelling" flag | S1 | `add ai answer checking` |
@@ -1199,6 +1198,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 21 | ✅ Approved `Microsoft.EntityFrameworkCore.Sqlite` for tests (2026-12-06, moved forward from step 25) |
 | 26a | `MakeLastReviewedAtConcurrencyToken` (empty migration): ✅ applied locally (2026-12-10); on Azure with the publish after S2 |
 | S2a | Approve the mascot's three expressions (look at them in both themes): happy and celebrating after S2a-1, encouraging after S2a-2 |
+| S2a-3 | ✅ A Ping `favicon.ico` (16, 32 and 48 px in one file) converted from `Orbit/wwwroot/favicon.svg` with RealFaviconGenerator (2026-12-11) |
 | 34a | Review the demo card texts (English + Swedish) |
 | 35 | Check the Swedish texts |
 | 36 | Approve `Microsoft.AspNetCore.Mvc.Testing` |
@@ -1371,7 +1371,7 @@ passwords. Secrets live in user secrets (dev) and App Service settings (prod).
 | 75 | 2026-12-10 | **S2 (mascot + celebrations) before S0 and S5** (Niclas): phase 4 finished a day early, and S2 adds most to the experience right after the study screens it decorates were built. New Should order: S2, S0, S5, S1, S3, S4. Phase 5 still starts Fri 11 Dec; if S2 runs late, it stops and phase 5 comes first (Musts before Shoulds) |
 | 76 | 2026-12-10 | **No contact section on the Privacy page** (Niclas): this is a school project, so no real contact details are published, and an invented example address would be misleading. Users can download and delete their own data themselves (Identity's Personal data page, linked on the Privacy page). The only thing that needs a person is a forgotten password (an admin's reset link, R29), and there is no published way to reach the admin: accepted (§9 Accepted risks). S5 (Forgot password by email) would remove that need |
 | 77 | 2026-12-10 | **Round numbers survive leaving the study page** (Niclas found it while testing: after a break it said "Round 1" again). The rounds of today's mission are derived from its size (answered + remaining) with R12, and the position from the answered count (`ReviewQueue.PositionInMission`); a round left halfway is finished first (only its remaining cards are served). Bonus rounds and practice show "Bonus round · card 2 of 5" / "Practice · card 3 of 10" and "Bonus round complete!" / "Practice round complete!" instead of a number that would restart at 1. "A perfect round!" only when the whole round was answered in one visit (the answers before a break aren't known in the browser). If a due card is deleted mid-mission, the mission shrinks and the numbers adjust: harmless |
-| 78 | 2026-12-11 | **Ping (Niclas):** (1) redrawn to match the wireframe `component-ping.png` (the phase 2 placeholder was not accurate). (2) In the study feedback Ping sits beside the label **and the small ✓/✗ icon stays** (the wireframe shows Ping instead of the icon), because Ping's face is too subtle to be the "icon" in colour + icon + text (§8). (3) Ping is also the favicon now (S2a, not phase 7); the favicon follows the **browser's** light/dark setting, not the site's theme toggle, because it is shown in the browser's tab, not on the page. (4) Ping keeps his **light-theme colours in both themes** (fixed `--orbit-ping-*` tokens): the dark theme's light-blue outlines looked too thick, and a light body with them looked washed out. (5) Motion in S2a: only the celebrating Ping on Mission complete floats and its sparkles twinkle; the logo stays still; anything bigger is S2b |
+| 78 | 2026-12-11 | **Ping (Niclas):** (1) redrawn to match the wireframe `component-ping.png` (the phase 2 placeholder was not accurate). (2) In the study feedback Ping sits beside the label **and the small ✓/✗ icon stays** (the wireframe shows Ping instead of the icon), because Ping's face is too subtle to be the "icon" in colour + icon + text (§8). (3) Ping is also the favicon now (S2a, not phase 7): one SVG for both themes, since (4) makes Ping's colours fixed. (4) Ping keeps his **light-theme colours in both themes** (fixed `--orbit-ping-*` tokens): the dark theme's light-blue outlines looked too thick, and a light body with them looked washed out. (5) Motion in S2a: only the celebrating Ping on Mission complete floats and its sparkles twinkle; the logo stays still; anything bigger is S2b |
 
 ### Still open – do not invent answers
 

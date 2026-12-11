@@ -29,6 +29,7 @@
     * [Constellation](#constellation)
     * [Admin dashboard](#admin-dashboard)
     * [Language and theme](#language-and-theme)
+    * [Ping (mascot)](#ping-mascot)
     * [Input validation](#input-validation)
 * [Responsiveness](#responsiveness)
 * [Browser compatibility](#browser-compatibility)
@@ -431,6 +432,19 @@ console.log(response.status, await response.text());
 | First visit with the system in dark mode | Dark mode from the start | Not tested yet |
 | Dark mode chosen, then open another page or reload | No white flash before the page turns dark | Not tested yet |
 | Theme button with keyboard and screen reader | Reachable with Tab, switches with Enter/Space, announced as "Dark mode, toggle button, pressed / not pressed" | Not tested yet |
+
+### Ping (mascot)
+
+| Action | Expected result | Result |
+|--------|-----------------|--------|
+| Look at the navbar logo, the landing page and the New card tips in both themes | Happy Ping (`^ ^` eyes), the same colours in light and dark mode; the antenna tip a gold dot without an outline | Not tested yet |
+| The Mission complete page | Celebrating Ping: gold star eyes with all four points visible, two gold sparkles; Ping floats gently and the sparkles twinkle | Not tested yet |
+| The Mission complete page with reduced motion on (Windows: Settings → Accessibility → Visual effects → Animation effects off) | Ping stands still, sparkles fully visible | Not tested yet |
+| Answer a card right / wrong in the study session | Happy Ping / encouraging Ping (calm dot eyes) in the feedback, with a small green ✓ / red ✗ badge before "Correct!" / "Not quite." | Not tested yet |
+| Answer a Jupiter card right | Celebrating Ping on the gold "new star" box, a star badge before the label | Not tested yet |
+| Long feedback sentence at 375 px | The text wraps beside Ping; the badge lines up with the label | Not tested yet |
+| A screen reader on the feedback | Only the text is read (Ping and the badge are hidden from screen readers) | Not tested yet |
+| The browser tab in Chrome, Firefox, Edge and Safari | Ping as the favicon (no line and dot under the visor) | Not tested yet |
 
 ### Input validation
 

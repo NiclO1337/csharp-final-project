@@ -481,6 +481,7 @@ TODO: update at the end (move built features out of this list).
 - Claude (planning, research, design and wireframes)
 - Claude Code (implementation)
 - [Am I Responsive](https://ui.dev/amiresponsive) (the responsive screenshot)
+- [RealFaviconGenerator](https://realfavicongenerator.net/) (the `favicon.ico` made from Ping's SVG favicon)
 
 
 ## Testing
@@ -556,7 +557,8 @@ dotnet test                              # run the tests
 ### Media
 
 #### Icons and fonts
-- Logo, favicon and the Ping mascot: original SVGs made for this project
+- Logo, favicon and the Ping mascot: original SVGs made for this project (the `favicon.ico` converted from the SVG
+  with [RealFaviconGenerator](https://realfavicongenerator.net/))
 - Fonts: [Lexend](https://www.lexend.com/) and
   [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/), both under the SIL Open Font License.
   The `.woff2` files come from [Fontsource](https://fontsource.org/) 5.3.0; the licence texts are in `Orbit/wwwroot/fonts/`
