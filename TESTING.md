@@ -350,7 +350,7 @@ console.log(response.status, await response.text());
 | Answer 2 cards of round 2, leave, come back | "Round 2 · card 3 of 5" | Not tested yet |
 | A bonus round and a practice round | "Bonus round · card 1 of 5" / "Practice · card 1 of 10" (no round number); "Bonus round complete!" / "Practice round complete!" | Not tested yet |
 | Finish a bonus round | "Round N complete!" without the mission progress; Next round loads more, or the Mission complete page when nothing is left | Not tested yet |
-| Finish a practice round | "Round N complete!", "Practise more stars" (loads 10 more random stars) and "Back to today's mission" (the Mission complete page) | Not tested yet |
+| Finish a practice round | Ping to the right of both buttons; "Round N complete!", "Practise more stars" (loads 10 more random stars) and "Back to today's mission" (the Mission complete page) | Not tested yet |
 | Round complete and the Mission complete summary at 1440 px | The text under the heading is centred under it (the paragraph box too); the round-complete heading has no focus ring, but a screen reader still reads it | Not tested yet |
 | Open `/Study?mode=extra` before the mission is complete | "Finish today's mission first." | Not tested yet |
 | Open `/Study?mode=practice` with no mastered cards | "You have no stars to practise yet." | Not tested yet |
@@ -440,7 +440,7 @@ console.log(response.status, await response.text());
 | Action | Expected result | Result |
 |--------|-----------------|--------|
 | Look at the navbar logo, the landing page and the New card tips in both themes | Happy Ping (`^ ^` eyes), the same colours in light and dark mode; the antenna tip a gold dot without an outline | Not tested yet |
-| The Mission complete page | Celebrating Ping: gold star eyes with all four points visible, two gold sparkles; Ping floats gently and the sparkles twinkle | Not tested yet |
+| The Mission complete page | Celebrating Ping: gold star eyes with all four points visible, two gold sparkles; only the satellite floats gently, the sparkles stay where they are and twinkle | Not tested yet |
 | The Mission complete page with reduced motion on (Windows: Settings → Accessibility → Visual effects → Animation effects off) | Ping stands still, sparkles fully visible | Not tested yet |
 | Answer a card right / wrong in the study session | The verdict in a speech bubble whose tail points down at a big happy / encouraging Ping (calm dot eyes) on the right, Next to his left; a small green ✓ / red ✗ badge before "Correct!" / "Not quite." | Not tested yet |
 | Answer a Jupiter card right | A gold "new star" bubble (its tail gold too) above a celebrating Ping with gold sparkles; a star badge before the label | Not tested yet |
@@ -450,8 +450,11 @@ console.log(response.status, await response.text());
 | Answer a card right (S2b) | The feedback fades in gently (no pop), Ping hops once | Not tested yet |
 | Answer a card wrong (S2b) | The feedback fades in calmly; no hop, no stars | Not tested yet |
 | Finish round 2 of today's mission (S2b, 29g) | The header appears with segments 1–5 already filled, and 6–10 fill in from the left one after another; in a bonus round or practice the whole bar fills |
+| Finish a round (S2b) | The "Round N complete!" heading pops in; a big happy Ping above the full-width Next round button on a phone, to its right from 768 px (button and Ping centred together) |
+| Finish a round with every answer right (S2b) | "A perfect round!": the gold star turns into place, then a small ring of gold stars bursts around it; Ping celebrates (star eyes, sparkles) |
+| Open the Mission complete page (S2b) | A wide, flat ring of gold stars bursts out around Ping once, without reaching the navbar; no sideways scrolling at 375 px |
 | Answer a Jupiter card right (S2b) | The gold bubble pops in, Ping hops, his gold sparkles twinkle twice and a ring of gold stars bursts out from his middle to his edges | Not tested yet |
-| The same with reduced motion on | Everything appears at once, no hop, no burst | Not tested yet |
+| The same with reduced motion on | Everything appears at once, no hop, no burst; the round heading and the perfect star appear at once; no burst on Mission complete | Not tested yet |
 
 ### Input validation
 

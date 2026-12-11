@@ -34,6 +34,7 @@
     check: find("[data-check]"),
     options: find("[data-options]"),
     optionTemplate: find("[data-option-template]"),
+    roundPing: find(".orbit-round-ping .orbit-ping"),
     feedbackZone: find("[data-feedback-zone]"),
     feedback: find("[data-feedback]"),
     feedbackRow: find("[data-feedback-row]"),
@@ -320,6 +321,7 @@
     // "Perfect" only when the whole round was answered on this visit: the answers from before a break aren't known here
     const wholeRoundThisVisit = !position || position.firstCardNumber === 1;
     ui.perfect.hidden = !wholeRoundThisVisit || correctInRound < cards.length;
+    ui.roundPing.dataset.expression = ui.perfect.hidden ? pingExpressions.correct : pingExpressions.star;
     ui.nextRound.textContent = mode === "practice" ? texts.textPracticeMore : texts.textNextRound;
     ui.backToMission.hidden = mode !== "practice";
     ui.roundComplete.hidden = false;
