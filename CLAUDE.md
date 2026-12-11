@@ -329,6 +329,9 @@ No Repository/Unit of Work layer: `DbContext` already is the unit of work and
 - Colours, spacing, fonts and sizes come from design tokens. No hard-coded
   values in views.
 
+(WebKit) is where things most often break. Small visual differences between
+browsers are fine. **Every feature must work in Safari** on macOS and on
+iPhone/iPad (all iOS browsers use WebKit, so Chrome on iPhone is Safari too).
 ## Testing
 
 - Tests are written **in the same commit** as the code they cover. They live
