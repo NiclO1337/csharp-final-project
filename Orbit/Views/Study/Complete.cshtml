@@ -7,9 +7,8 @@
 @* "Mission complete" (wireframe mission-complete.png). Every number comes from the server (DaySummary) and the
    settings; questions of new stars are user text, encoded by Razor (X5) *@
 <div class="orbit-mission-complete">
-    @* TODO S2a: the celebrating Ping (stars in the visor, sparkles); the placeholder Ping until then *@
     <div class="orbit-mission-ping">
-        <partial name="_PingLogo" />
+        <partial name="_Ping" model="PingExpressions.Celebrating" />
     </div>
 
     <p class="orbit-eyebrow">@summary.AppDate.ToString("dddd d MMMM", System.Globalization.CultureInfo.CurrentCulture)</p>

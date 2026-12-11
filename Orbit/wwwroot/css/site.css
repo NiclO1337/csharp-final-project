@@ -56,6 +56,16 @@
   --orbit-focus-width: 3px;
   --orbit-focus-offset: 2px;
   --orbit-tap-target: 44px;
+
+  /* Ping keeps his light-theme colours in both themes (§16 #78). The panel colour is the light primary at 20 %
+     over the light surface, made solid so it looks the same on a dark page */
+  --orbit-ping-line: #2A52C2;
+  --orbit-ping-panel: #BDCBEB;
+  --orbit-ping-body: #E2E9F5;
+  --orbit-ping-visor: #1B2340;
+  --orbit-ping-eye: #9EBBFF;
+  --orbit-ping-gold: #E0A93A;
+  --orbit-ping-stroke: 1.2px;
 }
 
 /* Light theme (also the default when no theme is set). Contrast checked in §8 */
@@ -85,8 +95,6 @@
   --orbit-focus: #2A52C2;
   --orbit-shadow: #AEBBD6;
   --orbit-button-edge: #1B2340;
-  --orbit-ping-visor: #1B2340;
-  --orbit-ping-eye: #9EBBFF;
 }
 
 [data-bs-theme="dark"] {
@@ -114,8 +122,6 @@
   --orbit-focus: #9EBBFF;
   --orbit-shadow: #0B1024;
   --orbit-button-edge: #0B1024; /* the text colour is light here, so the edge uses the dark shadow (wireframe) */
-  --orbit-ping-visor: #0B1024;
-  --orbit-ping-eye: #9EBBFF;
 }
 
 /* ---------- Bootstrap mapped to the tokens ---------- */
@@ -389,7 +395,7 @@ body {
   fill: var(--orbit-star);
 }
 
-.orbit-hero-art .orbit-logo {
+.orbit-hero-art .orbit-ping {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -465,8 +471,7 @@ body {
 
 .orbit-brand {
   display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+  align-items: center; /* no gap: Ping's SVG has room around it already */
   font-size: 1.5rem;
 }
 
@@ -855,7 +860,7 @@ p.orbit-card-question {
   border-top: var(--orbit-border-width) solid var(--orbit-border);
 }
 
-.orbit-tips .orbit-logo {
+.orbit-tips .orbit-ping {
   width: 5rem;
   height: auto;
   margin-bottom: 1rem;
@@ -1351,9 +1356,20 @@ p.orbit-card-question {
   margin-inline: auto;
 }
 
-.orbit-mission-ping .orbit-logo {
-  width: 9rem;
+/* The celebrating Ping floats gently and its sparkles twinkle. Under reduced motion the global rule at the end of
+   this file runs each animation once in 0.01 ms; both end where they start, so Ping stands still */
+.orbit-mission-ping .orbit-ping {
+  width: 10rem;
   height: auto;
+  animation: ping-float 4s ease-in-out infinite;
+}
+
+.orbit-mission-ping .ping-sparkles path {
+  animation: ping-twinkle 2.4s ease-in-out infinite;
+}
+
+.orbit-mission-ping .ping-sparkles path + path {
+  animation-delay: 1.2s;
 }
 
 .orbit-mission-title {
@@ -1456,39 +1472,102 @@ p.orbit-card-question {
   box-shadow: var(--orbit-shadow-button);
 }
 
-/* ---------- Ping placeholder logo (final mascot: S2a) ---------- */
+/* ---------- Ping the satellite (§8, _Ping.cshtml) ---------- */
 
-.orbit-logo {
+.orbit-ping {
   width: 2.5rem;
   height: auto;
 }
 
+.orbit-brand .orbit-ping {
+  width: 4.5rem;
+}
+
+/* Outlines in the primary colour, like the wireframe; each part below sets its own fill */
 .ping {
-  stroke: var(--orbit-text);
-  stroke-width: 1.5px; /* in SVG, px = the viewBox's own units, so it scales with the logo */
+  fill: none;
+  stroke: var(--orbit-ping-line);
+  stroke-width: var(--orbit-ping-stroke); /* in SVG, px = the viewBox's own units, so it scales with Ping */
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.ping-panel {
-  fill: var(--orbit-primary);
+.ping-panel rect {
+  fill: var(--orbit-ping-panel);
 }
 
 .ping-body {
-  fill: var(--orbit-surface-2);
+  fill: var(--orbit-ping-body);
 }
 
 .ping-visor {
   fill: var(--orbit-ping-visor);
+  stroke: none;
 }
 
-.ping-eye {
-  fill: none;
-  stroke: var(--orbit-ping-eye);
+.ping-dot {
+  fill: var(--orbit-ping-line);
+  stroke: none;
 }
 
 .ping-antenna-tip {
-  fill: var(--orbit-star);
+  fill: var(--orbit-ping-gold);
+  stroke: none; /* a gold dot on the end of the blue stick */
+}
+
+/* Only the face named in data-expression is shown; sparkles only when celebrating */
+.ping-face,
+.ping-sparkles {
+  display: none;
+}
+
+.orbit-ping[data-expression="happy"] .ping-face-happy,
+.orbit-ping[data-expression="encouraging"] .ping-face-encouraging,
+.orbit-ping[data-expression="celebrating"] .ping-face-celebrating,
+.orbit-ping[data-expression="celebrating"] .ping-sparkles {
+  display: inline;
+}
+
+.ping-face-happy {
+  stroke: var(--orbit-ping-eye);
+  stroke-width: 1.2px;
+}
+
+.ping-face-encouraging {
+  fill: var(--orbit-ping-eye);
+  stroke: none;
+}
+
+/* Gold star eyes: the thin points show up better in gold than in light blue on the dark visor */
+.ping-face-celebrating {
+  fill: var(--orbit-ping-gold);
+  stroke: none;
+}
+
+.ping-sparkles {
+  fill: var(--orbit-ping-gold); /* a fill, never text (gold rule) */
+}
+
+@keyframes ping-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes ping-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
 }
 
 /* ---------- Reduced motion: transitions and animations off (§8) ---------- */

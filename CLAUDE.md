@@ -261,7 +261,7 @@ Orbit/                          ASP.NET Core MVC project
   Views/                        Razor views (no business logic)
   Resources/                    .resx localization files (en, sv)
   TagHelpers/                   small view helpers, no business logic
-  wwwroot/                      css/, js/, img/ (satellite mascot SVGs), lib/
+  wwwroot/                      css/, js/, lib/ (Ping is an inline SVG partial, `Views/Shared/_Ping.cshtml`)
 Orbit.Tests/                    xUnit tests, mirroring Orbit/'s folders
 ```
 
@@ -329,9 +329,57 @@ No Repository/Unit of Work layer: `DbContext` already is the unit of work and
 - Colours, spacing, fonts and sizes come from design tokens. No hard-coded
   values in views.
 
+### Safari must work  ⚠️
+
+I have no Apple device, so I can never test in Safari myself, and Safari
 (WebKit) is where things most often break. Small visual differences between
 browsers are fine. **Every feature must work in Safari** on macOS and on
 iPhone/iPad (all iOS browsers use WebKit, so Chrome on iPhone is Safari too).
+
+- **Check before you use.** For every HTML element, CSS feature and JS API in
+  views, `site.css` and `wwwroot/js/`, check that Safari supports it (MDN
+  compatibility table, caniuse.com or Baseline). Default to features that are
+  Baseline **"Widely available"**. Anything newer needs a fallback that keeps
+  the feature working, or a different approach.
+- **Flag it.** When something you write depends on Safari behaviour, or you
+  are not sure Safari handles it the same way, say so in your answer:
+  > 🧭 **Safari:** what could differ · what we do about it · what Niclas
+  > should look out for.
+- **Known traps to avoid:**
+  - Dates: never parse non-ISO strings with `new Date(...)`
+    (`"2026-12-11 10:00"` is Invalid Date in Safari). The server sends ISO 8601
+    (`2026-12-11T09:00:00Z`, or `2026-12-11` for a `DateOnly`); format with
+    `Intl` / `toLocaleDateString`.
+  - Focus: Safari on macOS does **not** focus a `<button>` when it is clicked,
+    so `focus`/`blur`/`focusout` logic and `event.relatedTarget` behave
+    differently. Do not build features on focus events of clicked buttons.
+  - `<dialog>`: only rely on `showModal()`, `close()`, the `close`/`cancel`
+    events and `::backdrop`. Closing by clicking the backdrop is done in our
+    own JS, not with newer attributes.
+  - iPhone viewport: `100vh` includes the browser toolbar. Use `100dvh` with a
+    `100vh` fallback line before it.
+  - iPhone zooms in on inputs with a font size below 16px. Keep form controls
+    at least `1rem`.
+  - Touch has no hover: hover-only effects go inside
+    `@media (hover: hover)`, and nothing is reachable only by hovering.
+  - Keep `-webkit-` prefixes where Safari still needs them (for example
+    `-webkit-backdrop-filter` next to `backdrop-filter`).
+  - SVG animations (the mascot): set `transform-box: fill-box` and
+    `transform-origin` explicitly, or Safari rotates/scales around the wrong
+    point.
+  - Sound, vibration, clipboard and fullscreen only work from a direct user
+    action (a click handler), never on page load or after an `await` chain
+    that started without one.
+  - `localStorage` (theme choice): wrap reads and writes in `try`/`catch`
+    and fall back to the default, in case storage is blocked.
+  - Cookies: the login/demo cookie is set by the server (`HttpOnly`), never by
+    `document.cookie`. Safari limits cookies that JavaScript creates.
+- **Manual check list.** When a step adds or changes UI behaviour, add a row
+  for it under "Browser compatibility" in `TESTING.md`, so it can be tested in
+  Safari later (BrowserStack/LambdaTest trial or a friend's iPhone). If a
+  WebKit test (for example Playwright's WebKit browser, which runs on
+  Windows) would catch a real risk, suggest it. Ask before adding it.
+
 ## Testing
 
 - Tests are written **in the same commit** as the code they cover. They live
