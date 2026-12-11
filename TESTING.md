@@ -155,7 +155,7 @@ Counts are the number of test cases in each file (each `[InlineData]` row counts
 | `ViewModels/StudyCardResponseTests.cs` | X4: a typed card's JSON has no options and **doesn't contain the answer**; a multiple-choice card has the answer mixed into its options, shuffled by the random source; the JSON has exactly id, type, orbit, question, options | 4 | ✅ Pass (2026-12-09) |
 | `ViewModels/StudyRoundResponseTests.cs` | The round JSON carries the round number, the first card's place and the round size in today's mission; bonus rounds and practice have none (and practice no progress) | 3 | ✅ Pass (2026-12-10) |
 | `ViewModels/StudyPageViewModelTests.cs` | The study page gets each orbit's interval in words for the feedback | 1 | ✅ Pass (2026-12-09) |
-| `ViewModels/MissionCompleteViewModelTests.cs` | The Mission complete page takes round size, practice size and 04:00 from the settings; "Nothing was due" / one / many Learn-atunities; "moved out" left out when 0 (positive only) | 7 | ✅ Pass (2026-12-10) |
+| `ViewModels/MissionCompleteViewModelTests.cs` | The Mission complete page takes round size, practice size and 04:00 from the settings; "Nothing was due" / one / many Learn-atunities; "moved out" left out when 0 (positive only); a new-star badge is at most 85 characters in English and Swedish: a question that fits is unchanged (47 characters in English), one character more is cut, at the last whole word with "…", inside the word when there is no space, never inside an emoji, no comma before the "…"; a badge text with no room is refused | 17 | ✅ Pass (2026-12-11) |
 | `Services/DashboardServiceTests.cs` | Forecast capped at the goal; weekly summary Monday–Sunday; "good day to add cards" hint | – | Not written yet (step 30) |
 | `Services/AdminUserServiceTests.cs` | An admin can't lock, delete or remove the Admin role from themselves | – | Not written yet (steps 33–34) |
 | `Services/DemoAccountServiceTests.cs` | Demo content relative to today (due today, every orbit, stars, history this week, goal 15); cleanup after 24 h; the cap deletes the oldest demo | – | Not written yet (step 34a) |
@@ -385,6 +385,7 @@ console.log(response.status, await response.text());
 |--------|-----------------|--------|
 | Finish the mission | "Mission complete" with a bonus round, practise your stars (if any) or stop | Not tested yet |
 | The Mission complete page | Ping, today's date, "Mission complete!", "N Learn-atunities today. M moved out to a wider orbit." (the second sentence missing when none moved out); "Nothing was due today." with no answers; in Swedish "torsdag 10 december" | Not tested yet |
+| A card with a very long question becomes a star | Its badge on Mission complete is at most 85 characters: the question cut at a whole word with "…" (English and Swedish) | Not tested yet |
 | Make a card a star, then finish the mission | A gold badge with its question: "“…” became a star in your Constellation"; a question with `<b>` in it shows as text (X5) | Not tested yet |
 | Open `/Study/Complete` before the mission is complete | Back on the study page | Not tested yet |
 | Mission complete with no waiting cards and nothing due | The first choice is "Add new cards" and opens the new-card form | Not tested yet |
