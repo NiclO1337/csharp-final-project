@@ -445,6 +445,10 @@ console.log(response.status, await response.text());
 | Long feedback sentence at 375 px | The text wraps beside Ping; the badge lines up with the label | Not tested yet |
 | A screen reader on the feedback | Only the text is read (Ping and the badge are hidden from screen readers) | Not tested yet |
 | The browser tab in Chrome, Firefox, Edge and Safari | Ping as the favicon (no line and dot under the visor) | Not tested yet |
+| Answer a card right (S2b) | The feedback pops in, Ping hops once, the new progress segment grows in from the left | Not tested yet |
+| Answer a card wrong (S2b) | The feedback fades in calmly; no hop, no stars | Not tested yet |
+| Answer a Jupiter card right (S2b) | The gold box pops in, Ping's dark sparkles twinkle twice, gold stars burst upwards from Ping and end outside the box | Not tested yet |
+| The same with reduced motion on | Everything appears at once, no hop, no burst | Not tested yet |
 
 ### Input validation
 

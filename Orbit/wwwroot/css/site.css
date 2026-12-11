@@ -1221,6 +1221,7 @@ p.orbit-card-question {
 /* Feedback after an answer (§8, phone wireframe): a box with Ping beside the text, and a small round icon badge before
    the label. Colour + icon + text, never colour alone */
 .orbit-feedback {
+  position: relative; /* the star burst (S2b) is placed from here */
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -1577,6 +1578,142 @@ p.orbit-card-question {
   }
 }
 
+/* ---------- Celebrations (S2b): short, once, and off under reduced motion ---------- */
+
+/* The segment an answer just filled grows in from the left (study.js marks it "is-new") */
+.orbit-segment.is-new {
+  transform-origin: left center;
+  animation: segment-fill 0.4s ease-out;
+}
+
+/* The feedback appears each time it is shown (it is hidden between cards, which restarts the animation): calm for a
+   wrong answer, a small pop for a right one or a new star. Ping hops when the answer was right */
+.orbit-feedback {
+  animation: feedback-in 0.25s ease-out;
+}
+
+.orbit-feedback.is-correct,
+.orbit-feedback.is-star {
+  animation: feedback-pop 0.35s ease-out;
+}
+
+.orbit-feedback.is-correct .orbit-ping,
+.orbit-feedback.is-star .orbit-ping {
+  animation: ping-hop 0.5s ease-out 0.15s;
+}
+
+/* A new star: Ping's sparkles in the badge's dark text colour (gold on the gold box barely shows), twinkling twice */
+.orbit-feedback.is-star .ping-sparkles {
+  fill: var(--orbit-star-badge-text);
+}
+
+.orbit-feedback.is-star .ping-sparkles path {
+  animation: ping-twinkle 1.2s ease-in-out 2;
+}
+
+.orbit-feedback.is-star .ping-sparkles path + path {
+  animation-delay: 0.6s;
+}
+
+/* The star burst (_StarBurst.cshtml): a point the stars fly out from. Where it is used sets its place, the distance
+   (--burst-distance) and each star's direction (--burst-x, --burst-y: a direction of length 1) */
+.orbit-burst {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.orbit-burst-star {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  opacity: 0;
+  fill: var(--orbit-star); /* a fill, never text (gold rule) */
+  animation: star-burst 0.9s ease-out forwards;
+}
+
+/* In the feedback: from Ping's middle (box padding + half of Ping), only for a new star, and fanned upwards so the
+   stars end outside the gold box, where gold shows */
+.orbit-feedback .orbit-burst {
+  display: none;
+  top: 50%;
+  left: 3rem;
+  --burst-distance: 4.5rem;
+}
+
+.orbit-feedback.is-star .orbit-burst {
+  display: block;
+}
+
+.orbit-feedback .orbit-burst-star:nth-child(1) { --burst-x: -0.906; --burst-y: -0.423; }
+.orbit-feedback .orbit-burst-star:nth-child(2) { --burst-x: -0.724; --burst-y: -0.69; }
+.orbit-feedback .orbit-burst-star:nth-child(3) { --burst-x: -0.468; --burst-y: -0.884; }
+.orbit-feedback .orbit-burst-star:nth-child(4) { --burst-x: -0.162; --burst-y: -0.987; }
+.orbit-feedback .orbit-burst-star:nth-child(5) { --burst-x: 0.162; --burst-y: -0.987; }
+.orbit-feedback .orbit-burst-star:nth-child(6) { --burst-x: 0.468; --burst-y: -0.884; }
+.orbit-feedback .orbit-burst-star:nth-child(7) { --burst-x: 0.724; --burst-y: -0.69; }
+.orbit-feedback .orbit-burst-star:nth-child(8) { --burst-x: 0.906; --burst-y: -0.423; }
+
+@keyframes segment-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes feedback-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+
+@keyframes feedback-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes ping-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  40% {
+    transform: translateY(-0.375rem);
+  }
+}
+
+@keyframes star-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--burst-x) * var(--burst-distance)),
+      calc(-50% + var(--burst-y) * var(--burst-distance))) scale(1);
+  }
+}
+
 /* ---------- Reduced motion: transitions and animations off (§8) ---------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1587,5 +1724,10 @@ p.orbit-card-question {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* The bursts would only flash for 0.01 ms, so they are left out (they carry no information) */
+  .orbit-burst {
+    display: none !important;
   }
 }

@@ -1,0 +1,11 @@
+@* A burst of small gold stars that fly out from one point and fade (S2b). Decoration only. The place, the directions
+   and the distance come from the CSS of where it is used; it runs once each time it is shown. Off under reduced
+   motion (site.css) *@
+<span class="orbit-burst" aria-hidden="true">
+    @for (var i = 0; i < 8; i++)
+    {
+        <svg class="orbit-burst-star" viewBox="0 0 24 24" focusable="false">
+            <path d="M12 2Q12 12 22 12Q12 12 12 22Q12 12 2 12Q12 12 12 2Z" />
+        </svg>
+    }
+</span>

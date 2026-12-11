@@ -234,7 +234,7 @@
       correctInRound++;
     }
 
-    updateProgress();
+    updateProgress(true);
     markOptions(chosenOption, result.correctAnswer);
     showFeedback(card, result);
   }
@@ -326,8 +326,9 @@
     ui.roundCompleteTitle.focus();
   }
 
-  // Today: the whole mission ("6 of 15", one segment per card). Bonus rounds and practice: the current round
-  function updateProgress() {
+  // Today: the whole mission ("6 of 15", one segment per card). Bonus rounds and practice: the current round.
+  // Right after an answer, the segment it filled is marked new, so the CSS can fill it with a short animation (S2b)
+  function updateProgress(justAnswered = false) {
     const done = mode === "today" && progress ? progress.answeredToday : answeredInRound;
     const total = mode === "today" && progress ? progress.answeredToday + progress.remaining : cards.length;
 
@@ -336,6 +337,7 @@
       ...Array.from({ length: total }, (_, i) => {
         const segment = document.createElement("span");
         segment.className = i < done ? "orbit-segment is-done" : "orbit-segment";
+        segment.classList.toggle("is-new", justAnswered && i === done - 1);
         return segment;
       }),
     );
