@@ -1623,10 +1623,11 @@ p.orbit-card-question {
 
 /* ---------- Celebrations (S2b): short, once, and off under reduced motion ---------- */
 
-/* The segment an answer just filled grows in from the left (study.js marks it "is-new") */
+/* On the round-complete screen, the round's segments grow in from the left one after another (study.js marks them
+   "is-new" with their order). "backwards" keeps each one empty until its turn */
 .orbit-segment.is-new {
   transform-origin: left center;
-  animation: segment-fill 0.4s ease-out;
+  animation: segment-fill 0.4s ease-out calc(var(--segment-order) * 0.08s) backwards;
 }
 
 /* The feedback appears each time it is shown (it is hidden between cards, which restarts the animations): calm for a
@@ -1769,5 +1770,10 @@ p.orbit-card-question {
   /* The bursts would only flash for 0.01 ms, so they are left out (they carry no information) */
   .orbit-burst {
     display: none !important;
+  }
+
+  /* The global rule keeps delays, so the segments would still appear one by one: show them filled at once */
+  .orbit-segment.is-new {
+    animation: none !important;
   }
 }

@@ -447,8 +447,9 @@ console.log(response.status, await response.text());
 | Long feedback sentence at 375 px, and at 768 px+ | The bubble's text wraps over the full width and the badge lines up with the label; the tail sits above Ping's middle; Next fills the room left of Ping on phones, normal width from 768 px; Ping bigger from 768 px; no sideways scrolling during the star burst | Not tested yet |
 | A screen reader on the feedback | Only the text is read (Ping and the badge are hidden from screen readers) | Not tested yet |
 | The browser tab in Chrome, Firefox, Edge and Safari | Ping as the favicon (no line and dot under the visor) | Not tested yet |
-| Answer a card right (S2b) | The feedback pops in, Ping hops once, the new progress segment grows in from the left | Not tested yet |
+| Answer a card right (S2b) | The feedback pops in, Ping hops once | Not tested yet |
 | Answer a card wrong (S2b) | The feedback fades in calmly; no hop, no stars | Not tested yet |
+| Finish round 2 of today's mission (S2b, 29g) | The header appears with segments 1–5 already filled, and 6–10 fill in from the left one after another; in a bonus round or practice the whole bar fills |
 | Answer a Jupiter card right (S2b) | The gold bubble pops in, Ping hops, his gold sparkles twinkle twice and a ring of gold stars bursts out from his middle to his edges | Not tested yet |
 | The same with reduced motion on | Everything appears at once, no hop, no burst | Not tested yet |
 

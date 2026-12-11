@@ -238,7 +238,7 @@
       correctInRound++;
     }
 
-    updateProgress(true);
+    updateProgress();
     markOptions(chosenOption, result.correctAnswer);
     showFeedback(card, result);
   }
@@ -324,6 +324,8 @@
     ui.backToMission.hidden = mode !== "practice";
     ui.roundComplete.hidden = false;
     showHeader(true);
+    // Drawn again now that the header shows, so this round's segments fill in where they can be seen
+    updateProgress(answeredInRound);
     ui.roundCompleteTitle.focus();
   }
 
@@ -336,8 +338,9 @@
   }
 
   // Today: the whole mission ("10 of 15" done, one segment per card). Bonus rounds and practice: the current round.
-  // Right after an answer, the segment it filled is marked new, so the CSS can fill it with a short animation (S2b)
-  function updateProgress(justAnswered = false) {
+  // newCount: the last answered segments to mark new, so the CSS fills them in one after another (S2b); their order
+  // goes into --segment-order for the delay
+  function updateProgress(newCount = 0) {
     const done = mode === "today" && progress ? progress.answeredToday : answeredInRound;
     const total = mode === "today" && progress ? progress.answeredToday + progress.remaining : cards.length;
 
@@ -346,7 +349,11 @@
       ...Array.from({ length: total }, (_, i) => {
         const segment = document.createElement("span");
         segment.className = i < done ? "orbit-segment is-done" : "orbit-segment";
-        segment.classList.toggle("is-new", justAnswered && i === done - 1);
+        const order = i - (done - newCount);
+        if (order >= 0 && i < done) {
+          segment.classList.add("is-new");
+          segment.style.setProperty("--segment-order", order);
+        }
         return segment;
       }),
     );
