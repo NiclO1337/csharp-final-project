@@ -185,6 +185,7 @@ suite is still run after every step (CLAUDE.md), but only the phase result is lo
 | 2026-12-05 | 2 (15–20c) | 285 passed, 0 failed, 0 skipped |
 | 2026-12-08 | 3 (21–24b) | 351 passed, 0 failed, 0 skipped |
 | 2026-12-10 | 4 (25–29d) | 472 passed, 0 failed, 0 skipped (35 test files) |
+| 2026-12-11 | S2 (S2a-1–S2b-2, 29e–29g) | 482 passed, 0 failed, 0 skipped (35 test files) |
 
 TODO: record the final run before the presentation (step 40).
 

@@ -187,7 +187,9 @@ Both fonts are free (SIL Open Font License) and self-hosted, so no requests go t
 
 **Ping** is a small satellite drawn as an original SVG for this project. It is tilted and
 asymmetric, with a dark visor face and LED eyes that change with its mood: happy, encouraging
-and celebrating. Ping is also the logo and the favicon.
+and celebrating. Ping keeps the same colours in light and dark mode. He is the logo and the favicon,
+says the feedback after each answer in a speech bubble, cheers on the round-complete screen and
+floats among twinkling sparkles when the daily mission is complete.
 
 ![Ping the satellite in its three moods: happy, encouraging and celebrating](readme-assets/wireframes/component-ping.png)
 
@@ -206,8 +208,10 @@ To not look like default Bootstrap, Orbit has its own shape language:
 - Signature elements: a progress ring around Ping for today's mission, an orbit path on the
   study screen showing where the card is going, and six orbit dots for each card in lists.
 
-Celebrations (a correct answer, a finished round, a completed mission) are small and are turned
-off for visitors who prefer reduced motion.
+Celebrations are small and short: Ping hops after a correct answer, a new star gets a gold
+speech bubble and a burst of stars, the round-complete heading pops in, "A perfect round!" has its
+star spin into place, and the Mission complete page opens with a ring of stars around Ping. For
+visitors who prefer reduced motion they are turned off: everything simply appears.
 
 ![The celebration when the daily mission is complete](readme-assets/screenshots/mission-complete.gif)
 <!-- TODO: record GIF -->
@@ -308,7 +312,8 @@ backlog numbers, no streaks.
 Cards come in **rounds of 5** (up to 7, so there is never a tiny last round). Type the answer
 and press Enter, or tap one of the multiple-choice options. You see straight away whether you
 were right, the correct answer, and where the card went: *"Correct! Out to Mars. See you in 1
-month."* or *"Not quite. The answer is Saturn. Gravity pulled it back one orbit…"*. During a round
+month."* or *"Not quite. The answer is Saturn. Gravity pulled it back one orbit…"*, said by Ping in a
+speech bubble. During a round
 the screen shows only the card and its orbit path: no counter of how much is left. The cards load without
 reloading the page (our own JSON API), but the **server** checks every answer and decides where
 the card goes next; the answer is never sent to the browser before you answer.

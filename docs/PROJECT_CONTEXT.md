@@ -34,15 +34,26 @@ short rulebook for *how* we work. This file is *what* we build and *why*.
 >   454 tests green at the handoff; after it, 29d (round numbers survive leaving the study page,
 >   §16 #77): 472 tests green. Manual checks for phase 4 are in `TESTING.md` ("Not tested yet"
 >   until Niclas runs them).
-> - **S2a done** (2026-12-11, S2a-1–S2a-3): Ping redrawn as `_Ping.cshtml` with three expressions
->   and fixed colours in both themes, Ping in the study feedback, Ping favicon (SVG + ICO). 472 tests green.
-> - **Since S2a:** S2b-1 (answer celebrations), 29e (no study header during a round), 29f (new-star badges at
->   most 85 characters) and S2a-4 (Ping speaks the feedback in a speech bubble). 482 tests green.
-> - **Next: S2b-2 is built** (round and mission celebrations); once Niclas commits it, **S2 is done** and the next
->   step is the S2 docs handoff, then phase 5 step 30 (`DashboardService`).
-> - **Waiting on Niclas:** the empty migration `MakeLastReviewedAtConcurrencyToken` is applied
->   locally (2026-12-10); Niclas applies it on Azure and publishes after S2. The Privacy page gets
->   no contact section (§16 #76).
+> - **S2 done** (2026-12-11, on plan; taken before phase 5, §16 #75): **Ping** redrawn to the wireframe as
+>   `_Ping.cshtml` with three expressions picked by `data-expression`, fixed light-theme colours in both
+>   themes (`--orbit-ping-*`), logo + SVG/ICO favicon (S2a-1–3); Ping **speaks the study feedback** in a
+>   speech bubble with Next to his left (S2a-4/5, §16 #82–83); **celebrations** (S2b): Ping hops after a
+>   right answer, a new star pops with a star burst (`_StarBurst.cshtml`), the round heading pops, "A perfect
+>   round!" star turns in with a burst, Ping on the round-complete screen, a flat star ring and a floating
+>   satellite on Mission complete; all off or instant under reduced motion. Study changes made during S2:
+>   no header during a round (29e), new-star badges ≤ 85 characters (29f), the round's segments fill in on
+>   round complete (29g). No .NET 11 features in S2 (§11). **482 tests green** (35 test files). Manual
+>   checks: `TESTING.md` "Ping (mascot)" and "Study session" ("Not tested yet" until Niclas runs them).
+> - **Next: phase 5, step 30** — `DashboardService` + tests (§12): today's mission and progress (reuse
+>   `StudyService`'s plan/progress, R11–R12), the 7-day forecast **capped at the goal** (R17, overdue counted
+>   on day 1), the weekly summary Mon–Sun in app days, answered (any source) + mastered (R18, positive only),
+>   and the "good day to add cards" hint (R19). Pure parts (forecast capping, week boundaries, the hint) go
+>   in `Services/Scheduling/` with table-driven tests; the service only loads data, filtered by the user's
+>   id (X1). Nothing to ask before: no package, no migration. Check §16 "Still open" #5 (UTC on read) only if
+>   a timestamp ends up shown. Then step 31 (dashboard page + the phase 4 TODOs listed in its row).
+> - **Waiting on Niclas:** publish to Azure now that S2 is done, and apply the empty migration
+>   `MakeLastReviewedAtConcurrencyToken` there (applied locally 2026-12-10). Manual checks of phases 3–4
+>   and S2 in `TESTING.md`. The Privacy page gets no contact section (§16 #76).
 >
 > Last review: 2026-12-11.
 
@@ -1001,6 +1012,10 @@ Phase 4 (steps 25–29c): C# 15 closed hierarchies (26b) and ASP.NET Core 11's a
 default) are in the table above. Not new although they appear in step 27: the 401 instead of a login redirect for
 `[ApiController]` endpoints (.NET 10), `[AllowedValues]` (.NET 8), `JsonStringEnumConverter<T>` (.NET 8).
 
+S2 (mascot + celebrations, 2026-12-11) used no .NET 11 features: inline SVG partials, CSS animations and custom
+properties, `prefers-reduced-motion` and the 29f string shortening are all plain HTML/CSS/C# that worked the same in
+.NET 10. SVG favicons are a browser feature (Safari from 26), not a .NET one.
+
 Candidates to check when relevant (verify in the docs first): C# 15 union
 types (closed hierarchies are used since 26b; Correct | Almost | Wrong for R24 could be one more case), ASP.NET Core 11 async
 validation (card form), the antiforgery/Fetch Metadata guidance in the current
@@ -1049,12 +1064,12 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 2 | Fri 4 – Sun 6 Dec | Entities, migrations, roles, layout, themes, localization, public pages | 15–20 |
 | 3 | Mon 7 – Tue 8 Dec | Cards CRUD | 21–24c |
 | 4 | Tue 8 – Fri 11 Dec | Study flow (service, API, UI) | 25–29c |
-| S2 | Thu 10 – Fri 11 Dec | Mascot + celebrations, taken early (§16 #75) | S2a–S2b |
+| S2 | Thu 10 – Fri 11 Dec ✅ done 2026-12-11 (on plan) | Mascot + celebrations, taken early (§16 #75); also study tweaks 29e–29g | S2a-1–S2a-5, S2b-1–S2b-2 |
 | 5 | Fri 11 – Sat 12 Dec | Dashboard, Constellation | 30–32 |
 | 6 | Sun 13 – Mon 14 Dec | Admin + Try the demo | 33–34d |
 | 7 | Mon 14 – Wed 16 Dec | Swedish, integration tests, accessibility, security check, final deploy, README | 35–41 |
 | — | Thu 17 Dec (+ 18) | Finishing touches, presentation (17 or 18) | 40–41 |
-| S | Any time ahead of plan | Should features S2 (early, §16 #75) → S0 → S5 → S1 → S3 → S4 | S-steps |
+| S | Any time ahead of plan | Should features S2 ✅ → S0 → S5 → S1 → S3 → S4 | S-steps |
 
 ### Phase 0 – Setup
 
@@ -1172,7 +1187,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 40 | README (full template) with screenshots, "Try the demo" instructions + `TESTING.md` results | M15, M16 | Fresh clone runs by following the README | `complete readme and testing docs` |
 | 41 | Presentation (slides, demo script, ".NET 11 features we used" from §11) | M15 | Rehearsed 15–20 min | — |
 
-### Should steps (only when ahead of the plan, in this order: S2 (moved first, §16 #75), S0, S5, S1, S3, S4)
+### Should steps (only when ahead of the plan, in this order: S2 ✅ (moved first, §16 #75), S0, S5, S1, S3, S4)
 
 | # | Step | Covers | Suggested commit |
 |---|------|--------|------------------|
@@ -1205,7 +1220,7 @@ not verified in detail). Read it before we parse dates from user input or the UR
 | 20c | ✅ Privacy page: region confirmed (app and database both in Sweden Central, 2026-12-05); no contact section (decided 2026-12-10, §16 #76) |
 | 21 | ✅ Approved `Microsoft.EntityFrameworkCore.Sqlite` for tests (2026-12-06, moved forward from step 25) |
 | 26a | `MakeLastReviewedAtConcurrencyToken` (empty migration): ✅ applied locally (2026-12-10); on Azure with the publish after S2 |
-| S2a | Approve the mascot's three expressions (look at them in both themes): happy and celebrating after S2a-1, encouraging after S2a-2 |
+| S2a | ✅ The mascot's three expressions approved during S2 (2026-12-11), after the changes in §16 #78 |
 | S2a-3 | ✅ A Ping `favicon.ico` (16, 32 and 48 px in one file) converted from `Orbit/wwwroot/favicon.svg` with RealFaviconGenerator (2026-12-11) |
 | 34a | Review the demo card texts (English + Swedish) |
 | 35 | Check the Swedish texts |
