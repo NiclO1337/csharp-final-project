@@ -1255,7 +1255,7 @@ p.orbit-card-question {
   width: 1.1875rem; /* 19 px */
   height: 1.1875rem;
   margin-right: 0.25rem;
-  vertical-align: -0.25rem; /* sits on the text line, centred on the label */
+  vertical-align: -0.125rem; /* sits on the text line, centred on the label */
   border-radius: 50%;
 }
 
