@@ -148,16 +148,13 @@
             </button>
         </template>
 
-        @* Always in the page and empty until an answer is checked: screen readers only announce changes to a live
-           region that already exists *@
-        <div class="orbit-feedback-slot" role="status">
-            @* Ping's face follows the verdict (study.js sets it); the small icon before the label keeps colour + icon +
-               text (§8), because Ping's face alone is too subtle to be the icon (§16 #78) *@
-            <p class="orbit-feedback" data-feedback hidden>
-                <partial name="_Ping" model="PingExpressions.Happy" />
-                @* Only shown for a new star (S2b): the stars fly up and out of the gold box, where gold shows *@
-                <partial name="_StarBurst" />
-                <span>
+        @* After an answer: Ping says the verdict in a speech bubble, with Next to his left (§16 #82). study.js puts the
+           verdict on the zone (is-correct / is-wrong / is-star), so the bubble and Ping can both follow it *@
+        <div class="orbit-feedback-zone" data-feedback-zone>
+            @* Always in the page and empty until an answer is checked: screen readers only announce changes to a live
+               region that already exists. The small icon before the label keeps colour + icon + text (§8, §16 #78) *@
+            <div class="orbit-feedback-slot" role="status">
+                <p class="orbit-feedback" data-feedback hidden>
                     <span class="orbit-feedback-badge" aria-hidden="true">
                         <svg viewBox="0 0 16 16" focusable="false" data-icon-correct><path d="M3.5 8.5l3 3 6-7" /></svg>
                         <svg viewBox="0 0 16 16" focusable="false" data-icon-wrong><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>
@@ -166,11 +163,18 @@
                         </svg>
                     </span>
                     <strong data-feedback-label></strong> <span data-feedback-text></span>
-                </span>
-            </p>
-        </div>
+                </p>
+            </div>
 
-        <button type="button" class="btn btn-primary orbit-next" data-next hidden>@Localizer["StudyNext"]</button>
+            <div class="orbit-feedback-row" data-feedback-row hidden>
+                <button type="button" class="btn btn-primary orbit-next" data-next>@Localizer["StudyNext"]</button>
+                @* Ping's face follows the verdict (study.js sets it); a burst of stars around him for a new star (S2b) *@
+                <div class="orbit-feedback-ping">
+                    <partial name="_Ping" model="PingExpressions.Happy" />
+                    <partial name="_StarBurst" />
+                </div>
+            </div>
+        </div>
     </section>
 
     @* Between rounds (§16 #74): every round ends the same way, with no score; "A perfect round!" only when every card

@@ -442,14 +442,14 @@ console.log(response.status, await response.text());
 | Look at the navbar logo, the landing page and the New card tips in both themes | Happy Ping (`^ ^` eyes), the same colours in light and dark mode; the antenna tip a gold dot without an outline | Not tested yet |
 | The Mission complete page | Celebrating Ping: gold star eyes with all four points visible, two gold sparkles; Ping floats gently and the sparkles twinkle | Not tested yet |
 | The Mission complete page with reduced motion on (Windows: Settings → Accessibility → Visual effects → Animation effects off) | Ping stands still, sparkles fully visible | Not tested yet |
-| Answer a card right / wrong in the study session | Happy Ping / encouraging Ping (calm dot eyes) in the feedback, with a small green ✓ / red ✗ badge before "Correct!" / "Not quite." | Not tested yet |
-| Answer a Jupiter card right | Celebrating Ping on the gold "new star" box, a star badge before the label | Not tested yet |
-| Long feedback sentence at 375 px | The text wraps beside Ping; the badge lines up with the label | Not tested yet |
+| Answer a card right / wrong in the study session | The verdict in a speech bubble whose tail points down at a big happy / encouraging Ping (calm dot eyes) on the right, Next to his left; a small green ✓ / red ✗ badge before "Correct!" / "Not quite." | Not tested yet |
+| Answer a Jupiter card right | A gold "new star" bubble (its tail gold too) above a celebrating Ping with gold sparkles; a star badge before the label | Not tested yet |
+| Long feedback sentence at 375 px, and at 768 px+ | The bubble's text wraps over the full width and the badge lines up with the label; the tail sits above Ping's middle; Next fills the room left of Ping on phones, normal width from 768 px; Ping bigger from 768 px; no sideways scrolling during the star burst | Not tested yet |
 | A screen reader on the feedback | Only the text is read (Ping and the badge are hidden from screen readers) | Not tested yet |
 | The browser tab in Chrome, Firefox, Edge and Safari | Ping as the favicon (no line and dot under the visor) | Not tested yet |
 | Answer a card right (S2b) | The feedback pops in, Ping hops once, the new progress segment grows in from the left | Not tested yet |
 | Answer a card wrong (S2b) | The feedback fades in calmly; no hop, no stars | Not tested yet |
-| Answer a Jupiter card right (S2b) | The gold box pops in, Ping's dark sparkles twinkle twice, gold stars burst upwards from Ping and end outside the box | Not tested yet |
+| Answer a Jupiter card right (S2b) | The gold bubble pops in, Ping hops, his gold sparkles twinkle twice and a ring of gold stars bursts out from his middle to his edges | Not tested yet |
 | The same with reduced motion on | Everything appears at once, no hop, no burst | Not tested yet |
 
 ### Input validation

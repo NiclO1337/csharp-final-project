@@ -34,8 +34,10 @@
     check: find("[data-check]"),
     options: find("[data-options]"),
     optionTemplate: find("[data-option-template]"),
+    feedbackZone: find("[data-feedback-zone]"),
     feedback: find("[data-feedback]"),
-    ping: find("[data-feedback] .orbit-ping"),
+    feedbackRow: find("[data-feedback-row]"),
+    ping: find("[data-feedback-row] .orbit-ping"),
     feedbackLabel: find("[data-feedback-label]"),
     feedbackText: find("[data-feedback-text]"),
     iconCorrect: find("[data-icon-correct]"),
@@ -161,7 +163,7 @@
     ui.check.disabled = true;
     ui.options.replaceChildren(...card.options.map(createOption));
     ui.feedback.hidden = true;
-    ui.next.hidden = true;
+    ui.feedbackRow.hidden = true;
 
     updateProgress();
     (isChoice ? ui.options.querySelector("button") : ui.answer).focus();
@@ -285,7 +287,7 @@
           : format(texts.textStaysOnLaunchPad, result.correctAnswer, orbits[result.orbit].name);
     }
 
-    ui.feedback.className = `orbit-feedback is-${state}`;
+    ui.feedbackZone.className = `orbit-feedback-zone is-${state}`;
     // The icons are <svg> elements, which have no .hidden property (only HTML elements do), so set the attribute
     ui.iconCorrect.toggleAttribute("hidden", state !== "correct");
     ui.iconWrong.toggleAttribute("hidden", state !== "wrong");
@@ -297,7 +299,7 @@
 
     // On the last card the button finishes the round instead
     ui.next.textContent = index + 1 < cards.length ? texts.textNextCard : texts.textFinishRound;
-    ui.next.hidden = false;
+    ui.feedbackRow.hidden = false;
     ui.next.focus();
   }
 

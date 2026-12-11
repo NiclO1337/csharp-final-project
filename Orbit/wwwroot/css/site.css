@@ -1218,23 +1218,35 @@ p.orbit-card-question {
   margin-top: 1rem;
 }
 
-/* Feedback after an answer (§8, phone wireframe): a box with Ping beside the text, and a small round icon badge before
-   the label. Colour + icon + text, never colour alone */
+/* Feedback after an answer (§8, §16 #82): Ping says the verdict in a speech bubble, with Next to his left. The verdict
+   class is on the zone. A small round icon badge before the label: colour + icon + text, never colour alone */
+.orbit-feedback-zone {
+  --orbit-feedback-ping-size: 8rem;
+}
+
 .orbit-feedback {
-  position: relative; /* the star burst (S2b) is placed from here */
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0.75rem 1.25rem 0.75rem 0.75rem;
+  position: relative; /* for the tail */
+  margin: 0 0 1rem;
+  padding: 0.875rem 1.25rem;
   background-color: var(--orbit-surface);
   border: var(--orbit-border-width) solid var(--orbit-border-strong);
   border-radius: var(--orbit-radius-card);
 }
 
-.orbit-feedback .orbit-ping {
-  flex: 0 0 auto;
-  width: 4.5rem;
+/* The bubble's tail: a square turned 45° with the bubble's fill and its border on the two lower sides, half outside the
+   bubble, above the middle of Ping */
+.orbit-feedback::after {
+  position: absolute;
+  right: calc(var(--orbit-feedback-ping-size) / 2 - 0.5rem);
+  bottom: calc(-0.5rem - var(--orbit-border-width) / 2);
+  width: 1rem;
+  height: 1rem;
+  content: "";
+  background-color: inherit;
+  border-right: var(--orbit-border-width) solid;
+  border-bottom: var(--orbit-border-width) solid;
+  border-color: inherit;
+  transform: rotate(45deg);
 }
 
 .orbit-feedback-badge {
@@ -1257,46 +1269,69 @@ p.orbit-card-question {
   stroke-linejoin: round;
 }
 
-.orbit-feedback.is-correct {
+.is-correct .orbit-feedback {
   border-color: var(--orbit-success);
 }
 
-.orbit-feedback.is-correct .orbit-feedback-badge {
+.is-correct .orbit-feedback-badge {
   color: var(--orbit-surface);
   background-color: var(--orbit-success);
 }
 
-.orbit-feedback.is-correct strong {
+.is-correct .orbit-feedback strong {
   color: var(--orbit-success);
 }
 
-.orbit-feedback.is-wrong {
+.is-wrong .orbit-feedback {
   border-color: var(--orbit-danger);
 }
 
-.orbit-feedback.is-wrong .orbit-feedback-badge {
+.is-wrong .orbit-feedback-badge {
   color: var(--orbit-surface);
   background-color: var(--orbit-danger);
 }
 
-.orbit-feedback.is-wrong strong {
+.is-wrong .orbit-feedback strong {
   color: var(--orbit-danger);
 }
 
 /* A new star (R3): the gold "mastered" badge (§8, option C); dark text on gold, never gold text in light mode */
-.orbit-feedback.is-star {
+.is-star .orbit-feedback {
   color: var(--orbit-star-badge-text);
   background-color: var(--orbit-star-badge-bg);
   border-color: var(--orbit-star-badge-bg);
 }
 
-.orbit-feedback.is-star .orbit-feedback-badge {
+.is-star .orbit-feedback-badge {
   background-color: var(--orbit-surface);
 }
 
-.orbit-feedback.is-star .orbit-star-icon {
+.is-star .orbit-feedback .orbit-star-icon {
   fill: currentColor;
   stroke: none;
+}
+
+/* Next on the left (full width that is left on phones, where the thumb is), Ping on the right under the tail */
+.orbit-feedback-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.orbit-feedback-row .orbit-next {
+  flex: 1 1 auto;
+  margin-top: 0;
+}
+
+.orbit-feedback-ping {
+  position: relative; /* the star burst is placed from here */
+  flex: 0 0 auto;
+}
+
+.orbit-feedback-ping .orbit-ping {
+  display: block;
+  width: var(--orbit-feedback-ping-size);
 }
 
 /* Full width on phones, where the thumb is (wireframe); normal width from 768 px */
@@ -1312,6 +1347,14 @@ p.orbit-card-question {
 
   .orbit-next {
     width: auto;
+  }
+
+  .orbit-feedback-zone {
+    --orbit-feedback-ping-size: 10rem;
+  }
+
+  .orbit-feedback-row .orbit-next {
+    flex: 0 0 auto;
   }
 }
 
@@ -1586,32 +1629,28 @@ p.orbit-card-question {
   animation: segment-fill 0.4s ease-out;
 }
 
-/* The feedback appears each time it is shown (it is hidden between cards, which restarts the animation): calm for a
+/* The feedback appears each time it is shown (it is hidden between cards, which restarts the animations): calm for a
    wrong answer, a small pop for a right one or a new star. Ping hops when the answer was right */
 .orbit-feedback {
   animation: feedback-in 0.25s ease-out;
 }
 
-.orbit-feedback.is-correct,
-.orbit-feedback.is-star {
+.is-correct .orbit-feedback,
+.is-star .orbit-feedback {
   animation: feedback-pop 0.35s ease-out;
 }
 
-.orbit-feedback.is-correct .orbit-ping,
-.orbit-feedback.is-star .orbit-ping {
+.orbit-feedback-zone.is-correct .orbit-ping,
+.orbit-feedback-zone.is-star .orbit-ping {
   animation: ping-hop 0.5s ease-out 0.15s;
 }
 
-/* A new star: Ping's sparkles in the badge's dark text colour (gold on the gold box barely shows), twinkling twice */
-.orbit-feedback.is-star .ping-sparkles {
-  fill: var(--orbit-star-badge-text);
-}
-
-.orbit-feedback.is-star .ping-sparkles path {
+/* A new star: Ping's gold sparkles twinkle twice */
+.orbit-feedback-zone.is-star .ping-sparkles path {
   animation: ping-twinkle 1.2s ease-in-out 2;
 }
 
-.orbit-feedback.is-star .ping-sparkles path + path {
+.orbit-feedback-zone.is-star .ping-sparkles path + path {
   animation-delay: 0.6s;
 }
 
@@ -1635,27 +1674,28 @@ p.orbit-card-question {
   animation: star-burst 0.9s ease-out forwards;
 }
 
-/* In the feedback: from Ping's middle (box padding + half of Ping), only for a new star, and fanned upwards so the
-   stars end outside the gold box, where gold shows */
-.orbit-feedback .orbit-burst {
+/* By default the 8 stars fly out in a ring */
+.orbit-burst-star:nth-child(1) { --burst-x: 1; --burst-y: 0; }
+.orbit-burst-star:nth-child(2) { --burst-x: 0.707; --burst-y: 0.707; }
+.orbit-burst-star:nth-child(3) { --burst-x: 0; --burst-y: 1; }
+.orbit-burst-star:nth-child(4) { --burst-x: -0.707; --burst-y: 0.707; }
+.orbit-burst-star:nth-child(5) { --burst-x: -1; --burst-y: 0; }
+.orbit-burst-star:nth-child(6) { --burst-x: -0.707; --burst-y: -0.707; }
+.orbit-burst-star:nth-child(7) { --burst-x: 0; --burst-y: -1; }
+.orbit-burst-star:nth-child(8) { --burst-x: 0.707; --burst-y: -0.707; }
+
+/* In the feedback: a ring from Ping's middle out to his edges, only for a new star. No further: Ping stands at the
+   right edge of the page, and a star flying past it would make the page wider on a phone for a moment */
+.orbit-feedback-ping .orbit-burst {
   display: none;
   top: 50%;
-  left: 3rem;
-  --burst-distance: 4.5rem;
+  left: 50%;
+  --burst-distance: calc(var(--orbit-feedback-ping-size) / 2);
 }
 
-.orbit-feedback.is-star .orbit-burst {
+.orbit-feedback-zone.is-star .orbit-burst {
   display: block;
 }
-
-.orbit-feedback .orbit-burst-star:nth-child(1) { --burst-x: -0.906; --burst-y: -0.423; }
-.orbit-feedback .orbit-burst-star:nth-child(2) { --burst-x: -0.724; --burst-y: -0.69; }
-.orbit-feedback .orbit-burst-star:nth-child(3) { --burst-x: -0.468; --burst-y: -0.884; }
-.orbit-feedback .orbit-burst-star:nth-child(4) { --burst-x: -0.162; --burst-y: -0.987; }
-.orbit-feedback .orbit-burst-star:nth-child(5) { --burst-x: 0.162; --burst-y: -0.987; }
-.orbit-feedback .orbit-burst-star:nth-child(6) { --burst-x: 0.468; --burst-y: -0.884; }
-.orbit-feedback .orbit-burst-star:nth-child(7) { --burst-x: 0.724; --burst-y: -0.69; }
-.orbit-feedback .orbit-burst-star:nth-child(8) { --burst-x: 0.906; --burst-y: -0.423; }
 
 @keyframes segment-fill {
   from {
