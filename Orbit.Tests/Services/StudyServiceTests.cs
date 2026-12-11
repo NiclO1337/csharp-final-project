@@ -264,6 +264,31 @@ public sealed class StudyServiceTests : IDisposable
         Assert.Equal(new StudyProgress(Goal: 10, AnsweredToday: 0, Remaining: 8), round.Progress);
     }
 
+    // R12: the study page was left after 3 answers of round 1 (mission of 10 → 5, 5): round 1 is finished first
+    // with the 2 cards it has left, so the page can say "Round 1 · card 4 of 5"
+    [Fact]
+    public async Task GetTodayRoundAsync_LeftHalfwayThroughRound_FinishesThatRoundFirstAsync()
+    {
+        var answered = Enumerable.Range(0, 3).Select(_ => NewCard(due: _today.AddDays(3), box: 1)).ToArray();
+        await SaveAsync([.. DueCards(12), .. answered]);
+        await SaveAsync([.. answered.Select(card => Log(card, _today))]);
+
+        var round = await CreateService().GetTodayRoundAsync(TestDatabase.UserA, CancellationToken.None);
+
+        Assert.Equal(2, round.Cards.Count);
+        Assert.Equal(new RoundPosition(RoundNumber: 1, CardNumber: 4, RoundSize: 5), round.Position);
+    }
+
+    [Fact]
+    public async Task GetTodayRoundAsync_NewDay_StartsAtRoundOneCardOneAsync()
+    {
+        await SaveAsync(DueCards(12));
+
+        var round = await CreateService().GetTodayRoundAsync(TestDatabase.UserA, CancellationToken.None);
+
+        Assert.Equal(new RoundPosition(RoundNumber: 1, CardNumber: 1, RoundSize: 5), round.Position);
+    }
+
     // R12: 7 or fewer left come in one round
     [Fact]
     public async Task GetTodayRoundAsync_SevenLeft_ServesThemAllAsync()
@@ -309,6 +334,7 @@ public sealed class StudyServiceTests : IDisposable
 
         Assert.Empty(round.Cards);
         Assert.True(round.Progress.IsMissionComplete);
+        Assert.Null(round.Position);
     }
 
     [Fact]

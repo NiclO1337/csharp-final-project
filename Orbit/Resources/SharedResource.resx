@@ -490,7 +490,7 @@
   </data>
   <data name="StudyRoundLabel" xml:space="preserve">
     <value>Round {0} · card {1} of {2}</value>
-    <comment>Study page: label above the card; {0} = round number, {1} = card, {2} = cards in the round</comment>
+    <comment>Study page, today's mission: label above the card; {0} = round number in the day, {1} = card, {2} = cards in the round (from the server, R12)</comment>
   </data>
   <data name="StudyStop" xml:space="preserve">
     <value>Stop for now</value>
@@ -646,7 +646,7 @@
   </data>
   <data name="StudyRoundComplete" xml:space="preserve">
     <value>Round {0} complete!</value>
-    <comment>Study page, between rounds; {0} = round number. No score (§16 #74)</comment>
+    <comment>Study page, between rounds of today's mission; {0} = round number in the day. No score (§16 #74)</comment>
   </data>
   <data name="StudyPerfectRound" xml:space="preserve">
     <value>A perfect round!</value>
@@ -667,5 +667,21 @@
   <data name="StudyBackToMission" xml:space="preserve">
     <value>Back to today's mission</value>
     <comment>Study page, after a practice round: back to the Mission complete page (or today's mission while it isn't done)</comment>
+  </data>
+  <data name="StudyBonusCardLabel" xml:space="preserve">
+    <value>Bonus round · card {0} of {1}</value>
+    <comment>Study page, label above the card in a bonus round (no round number: bonus rounds have no fixed size); {0} = card, {1} = cards in the round</comment>
+  </data>
+  <data name="StudyPracticeCardLabel" xml:space="preserve">
+    <value>Practice · card {0} of {1}</value>
+    <comment>Study page, label above the card in free practice; {0} = card, {1} = cards in the round</comment>
+  </data>
+  <data name="StudyBonusRoundComplete" xml:space="preserve">
+    <value>Bonus round complete!</value>
+    <comment>Study page, after a bonus round</comment>
+  </data>
+  <data name="StudyPracticeRoundComplete" xml:space="preserve">
+    <value>Practice round complete!</value>
+    <comment>Study page, after a practice round</comment>
   </data>
 </root>

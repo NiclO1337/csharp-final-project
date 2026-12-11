@@ -53,6 +53,40 @@ public class ReviewQueueTests
         Assert.Equal(expectedRounds, rounds);
     }
 
+    // R12: the mission's size fixes its rounds, so the place of the next card follows from the answered count
+    [Theory]
+    [InlineData(15, 0, 1, 1, 5)]    // the first card of the day
+    [InlineData(15, 3, 1, 4, 5)]    // left after 3 answers: round 1 is finished first (cards 4 and 5)
+    [InlineData(15, 5, 2, 1, 5)]    // round 2 starts after 5
+    [InlineData(15, 14, 3, 5, 5)]   // the last card of 5, 5, 5
+    [InlineData(12, 5, 2, 1, 7)]    // 12 → 5, 7: the last round takes the 2 extra cards
+    [InlineData(12, 10, 2, 6, 7)]
+    [InlineData(7, 0, 1, 1, 7)]     // 7 or fewer: one round
+    [InlineData(8, 6, 2, 2, 3)]     // 8 → 5, 3 (a remainder of 3 is its own round)
+    [InlineData(1, 0, 1, 1, 1)]
+    public void PositionInMission_AnsweredSoFar_GivesRoundCardAndSize(
+        int missionSize, int answered, int expectedRound, int expectedCard, int expectedSize)
+    {
+        var position = _queue.PositionInMission(missionSize, answered);
+
+        Assert.Equal(new RoundPosition(expectedRound, expectedCard, expectedSize), position);
+    }
+
+    [Fact]
+    public void PositionInMission_HalfwayThroughRound_CardsLeftFinishTheRound()
+    {
+        Assert.Equal(2, _queue.PositionInMission(missionSize: 15, answered: 3).CardsLeft);
+    }
+
+    [Theory]
+    [InlineData(0, 0)]     // no mission
+    [InlineData(15, -1)]
+    [InlineData(15, 15)]   // complete: there is no next card
+    public void PositionInMission_InvalidInput_Throws(int missionSize, int answered)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => _queue.PositionInMission(missionSize, answered));
+    }
+
     [Fact]
     public void NextRoundSize_NegativeRemaining_Throws()
     {

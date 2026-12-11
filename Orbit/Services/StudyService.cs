@@ -63,7 +63,8 @@ public sealed class StudyService(
 
     /// <summary>
     /// R12–R13: the next round of today's mission (5 cards, or up to 7 when that empties the mission), most
-    /// urgent first, with the progress. Creates today's plan first if needed.
+    /// urgent first, with the progress and where the round is in the mission. A round left halfway (the page was
+    /// closed) is finished first, so "Round 2 · card 3 of 5" stays true across visits. Creates today's plan if needed.
     /// </summary>
     public async Task<StudyRound> GetTodayRoundAsync(string userId, CancellationToken cancellationToken)
     {
@@ -74,10 +75,17 @@ public sealed class StudyService(
         var dueCards = await LoadDueCardsAsync(userId, today, cancellationToken);
 
         var remaining = ReviewQueue.RemainingToday(plan.Goal, answeredToday, dueCards.Count);
-        var roundIds = ReviewQueue.PickInPriorityOrder(dueCards, reviewQueue.NextRoundSize(remaining));
+        var progress = new StudyProgress(plan.Goal, answeredToday, remaining);
+        if (remaining == 0)
+        {
+            return new StudyRound([], progress);
+        }
+
+        var position = reviewQueue.PositionInMission(answeredToday + remaining, answeredToday);
+        var roundIds = ReviewQueue.PickInPriorityOrder(dueCards, position.CardsLeft);
 
         var round = await LoadRoundAsync(userId, roundIds, cancellationToken);
-        return new StudyRound(round, new StudyProgress(plan.Goal, answeredToday, remaining));
+        return new StudyRound(round, progress, position);
     }
 
     /// <summary>

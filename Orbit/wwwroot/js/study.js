@@ -54,7 +54,9 @@
   let index = 0; // the card on screen
   let answeredInRound = 0;
   let correctInRound = 0;
-  let roundNumber = 0; // rounds loaded since the page opened
+  // Today's mission: where this round is in the mission, from the server, so "Round 2 · card 3 of 5" survives leaving the
+  // page (R12). Null in bonus rounds and practice, which have no fixed size and so no round number
+  let position = null;
   let progress = null; // today's mission, from the server (null in free practice)
   let sending = false;
 
@@ -112,6 +114,9 @@
     const round = await response.json();
     cards = round.cards;
     progress = round.progress;
+    position = round.roundNumber
+      ? { roundNumber: round.roundNumber, firstCardNumber: round.firstCardNumber, roundSize: round.roundSize }
+      : null;
     index = 0;
     answeredInRound = 0;
     correctInRound = 0;
@@ -126,7 +131,6 @@
       return;
     }
 
-    roundNumber++;
     showCard();
   }
 
@@ -136,7 +140,9 @@
     ui.message.hidden = true;
     ui.roundComplete.hidden = true;
     ui.card.hidden = false;
-    ui.roundLabel.textContent = format(texts.textRound, roundNumber, index + 1, cards.length);
+    ui.roundLabel.textContent = position
+      ? format(texts.textRound, position.roundNumber, position.firstCardNumber + index, position.roundSize)
+      : format(mode === "practice" ? texts.textPracticeCard : texts.textBonusCard, index + 1, cards.length);
     const type = card.type === "MultipleChoice" ? texts.textTypeMultipleChoice : texts.textTypeTypedAnswer;
     // "Multiple choice · Mars, 1 month orbit". Practice cards are stars, not in an orbit
     const orbit = orbits[card.orbit];
@@ -297,8 +303,14 @@
     }
 
     ui.card.hidden = true;
-    ui.roundCompleteTitle.textContent = format(texts.textRoundComplete, roundNumber);
-    ui.perfect.hidden = correctInRound < cards.length;
+    ui.roundCompleteTitle.textContent = position
+      ? format(texts.textRoundComplete, position.roundNumber)
+      : mode === "practice"
+        ? texts.textPracticeRoundComplete
+        : texts.textBonusRoundComplete;
+    // "Perfect" only when the whole round was answered on this visit: the answers from before a break aren't known here
+    const wholeRoundThisVisit = !position || position.firstCardNumber === 1;
+    ui.perfect.hidden = !wholeRoundThisVisit || correctInRound < cards.length;
     ui.roundCompleteProgress.textContent =
       mode === "today" && progress
         ? format(texts.textMissionProgress, progress.answeredToday, progress.answeredToday + progress.remaining)

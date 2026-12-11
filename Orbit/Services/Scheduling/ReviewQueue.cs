@@ -42,6 +42,32 @@ public sealed class ReviewQueue
     }
 
     /// <summary>
+    /// R12: where the next card is in today's mission. The mission's size fixes its rounds (15 → 5, 5, 5; 12 → 5, 7),
+    /// so the position follows from how many cards are answered, also after leaving the study page halfway through a
+    /// round: that round is then finished first. Nothing has to be stored.
+    /// </summary>
+    /// <param name="missionSize">Cards in today's mission: answered today + remaining.</param>
+    /// <param name="answered">Cards answered today; less than <paramref name="missionSize"/> (the mission isn't complete).</param>
+    public RoundPosition PositionInMission(int missionSize, int answered)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(missionSize, 1);
+        ArgumentOutOfRangeException.ThrowIfNegative(answered);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(answered, missionSize);
+
+        var roundStart = 0;
+        for (var roundNumber = 1; ; roundNumber++)
+        {
+            var roundSize = NextRoundSize(missionSize - roundStart);
+            if (answered < roundStart + roundSize)
+            {
+                return new RoundPosition(roundNumber, answered - roundStart + 1, roundSize);
+            }
+
+            roundStart += roundSize;
+        }
+    }
+
+    /// <summary>
     /// R13: the ids of the <paramref name="count"/> due cards that come first: relearning first,
     /// then the lowest box, then the oldest due date, then the lowest id.
     /// </summary>
