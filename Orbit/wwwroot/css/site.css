@@ -1230,7 +1230,7 @@ p.orbit-card-question {
   padding: 0.875rem 1.25rem;
   background-color: var(--orbit-surface);
   border: var(--orbit-border-width) solid var(--orbit-border-strong);
-  border-radius: var(--orbit-radius-card);
+  border-radius: var(--orbit-radius-navbar); /* plain rounded corners like the navbar, not the card's tucked corner */
 }
 
 /* The bubble's tail: a square turned 45° with the bubble's fill and its border on the two lower sides, half outside the
@@ -1252,10 +1252,10 @@ p.orbit-card-question {
 .orbit-feedback-badge {
   display: inline-grid;
   place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.1875rem; /* 19 px */
+  height: 1.1875rem;
   margin-right: 0.25rem;
-  vertical-align: -0.35rem; /* sits on the text line, centred on the label */
+  vertical-align: -0.25rem; /* sits on the text line, centred on the label */
   border-radius: 50%;
 }
 
@@ -1630,13 +1630,12 @@ p.orbit-card-question {
   animation: segment-fill 0.4s ease-out calc(var(--segment-order) * 0.08s) backwards;
 }
 
-/* The feedback appears each time it is shown (it is hidden between cards, which restarts the animations): calm for a
-   wrong answer, a small pop for a right one or a new star. Ping hops when the answer was right */
+/* The feedback fades in gently each time it is shown (it is hidden between cards, which restarts the animations); only
+   a new star pops. After a right answer Ping's hop is the celebration (§16 #83) */
 .orbit-feedback {
   animation: feedback-in 0.25s ease-out;
 }
 
-.is-correct .orbit-feedback,
 .is-star .orbit-feedback {
   animation: feedback-pop 0.35s ease-out;
 }
@@ -1668,8 +1667,8 @@ p.orbit-card-question {
   position: absolute;
   top: 0;
   left: 0;
-  width: 0.75rem;
-  height: 0.75rem;
+  width: 1.25rem;
+  height: 1.25rem;
   opacity: 0;
   fill: var(--orbit-star); /* a fill, never text (gold rule) */
   animation: star-burst 0.9s ease-out forwards;
