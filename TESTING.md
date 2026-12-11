@@ -336,12 +336,13 @@ console.log(response.status, await response.text());
 | Action | Expected result | Result |
 |--------|-----------------|--------|
 | Start today's mission | A round of 5 cards (or up to 7 if that is all that is left) | Not tested yet |
-| Click **Study** in the navbar (temporary until the dashboard, step 31) | The study page opens in today's mode; "Today's mission · 1 of N" and one segment per card in the mission | Not tested yet |
+| Click **Study** in the navbar (temporary until the dashboard, step 31) | The study page opens in today's mode with the first card; **no header** (no title, progress or Stop for now) during the round | Not tested yet |
 | Answer a card in orbit 1 correctly | "Correct! Out to High Orbit. See you in 1 week." in green with a tick; one more segment filled; focus on Next card | Not tested yet |
 | Answer a relearning card correctly (one answered wrong yesterday) | "Correct! It stays in … and comes back in …" (R5) | Not tested yet |
 | Answer a Launch Pad card wrong | "Not quite. The answer is …. It stays on Launch Pad and visits you again tomorrow." in red with a cross | Not tested yet |
 | The Check answer button | Disabled while the field is empty or only spaces; disabled again while the answer is being sent (click twice fast: one answer only) | Not tested yet |
-| Answer all cards of a round | On the last card the button says "Finish round"; then "Round 1 complete!" and "5 of 15 done today." with a Next round button (focus on the heading); Next round loads "Round 2 · card 1 of …" | Not tested yet |
+| Answer all cards of a round | On the last card the button says "Finish round"; then "Round 1 complete!" with a Next round button (focus on the heading), and the header appears: "Today's mission · 5 of 15", one segment per mission card (5 filled) and Stop for now; Next round loads "Round 2 · card 1 of …" | Not tested yet |
+| A screen reader during a round | The page still has its heading "Today's mission" (hidden on screen); no progress is read; Tab never reaches an invisible Stop for now | Not tested yet |
 | A round with every answer right | "A perfect round!" with a gold star under the heading | Not tested yet |
 | A round with a wrong answer | No score and no "perfect" line, just "Round N complete!" and the progress | Not tested yet |
 | The round that completes the mission | Straight to the Mission complete page, no round-complete screen | Not tested yet |

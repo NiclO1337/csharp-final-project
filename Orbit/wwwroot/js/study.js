@@ -20,7 +20,9 @@
 
   const find = (selector) => page.querySelector(selector);
   const ui = {
+    header: find("[data-study-header]"),
     progressText: find("[data-progress-text]"),
+    stop: find("[data-stop]"),
     segments: find("[data-segments]"),
     message: find("[data-message]"),
     card: find("[data-card]"),
@@ -46,7 +48,6 @@
     roundComplete: find("[data-round-complete]"),
     roundCompleteTitle: find("[data-round-complete-title]"),
     perfect: find("[data-perfect]"),
-    roundCompleteProgress: find("[data-round-complete-progress]"),
     nextRound: find("[data-next-round]"),
     backToMission: find("[data-back-to-mission]"),
   };
@@ -140,6 +141,7 @@
 
     ui.message.hidden = true;
     ui.roundComplete.hidden = true;
+    showHeader(false);
     ui.card.hidden = false;
     ui.roundLabel.textContent = position
       ? format(texts.textRound, position.roundNumber, position.firstCardNumber + index, position.roundSize)
@@ -316,23 +318,28 @@
     // "Perfect" only when the whole round was answered on this visit: the answers from before a break aren't known here
     const wholeRoundThisVisit = !position || position.firstCardNumber === 1;
     ui.perfect.hidden = !wholeRoundThisVisit || correctInRound < cards.length;
-    ui.roundCompleteProgress.textContent =
-      mode === "today" && progress
-        ? format(texts.textMissionProgress, progress.answeredToday, progress.answeredToday + progress.remaining)
-        : "";
     ui.nextRound.textContent = mode === "practice" ? texts.textPracticeMore : texts.textNextRound;
     ui.backToMission.hidden = mode !== "practice";
     ui.roundComplete.hidden = false;
+    showHeader(true);
     ui.roundCompleteTitle.focus();
   }
 
-  // Today: the whole mission ("6 of 15", one segment per card). Bonus rounds and practice: the current round.
+  // The header (title, progress, Stop for now) only between rounds and with a message, never during a round (§16 #80).
+  // During a round it is hidden visually only, so screen readers keep the page's <h1>
+  function showHeader(isShown) {
+    ui.header.classList.toggle("visually-hidden", !isShown);
+    ui.progressText.hidden = !isShown;
+    ui.stop.hidden = !isShown;
+  }
+
+  // Today: the whole mission ("10 of 15" done, one segment per card). Bonus rounds and practice: the current round.
   // Right after an answer, the segment it filled is marked new, so the CSS can fill it with a short animation (S2b)
   function updateProgress(justAnswered = false) {
     const done = mode === "today" && progress ? progress.answeredToday : answeredInRound;
     const total = mode === "today" && progress ? progress.answeredToday + progress.remaining : cards.length;
 
-    ui.progressText.textContent = total > 0 ? format(texts.textProgress, Math.min(done + 1, total), total) : "";
+    ui.progressText.textContent = total > 0 ? format(texts.textProgress, done, total) : "";
     ui.segments.replaceChildren(
       ...Array.from({ length: total }, (_, i) => {
         const segment = document.createElement("span");
@@ -346,6 +353,7 @@
   function showMessage(text) {
     ui.card.hidden = true;
     ui.roundComplete.hidden = true;
+    showHeader(true);
     ui.message.textContent = text;
     ui.message.hidden = false;
     ui.message.focus();

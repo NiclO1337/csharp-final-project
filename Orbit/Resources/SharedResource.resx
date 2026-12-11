@@ -486,7 +486,7 @@
   </data>
   <data name="StudyProgress" xml:space="preserve">
     <value> · {0} of {1}</value>
-    <comment>Study page: after the heading; {0} = the card now, {1} = cards in total. Starts with a space and a middle dot</comment>
+    <comment>Study page: after the heading, shown between rounds; {0} = cards answered, {1} = cards in total (the mission, or the bonus/practice round). Starts with a space and a middle dot</comment>
   </data>
   <data name="StudyRoundLabel" xml:space="preserve">
     <value>Round {0} · card {1} of {2}</value>
@@ -651,10 +651,6 @@
   <data name="StudyPerfectRound" xml:space="preserve">
     <value>A perfect round!</value>
     <comment>Study page, between rounds: only when every card in the round was right (§16 #74)</comment>
-  </data>
-  <data name="StudyMissionProgress" xml:space="preserve">
-    <value>{0} of {1} done today.</value>
-    <comment>Study page, between rounds in today's mission; {0} = answered, {1} = cards in today's mission</comment>
   </data>
   <data name="StudyNextRound" xml:space="preserve">
     <value>Next round</value>

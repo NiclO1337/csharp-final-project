@@ -308,12 +308,13 @@ backlog numbers, no streaks.
 Cards come in **rounds of 5** (up to 7, so there is never a tiny last round). Type the answer
 and press Enter, or tap one of the multiple-choice options. You see straight away whether you
 were right, the correct answer, and where the card went: *"Correct! Out to Mars. See you in 1
-month."* or *"Not quite. The answer is Saturn. Gravity pulled it back one orbit…"*. A progress
-bar shows today's mission, and an orbit path shows the card's orbit. The cards load without
+month."* or *"Not quite. The answer is Saturn. Gravity pulled it back one orbit…"*. During a round
+the screen shows only the card and its orbit path: no counter of how much is left. The cards load without
 reloading the page (our own JSON API), but the **server** checks every answer and decides where
 the card goes next; the answer is never sent to the browser before you answer.
 
-Each round ends with "Round 2 complete!" and how far the mission has come: no score, because the
+Each round ends with "Round 2 complete!" and how far the mission has come ("Today's mission · 10 of
+15" with a progress bar): no score, because the
 hardest cards come first on purpose ("A perfect round!" when every card was right). When the
 mission is done, the **Mission complete** page shows what you did today, the cards that became
 stars, and three choices: a **bonus round** (leftover cards first, then new ones; "Add new cards"

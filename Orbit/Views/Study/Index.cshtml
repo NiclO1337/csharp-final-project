@@ -62,7 +62,6 @@
      data-text-round-complete="@Localizer["StudyRoundComplete"]"
      data-text-bonus-round-complete="@Localizer["StudyBonusRoundComplete"]"
      data-text-practice-round-complete="@Localizer["StudyPracticeRoundComplete"]"
-     data-text-mission-progress="@Localizer["StudyMissionProgress"]"
      data-text-next-round="@Localizer["StudyNextRound"]"
      data-text-practice-more="@Localizer["StudyPracticeMore"]"
      data-text-finish-mission-first="@Localizer["StudyFinishMissionFirst"]"
@@ -78,16 +77,20 @@
         }
     </ul>
 
-    <div class="orbit-study-header">
+    @* Shown only between rounds and with a message, never during a round (§16 #80): the mission's size takes room and
+       "3 of 50" could feel stressful. During a round study.js hides it visually only, so screen readers still have the
+       page's <h1>; the progress text and the Stop link are really hidden (an invisible link could still be tabbed to).
+       Starts in the round state, so it doesn't flash before the first card *@
+    <div class="orbit-study-header visually-hidden" data-study-header>
         <div class="orbit-study-heading">
             <h1 class="orbit-study-title">
-                @title<span data-progress-text></span>
+                @title<span data-progress-text hidden></span>
             </h1>
             @* One segment per card; the same information as the text above, so hidden from screen readers *@
             <div class="orbit-segments" data-segments aria-hidden="true"></div>
         </div>
         @* TODO step 31: back to the dashboard instead of the card list *@
-        <a class="btn btn-secondary" asp-controller="Cards" asp-action="Index">@Localizer["StudyStop"]</a>
+        <a class="btn btn-secondary" asp-controller="Cards" asp-action="Index" data-stop hidden>@Localizer["StudyStop"]</a>
     </div>
 
     <noscript>
@@ -180,7 +183,6 @@
             </svg>
             @Localizer["StudyPerfectRound"]
         </p>
-        <p class="orbit-lead" data-round-complete-progress></p>
         <div class="orbit-round-actions">
             <button type="button" class="btn btn-primary orbit-next" data-next-round></button>
             @* Only after a practice round: practice is opened from the Mission complete page, so this goes back there
