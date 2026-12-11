@@ -1218,30 +1218,37 @@ p.orbit-card-question {
   margin-top: 1rem;
 }
 
-/* Feedback after an answer (§8): a rounded bar with a round icon badge. Colour + icon + text, never colour alone */
+/* Feedback after an answer (§8, phone wireframe): a box with Ping beside the text, and a small round icon badge before
+   the label. Colour + icon + text, never colour alone */
 .orbit-feedback {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   margin: 0;
-  padding: 0.5rem 1.25rem 0.5rem 0.5rem;
+  padding: 0.75rem 1.25rem 0.75rem 0.75rem;
   background-color: var(--orbit-surface);
   border: var(--orbit-border-width) solid var(--orbit-border-strong);
-  border-radius: 28px;
+  border-radius: var(--orbit-radius-card);
+}
+
+.orbit-feedback .orbit-ping {
+  flex: 0 0 auto;
+  width: 4.5rem;
 }
 
 .orbit-feedback-badge {
-  display: grid;
-  flex: 0 0 auto;
+  display: inline-grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0.25rem;
+  vertical-align: -0.35rem; /* sits on the text line, centred on the label */
   border-radius: 50%;
 }
 
 .orbit-feedback-badge svg {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 0.875rem;
+  height: 0.875rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;

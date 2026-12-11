@@ -148,15 +148,20 @@
         @* Always in the page and empty until an answer is checked: screen readers only announce changes to a live
            region that already exists *@
         <div class="orbit-feedback-slot" role="status">
+            @* Ping's face follows the verdict (study.js sets it); the small icon before the label keeps colour + icon +
+               text (§8), because Ping's face alone is too subtle to be the icon (§16 #78) *@
             <p class="orbit-feedback" data-feedback hidden>
-                <span class="orbit-feedback-badge" aria-hidden="true">
-                    <svg viewBox="0 0 16 16" focusable="false" data-icon-correct><path d="M3.5 8.5l3 3 6-7" /></svg>
-                    <svg viewBox="0 0 16 16" focusable="false" data-icon-wrong><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>
-                    <svg class="orbit-star-icon" viewBox="0 0 24 24" focusable="false" data-icon-star>
-                        <path d="M12 2.8l2.8 5.8 6.4.8-4.7 4.4 1.2 6.3L12 17l-5.7 3.1 1.2-6.3-4.7-4.4 6.4-.8z" />
-                    </svg>
+                <partial name="_Ping" model="PingExpressions.Happy" />
+                <span>
+                    <span class="orbit-feedback-badge" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" focusable="false" data-icon-correct><path d="M3.5 8.5l3 3 6-7" /></svg>
+                        <svg viewBox="0 0 16 16" focusable="false" data-icon-wrong><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg>
+                        <svg class="orbit-star-icon" viewBox="0 0 24 24" focusable="false" data-icon-star>
+                            <path d="M12 2.8l2.8 5.8 6.4.8-4.7 4.4 1.2 6.3L12 17l-5.7 3.1 1.2-6.3-4.7-4.4 6.4-.8z" />
+                        </svg>
+                    </span>
+                    <strong data-feedback-label></strong> <span data-feedback-text></span>
                 </span>
-                <span><strong data-feedback-label></strong> <span data-feedback-text></span></span>
             </p>
         </div>
 

@@ -33,6 +33,7 @@
     options: find("[data-options]"),
     optionTemplate: find("[data-option-template]"),
     feedback: find("[data-feedback]"),
+    ping: find("[data-feedback] .orbit-ping"),
     feedbackLabel: find("[data-feedback-label]"),
     feedbackText: find("[data-feedback-text]"),
     iconCorrect: find("[data-icon-correct]"),
@@ -255,6 +256,9 @@
     }
   }
 
+  // Ping's face for each verdict: the values of PingExpressions (C#), which the CSS uses to show the face
+  const pingExpressions = { correct: "happy", wrong: "encouraging", star: "celebrating" };
+
   // The sentence depends on what the server did with the card: compare its orbit before (round) and after (answer)
   function showFeedback(card, result) {
     let state;
@@ -284,6 +288,7 @@
     ui.iconCorrect.toggleAttribute("hidden", state !== "correct");
     ui.iconWrong.toggleAttribute("hidden", state !== "wrong");
     ui.iconStar.toggleAttribute("hidden", state !== "star");
+    ui.ping.dataset.expression = pingExpressions[state];
     ui.feedbackLabel.textContent = state === "wrong" ? texts.textWrong : texts.textCorrect;
     ui.feedbackText.textContent = text;
     ui.feedback.hidden = false;
